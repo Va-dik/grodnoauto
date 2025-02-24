@@ -1,0 +1,82 @@
+name: grodno_sto
+description: "A new Flutter project."
+# The following line prevents the package from being accidentally published to
+# pub.dev using `flutter pub publish`. This is preferred for private packages.
+publish_to: 'none' # Remove this line if you wish to publish to pub.dev
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.6.0
+  
+
+# ---------- Packages ---------- #
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  flutter_bloc: ^8.0.1
+  json_annotation: ^4.9.0
+  freezed_annotation: ^2.4.4
+  flutter_launcher_icons: ^0.14.2
+  image_picker: ^1.1.2
+  flutter_svg: ^2.0.16
+  bottom_bar: ^2.0.3
+  flutter_expandable_fab: ^2.3.0
+  dio: ^5.7.0
+  flutter_secure_storage: ^4.2.1
+  iconsax: ^0.0.8
+  mask_text_input_formatter: ^2.9.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  build_runner: ^2.4.13
+  json_serializable: ^6.9.0
+  freezed: ^2.5.7
+
+  flutter_lints: ^3.0.0
+
+  # ------- End Packages ------- #
+
+
+flutter:
+
+  uses-material-design: true
+
+  # ----------- Assets ----------- #
+
+  assets:
+    - assets/logos/
+    - assets/icons/
+
+
+  # --------- End Assets --------- #
+
+  
+  #
+  #
+  #
+
+
+  # ----------- Fonts ----------- #
+
+  fonts:
+    - family: WixMadeforDisplay
+      fonts:
+        - asset: assets/fonts/wix_madefor_display/WixMadeforDisplay-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/wix_madefor_display/WixMadeforDisplay-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/wix_madefor_display/WixMadeforDisplay-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/wix_madefor_display/WixMadeforDisplay-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/wix_madefor_display/WixMadeforDisplay-ExtraBold.ttf
+          weight: 800
+
+  # --------- End Fonts --------- #
+
+  # For details regarding fonts from package dependencies,
+  # see https://flutter.dev/to/font-from-package
