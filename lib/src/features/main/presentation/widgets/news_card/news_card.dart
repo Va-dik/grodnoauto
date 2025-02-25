@@ -22,7 +22,7 @@ class NewsCard extends StatelessWidget {
           ),
         ),
         child: SizedBox(
-          width: 300,
+          width: 350,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -31,7 +31,12 @@ class NewsCard extends StatelessWidget {
                   borderRadius: const BorderRadius.vertical(
                     top: Radius.circular(4),
                   ),
-                  child: Image.network(newsModel.imageUrl!, fit: BoxFit.fill),
+                  child: Image.network(
+                    newsModel.imageUrl!,
+                    fit: BoxFit.cover,
+                    width: double.infinity,
+                    height: 180,
+                  ),
                 ),
               Padding(
                 padding: const EdgeInsets.all(16),
