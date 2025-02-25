@@ -156,7 +156,7 @@ class _$CheckAuthEventImpl
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(DiagnosticsProperty('type', 'AuthEvent.checkAuth'));
+    properties..add(DiagnosticsProperty('type', 'AuthEvent.checkAuth'));
   }
 
   @override
@@ -1558,7 +1558,7 @@ class _$SignOutEventImpl with DiagnosticableTreeMixin implements _SignOutEvent {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(DiagnosticsProperty('type', 'AuthEvent.signOut'));
+    properties..add(DiagnosticsProperty('type', 'AuthEvent.signOut'));
   }
 
   @override
@@ -1720,7 +1720,7 @@ class _$ResendVerificationCodeEventImpl
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-        .add(DiagnosticsProperty('type', 'AuthEvent.resendVerificationCode'));
+      ..add(DiagnosticsProperty('type', 'AuthEvent.resendVerificationCode'));
   }
 
   @override
@@ -1977,7 +1977,7 @@ class _$SignInStateImpl with DiagnosticableTreeMixin implements _SignInState {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(DiagnosticsProperty('type', 'AuthState.signIn'));
+    properties..add(DiagnosticsProperty('type', 'AuthState.signIn'));
   }
 
   @override
@@ -2124,7 +2124,7 @@ class _$SignUpStateImpl with DiagnosticableTreeMixin implements _SignUpState {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(DiagnosticsProperty('type', 'AuthState.signUp'));
+    properties..add(DiagnosticsProperty('type', 'AuthState.signUp'));
   }
 
   @override
@@ -2273,7 +2273,7 @@ class _$ResetPasswordStateImpl
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(DiagnosticsProperty('type', 'AuthState.resetPassword'));
+    properties..add(DiagnosticsProperty('type', 'AuthState.resetPassword'));
   }
 
   @override
@@ -2610,7 +2610,7 @@ class _$LoadingStateImpl with DiagnosticableTreeMixin implements _LoadingState {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(DiagnosticsProperty('type', 'AuthState.loading'));
+    properties..add(DiagnosticsProperty('type', 'AuthState.loading'));
   }
 
   @override
