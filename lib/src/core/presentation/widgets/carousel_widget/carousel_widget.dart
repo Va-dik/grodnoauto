@@ -9,7 +9,10 @@ class CarouselWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
-      child: Row(spacing: spacing, children: items),
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: spacing),
+        child: Row(spacing: spacing, children: items),
+      ),
     );
   }
 }
