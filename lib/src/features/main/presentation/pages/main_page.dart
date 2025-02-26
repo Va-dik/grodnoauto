@@ -14,25 +14,24 @@ class MainPage extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          BannerWidget(),
+          const BannerWidget(),
           CarouselWidget(
             items: List.generate(
                 6, (index) => BrandCard(brandName: 'Brand ${index + 1}')),
           ),
           CarouselWidget(
-            items: List.generate(
-              6,
-              (index) => NewsCard(
-                newsModel: NewsModel(
-                  title: 'News ${index + 1}',
-                  description: 'Description ${index + 1}',
-                  date: DateTime.now().toString(),
-                  imageUrl: 'https://random.imagecdn.app/300/150',
-                ),
+              items: List.generate(
+            6,
+            (index) => NewsCard(
+              newsModel: NewsModel(
+                title: 'News ${index + 1}',
+                description: 'Description ${index + 1}',
+                date: DateTime.now().toString(),
+                imageUrl: 'https://random.imagecdn.app/300/150',
               ),
-            )
-          ],
-        ),
+            ),
+          ))
+        ],
       ),
     );
   }
