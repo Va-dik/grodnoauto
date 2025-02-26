@@ -3,78 +3,73 @@ import 'package:flutter/material.dart';
 abstract final class TextStyleTheme {
   static const String _fontFamily = 'WixMadeforDisplay';
 
-  static TextTheme lightTextTheme = TextTheme(
-    headlineLarge: const TextStyle().copyWith(
-      fontSize: 32.0,
+  static const TextStyle _baseStyle = TextStyle(
+    fontFamily: _fontFamily,
+    color: _defaultColor,
+  );
+
+  static const _defaultColor = Colors.black;
+  static const _defaultColorWithOpacity = Color.fromRGBO(0, 0, 0, 0.5);
+
+  // Text sizes
+  static const double _headline1Size = 32.0;
+  static const double _headline2Size = 24.0;
+  static const double _headline3Size = 18.0;
+  static const double _titleSize = 16.0;
+  static const double _bodyLargeSize = 15.0;
+  static const double _bodySize = 14.0;
+  static const double _labelSize = 12.0;
+
+  static final TextTheme lightTextTheme = TextTheme(
+    headlineLarge: _baseStyle.copyWith(
+      fontSize: _headline1Size,
       fontWeight: FontWeight.bold,
-      color: Colors.black,
-      fontFamily: _fontFamily,
     ),
-    headlineMedium: const TextStyle().copyWith(
-      fontSize: 24.0,
+    headlineMedium: _baseStyle.copyWith(
+      fontSize: _headline2Size,
       fontWeight: FontWeight.w600,
-      color: Colors.black,
-      fontFamily: _fontFamily,
     ),
-    headlineSmall: const TextStyle().copyWith(
-      fontSize: 18.0,
+    headlineSmall: _baseStyle.copyWith(
+      fontSize: _headline3Size,
       fontWeight: FontWeight.w600,
-      color: Colors.black,
-      fontFamily: _fontFamily,
     ),
-    titleLarge: const TextStyle().copyWith(
-      fontSize: 16.0,
+    titleLarge: _baseStyle.copyWith(
+      fontSize: _titleSize,
       fontWeight: FontWeight.w600,
-      color: Colors.black,
-      fontFamily: _fontFamily,
     ),
-    titleMedium: const TextStyle().copyWith(
-      fontSize: 16.0,
+    titleMedium: _baseStyle.copyWith(
+      fontSize: _titleSize,
       fontWeight: FontWeight.w500,
-      color: Colors.black,
-      fontFamily: _fontFamily,
     ),
-    titleSmall: const TextStyle().copyWith(
-      fontSize: 16.0,
+    titleSmall: _baseStyle.copyWith(
+      fontSize: _titleSize,
       fontWeight: FontWeight.w400,
-      color: Colors.black,
-      fontFamily: _fontFamily,
     ),
-    bodyLarge: const TextStyle().copyWith(
-      fontSize: 15.0,
+    bodyLarge: _baseStyle.copyWith(
+      fontSize: _bodyLargeSize,
       fontWeight: FontWeight.w500,
-      color: Colors.black,
-      fontFamily: _fontFamily,
     ),
-    bodyMedium: const TextStyle().copyWith(
-      fontSize: 14.0,
+    bodyMedium: _baseStyle.copyWith(
+      fontSize: _bodySize,
       fontWeight: FontWeight.normal,
-      color: Colors.black,
-      fontFamily: _fontFamily,
     ),
-    bodySmall: const TextStyle().copyWith(
-      fontSize: 14.0,
+    bodySmall: _baseStyle.copyWith(
+      fontSize: _bodySize,
       fontWeight: FontWeight.w500,
-      color: Colors.black.withValues(alpha: 0.5),
-      fontFamily: _fontFamily,
     ),
-    labelLarge: const TextStyle().copyWith(
-      fontSize: 12.0,
+    labelLarge: _baseStyle.copyWith(
+      fontSize: _labelSize,
       fontWeight: FontWeight.normal,
-      color: Colors.black,
-      fontFamily: _fontFamily,
     ),
-    labelMedium: const TextStyle().copyWith(
-      fontSize: 12.0,
+    labelMedium: _baseStyle.copyWith(
+      fontSize: _labelSize,
       fontWeight: FontWeight.normal,
-      color: Colors.black.withValues(alpha: 0.5),
-      fontFamily: _fontFamily,
+      color: _defaultColorWithOpacity,
     ),
-    labelSmall: const TextStyle().copyWith(
-      fontSize: 12.0,
+    labelSmall: _baseStyle.copyWith(
+      fontSize: _labelSize,
       fontWeight: FontWeight.normal,
-      color: Colors.black.withValues(alpha: 0.5),
-      fontFamily: _fontFamily,
+      color: _defaultColorWithOpacity,
     ),
   );
 }

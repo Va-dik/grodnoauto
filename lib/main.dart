@@ -4,6 +4,7 @@ import 'package:grodno_sto/src/core/components/style/buttons_style/elevation_but
 import 'package:grodno_sto/src/core/components/style/buttons_style/outlined_button_style.dart';
 import 'package:grodno_sto/src/core/components/style/text_field_style/text_field_style.dart';
 import 'package:grodno_sto/src/core/components/style/text_style/text_style_theme.dart';
+import 'package:grodno_sto/src/core/presentation/widgets/navigation_widget/navigation_widget.dart';
 import 'package:grodno_sto/src/features/auth/presentation/pages/auth_page/auth_page.dart';
 
 void main() async {
@@ -26,7 +27,7 @@ class MyApp extends StatelessWidget {
       title: 'Гродно СТО',
       theme: Theme.of(context).copyWith(
         textTheme: TextStyleTheme.lightTextTheme
-            .apply(fontSizeFactor: isSmallScreen ? 0.9 : 1),
+            .apply(fontSizeFactor: isSmallScreen ? 0.8 : 1),
         inputDecorationTheme: TextFieldStyle.lightInputDecorationTheme,
         elevatedButtonTheme: ElevationButtonStyle.lightElevatedButtonTheme,
         outlinedButtonTheme: OutlinedButtonStyle.lightOutlinedButtonTheme,

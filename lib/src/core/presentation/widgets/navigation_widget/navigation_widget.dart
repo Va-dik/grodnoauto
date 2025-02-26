@@ -2,7 +2,6 @@ import 'package:bottom_bar/bottom_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_expandable_fab/flutter_expandable_fab.dart';
-import 'package:grodno_sto/src/core/presentation/widgets/navigation_widget/app_logo/app_logo.dart';
 import 'package:grodno_sto/src/core/presentation/widgets/navigation_widget/bloc/navigation_bloc.dart';
 import 'package:grodno_sto/src/features/catalog/presentation/pages/catalog_page.dart';
 import 'package:grodno_sto/src/features/main/presentation/pages/main_page.dart';
@@ -17,8 +16,6 @@ class NavigationWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screenHeight = MediaQuery.of(context).size.height;
-
     return BlocProvider<NavigationBloc>(
       create: (context) =>
           NavigationBloc()..add(const NavigationEvent.changePage(pageIndex: 0)),
@@ -77,33 +74,15 @@ class NavigationWidget extends StatelessWidget {
               ],
             ),
             body: SafeArea(
-              child: NestedScrollView(
-                headerSliverBuilder: (context, innerBoxIsScrolled) {
-                  if (navigation.currentPage != 4) {
-                    return [
-                      SliverAppBar(
-                        expandedHeight: screenHeight * 0.24,
-                        floating: false,
-                        centerTitle: true,
-                        flexibleSpace: const FlexibleSpaceBar(
-                          background: AppLogo(),
-                        ),
-                      ),
-                    ];
-                  } else {
-                    return [];
-                  }
-                },
-                body: IndexedStack(
-                  index: navigation.currentPage,
-                  children: const [
-                    MainPage(),
-                    CatalogPage(),
-                    OrdersPage(),
-                    PromotionsPage(),
-                    ProfilePage(points: 34),
-                  ],
-                ),
+              child: IndexedStack(
+                index: navigation.currentPage,
+                children: const [
+                  MainPage(),
+                  CatalogPage(),
+                  OrdersPage(),
+                  PromotionsPage(),
+                  ProfilePage(points: 34),
+                ],
               ),
             ),
             floatingActionButton: ExpandableFab(
