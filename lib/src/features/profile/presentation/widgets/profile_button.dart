@@ -16,7 +16,7 @@ class ProfileButton extends StatelessWidget {
         style: Theme.of(context)
             .textTheme
             .bodyLarge
-            ?.copyWith(fontSize: 16, fontWeight: FontWeight.w700),
+            ?.copyWith(fontWeight: FontWeight.w700),
       ),
     );
   }

@@ -30,9 +30,9 @@ class MainPage extends StatelessWidget {
                   imageUrl: 'https://random.imagecdn.app/300/150',
                 ),
               ),
-            ),
-          )
-        ],
+            )
+          ],
+        ),
       ),
     );
   }

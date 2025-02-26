@@ -11,8 +11,8 @@ class SelectServiceStationPage extends StatelessWidget {
         title: const Text('Доступные СТО'),
         backgroundColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(1),
+        bottom: const PreferredSize(
+          preferredSize: Size.fromHeight(1),
           child: Divider(),
         ),
       ),

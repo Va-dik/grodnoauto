@@ -5,6 +5,7 @@ import 'package:grodno_sto/src/core/data/models/message_dialog_model/message_dia
 import 'package:grodno_sto/src/core/data/models/sign_in_model/sign_in_model.dart';
 import 'package:grodno_sto/src/core/data/models/sign_up_model/sign_up_model.dart';
 import 'package:grodno_sto/src/core/data/models/user_model/user_model.dart';
+import 'package:grodno_sto/src/features/auth/data/datasources/local_datasource/user_jwt_token_storage_impl.dart';
 import 'package:grodno_sto/src/features/auth/data/interfaces/i_auth_repository.dart';
 
 part 'auth_bloc.freezed.dart';
@@ -94,6 +95,10 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
   Future<void> _onCheckAuth(Emitter<AuthState> emit) async {
     emit(const AuthState.loading());
+
+    if (await UserJwtTokenStorageImpl().getJwtToken() == null) {
+      return emit(const AuthState.signIn());
+    }
 
     final result = await _authRepository.getUserDataByToken();
 

@@ -70,5 +70,11 @@ abstract final class TextStyleTheme {
       color: Colors.black.withValues(alpha: 0.5),
       fontFamily: _fontFamily,
     ),
+    labelSmall: const TextStyle().copyWith(
+      fontSize: 12.0,
+      fontWeight: FontWeight.normal,
+      color: Colors.black.withValues(alpha: 0.5),
+      fontFamily: _fontFamily,
+    ),
   );
 }
