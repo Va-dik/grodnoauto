@@ -1,12 +1,11 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:iconsax/iconsax.dart';
 
 class CustomTextField extends StatefulWidget {
   final String label;
-  final Widget prefixIcon;
+  final Widget? prefixIcon;
+  final Widget? suffixIcon;
   final bool isPassword;
   final Function(String?)? onChanged;
   final String? Function(String?)? validator;
@@ -16,13 +15,12 @@ class CustomTextField extends StatefulWidget {
   final List<TextInputFormatter>? inputFormatters;
   final bool isDropdown;
   final List<DropdownMenuItem<String>>? items;
-  final Widget? suffixIcon;
   final bool useDebounce; // New flag for debounce control
 
   const CustomTextField({
     super.key,
     required this.label,
-    required this.prefixIcon,
+    this.prefixIcon,
     this.isPassword = false,
     required this.onChanged,
     this.validator,
@@ -105,14 +103,7 @@ class CustomTextField extends StatefulWidget {
 }
 
 class _CustomTextFieldState extends State<CustomTextField> {
-  Timer? _debounceTimer;
   bool isTextInvisible = true;
-
-  @override
-  void dispose() {
-    _debounceTimer?.cancel();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -132,25 +123,23 @@ class _CustomTextFieldState extends State<CustomTextField> {
       validator: widget.validator,
       obscureText: widget.isPassword ? isTextInvisible : false,
       readOnly: widget.isReadOnly,
+      style: Theme.of(context).textTheme.titleLarge,
       onTap: widget.onTap,
       inputFormatters: widget.inputFormatters,
       onChanged: (value) {
         if (value.isNotEmpty) {
           if (widget.onChanged != null) {
-            if (widget.useDebounce) {
-              if (_debounceTimer?.isActive ?? false) _debounceTimer!.cancel();
-              _debounceTimer = Timer(const Duration(seconds: 1), () {
-                widget.onChanged!(value);
-              });
-            } else {
-              widget.onChanged!(value);
-            }
+            widget.onChanged!(value);
           }
         }
       },
       decoration: InputDecoration(
         prefixIcon: widget.prefixIcon,
         labelText: widget.label,
+        labelStyle: Theme.of(context).textTheme.titleLarge?.copyWith(
+              fontWeight: FontWeight.w400,
+              color: const Color(0xFF989AAB),
+            ),
         suffixIcon: widget.isPassword
             ? IconButton(
                 icon: Icon(isTextInvisible ? Iconsax.eye_slash : Iconsax.eye),

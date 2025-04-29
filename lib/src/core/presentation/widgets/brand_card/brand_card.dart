@@ -1,52 +1,61 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:grodno_sto/src/core/data/models/brand_model/brand_model.dart';
 import 'package:grodno_sto/src/core/presentation/pages/brand_details_page/brand_details_page.dart';
 
 class BrandCard extends StatelessWidget {
-  const BrandCard({super.key, required this.brandName});
-  final String brandName;
+  const BrandCard({super.key, required this.brand});
+
+  final BrandModel brand;
 
   @override
   Widget build(BuildContext context) {
-    final double containerSize = 110;
+    const double containerSize = 100;
 
     return CupertinoButton(
       padding: EdgeInsets.zero,
-      onPressed: () async => await Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (context) => BrandDetailsPage(brandName: brandName),
-        ),
-      ),
+      sizeStyle: CupertinoButtonSize.small,
+      onPressed: null,
+      // () async => await Navigator.push(
+      //   context,
+      //   MaterialPageRoute(
+      //     builder: (context) => BrandDetailsPage(brand: brand),
+      //   ),
+      // ),
       child: Container(
-        alignment: Alignment.bottomCenter,
+        alignment: Alignment.bottomLeft,
         width: containerSize,
         height: containerSize,
-        margin: EdgeInsets.symmetric(vertical: 16),
+        padding: const EdgeInsets.only(left: 6, bottom: 8),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.all(Radius.circular(8)),
+          borderRadius: const BorderRadius.all(Radius.circular(8)),
           image: DecorationImage(
             // Brand Link
-            image: NetworkImage('https://random.imagecdn.app/100/100'),
-            fit: BoxFit.cover,
+            // image: NetworkImage(
+            //     brand.imageUrl,),
+            image: AssetImage(brand.imageUrl),
+            fit: BoxFit.contain,
           ),
         ),
-        child: Container(
-          width: containerSize,
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: const Color.fromRGBO(0, 0, 0, 0.5),
-            borderRadius: BorderRadius.vertical(bottom: Radius.circular(8)),
-          ),
-          child: Text(
-            brandName,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 16,
-              letterSpacing: 1.5,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              brand.name,
+              style: Theme.of(context)
+                  .textTheme
+                  .titleLarge
+                  ?.copyWith(color: Colors.white, letterSpacing: 1.2),
             ),
-          ),
+            Text(
+              '${brand.modelsAmount} моделей',
+              style: Theme.of(context)
+                  .textTheme
+                  .bodyMedium
+                  ?.copyWith(color: const Color(0xFFBDBDBF)),
+            ),
+          ],
         ),
       ),
     );

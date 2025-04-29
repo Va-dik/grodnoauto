@@ -41,31 +41,35 @@ class _SignUpFormState extends State<SignUpForm> {
 
     await showModalBottomSheet(
       context: context,
-      builder: (context) => Container(
-        color: Colors.white,
-        height: MediaQuery.of(context).size.height / 2,
-        child: Column(
-          children: [
-            Expanded(
-              child: CupertinoDatePicker(
-                mode: CupertinoDatePickerMode.date,
-                initialDateTime: nowDate,
-                minimumDate: minDate,
-                maximumDate: maxDate,
-                onDateTimeChanged: (DateTime newDate) {
-                  signUpModel = signUpModel.copyWith(
-                      birthDate: newDate.toNormalizedDate());
+      builder: (context) => Localizations.override(
+        context: context,
+        locale: const Locale('ru', 'RU'),
+        child: Container(
+          color: Colors.white,
+          height: MediaQuery.of(context).size.height / 2,
+          child: Column(
+            children: [
+              Expanded(
+                child: CupertinoDatePicker(
+                  mode: CupertinoDatePickerMode.date,
+                  initialDateTime: nowDate,
+                  minimumDate: minDate,
+                  maximumDate: maxDate,
+                  onDateTimeChanged: (DateTime newDate) {
+                    signUpModel = signUpModel.copyWith(
+                        birthDate: newDate.toNormalizedDate());
 
-                  setState(() {});
-                },
-                dateOrder: DatePickerDateOrder.dmy,
+                    setState(() {});
+                  },
+                  dateOrder: DatePickerDateOrder.dmy,
+                ),
               ),
-            ),
-            CupertinoButton(
-              child: const Text('Закрыть'),
-              onPressed: () => Navigator.pop(context),
-            ),
-          ],
+              CupertinoButton(
+                child: const Text('Закрыть'),
+                onPressed: () => Navigator.pop(context),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -127,8 +131,6 @@ class _SignUpFormState extends State<SignUpForm> {
                 signUpModel = signUpModel.copyWith(patronymic: value);
               }
             },
-            validator: (value) =>
-                validator.validateEmptyText('Отчество', value),
           ),
           CustomTextField.date(
             label: 'Дата',
@@ -161,22 +163,22 @@ class _SignUpFormState extends State<SignUpForm> {
               ),
             ],
           ),
-          CustomTextField.dropdown(
-            label: 'Страна',
-            prefixIcon: const Icon(Iconsax.user_edit),
-            onChanged: (value) {
-              if (value != null) {
-                phoneController.text = getInitialPhoneNumber(value);
-                signUpModel = signUpModel.copyWith(country: value);
-              }
-            },
-            items: const [
-              DropdownMenuItem<String>(
-                value: 'Беларусь',
-                child: Text('Беларусь'),
-              ),
-            ],
-          ),
+          // CustomTextField.dropdown(
+          //   label: 'Страна',
+          //   prefixIcon: const Icon(Iconsax.user_edit),
+          //   onChanged: (value) {
+          //     if (value != null) {
+          //       phoneController.text = getInitialPhoneNumber(value);
+          //       signUpModel = signUpModel.copyWith(country: value);
+          //     }
+          //   },
+          //   items: const [
+          //     DropdownMenuItem<String>(
+          //       value: 'Беларусь',
+          //       child: Text('Беларусь'),
+          //     ),
+          //   ],
+          // ),
 
           CustomTextField.phone(
             controller: phoneController,
@@ -214,7 +216,8 @@ class _SignUpFormState extends State<SignUpForm> {
             ),
             onPressed: () {
               if (signUpFormKey.currentState!.validate()) {
-                signUpModel = signUpModel.copyWith(phone: phoneController.text);
+                signUpModel = signUpModel.copyWith(
+                    phone: phoneController.text, country: 'Беларусь');
                 context
                     .read<AuthBloc>()
                     .add(AuthEvent.signUpSubmit(signUpModel: signUpModel));

@@ -29,7 +29,11 @@ class SignInForm extends StatelessWidget {
           ///Email
           CustomTextField(
             validator: (value) => validator.validateEmail(value),
-            onChanged: (value) => email = value!,
+            onChanged: (value) {
+              if (value != null) {
+                email = value;
+              }
+            },
             prefixIcon: const Icon(Iconsax.direct_right),
             label: 'E-mail',
           ),
@@ -37,7 +41,11 @@ class SignInForm extends StatelessWidget {
           ///Password
           CustomTextField.password(
             validator: (value) => validator.validateEmptyText('Пароль', value),
-            onChanged: (value) => password = value!,
+            onChanged: (value) {
+              if (value != null) {
+                password = value;
+              }
+            },
             label: 'Пароль',
           ),
 

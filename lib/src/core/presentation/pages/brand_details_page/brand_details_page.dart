@@ -1,53 +1,35 @@
 import 'package:flutter/material.dart';
+import 'package:grodno_sto/src/core/data/models/brand_model/brand_model.dart';
+import 'package:grodno_sto/src/core/presentation/widgets/custom_app_bar/custom_app_bar.dart';
 
 class BrandDetailsPage extends StatelessWidget {
-  const BrandDetailsPage({super.key, required this.brandName});
-  final String brandName;
+  const BrandDetailsPage({super.key, required this.brand});
+  final BrandModel brand;
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          brandName,
-          style: const TextStyle(
-            letterSpacing: 1.5,
-          ),
-        ),
-      ),
+      appBar: const CustomAppBar(title: null),
       body: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            width: double.infinity,
             height: 200,
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               image: DecorationImage(
-                image: NetworkImage('https://random.imagecdn.app/400/200'),
+                // image: NetworkImage(brand.imageUrl),
+                image: AssetImage(brand.imageUrl),
                 fit: BoxFit.cover,
               ),
             ),
           ),
           Padding(
-            padding: const EdgeInsets.all(16.0),
+            padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  brandName,
-                  style: const TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 1.5,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                const Text(
-                  'Brand Description and Details',
-                  style: TextStyle(
-                    fontSize: 16,
-                    color: Colors.grey,
-                  ),
-                ),
+                Text(brand.name, style: textTheme.headlineLarge),
               ],
             ),
           ),

@@ -4,12 +4,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_expandable_fab/flutter_expandable_fab.dart';
 import 'package:grodno_sto/src/core/presentation/widgets/navigation_widget/bloc/navigation_bloc.dart';
 import 'package:grodno_sto/src/features/catalog/presentation/pages/catalog_page.dart';
+import 'package:grodno_sto/src/features/catalog/presentation/widgets/catalog_filter/catalog_filter.dart';
 import 'package:grodno_sto/src/features/main/presentation/pages/main_page.dart';
 import 'package:grodno_sto/src/features/orders/presentation/pages/orders_page.dart';
-import 'package:grodno_sto/src/features/profile/presentation/pages/profile_page.dart';
+import 'package:grodno_sto/src/features/profile_nav_bar/presentation/pages/profile_nav_bar_page.dart';
 import 'package:grodno_sto/src/features/promotions/presentation/pages/promotions_page.dart';
-import 'package:grodno_sto/src/features/select_service_station/presentation/pages/select_service_station_page.dart';
-import 'package:grodno_sto/src/features/service_request/presentation/pages/service_request_page.dart';
+import 'package:iconsax/iconsax.dart';
 
 class NavigationWidget extends StatelessWidget {
   const NavigationWidget({super.key});
@@ -25,6 +25,29 @@ class NavigationWidget extends StatelessWidget {
           initial: () => const SizedBox(),
           // Состояние, при котором данные загружены
           ready: (navigation) => Scaffold(
+            appBar: navigation.currentPage != 0 && navigation.currentPage != 4
+                ? AppBar(
+                    actions: navigation.currentPage == 1
+                        ? [
+                            IconButton(
+                                onPressed: () => showModalBottomSheet(
+                                      isScrollControlled: true,
+                                      context: context,
+                                      builder: (context) => CatalogFilter(),
+                                    ),
+                                icon: const Icon(Icons.tune))
+                          ]
+                        : null,
+                    title: Text(
+                      navigation.currentPage == 1
+                          ? 'Каталог'
+                          : navigation.currentPage == 2
+                              ? 'Мои заявки'
+                              : 'Акции',
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                  )
+                : null,
             bottomNavigationBar: BottomBar(
               onTap: (value) => context
                   .read<NavigationBloc>()
@@ -81,7 +104,7 @@ class NavigationWidget extends StatelessWidget {
                   CatalogPage(),
                   OrdersPage(),
                   PromotionsPage(),
-                  ProfilePage(points: 34),
+                  ProfileNavBarPage(points: 34),
                 ],
               ),
             ),
@@ -114,7 +137,7 @@ class NavigationWidget extends StatelessWidget {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => const SelectServiceStationPage(),
+                        builder: (context) => const FlutterLogo(),
                       ),
                     );
                   },
@@ -131,7 +154,7 @@ class NavigationWidget extends StatelessWidget {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => const ServiceRequestPage(),
+                        builder: (context) => const FlutterLogo(),
                       ),
                     );
                   },

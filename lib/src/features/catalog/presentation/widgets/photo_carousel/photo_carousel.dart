@@ -17,7 +17,7 @@ class _PhotoCarouselWidgetState extends State<PhotoCarouselWidget> {
   @override
   Widget build(BuildContext context) {
     return Column(
-      spacing: 24,
+      spacing: 12,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Expanded(
@@ -30,10 +30,13 @@ class _PhotoCarouselWidgetState extends State<PhotoCarouselWidget> {
             },
             itemCount: widget.images.length,
             itemBuilder: (context, index) {
-              return CachedNetworkImage(
-                imageUrl: widget.images[index],
-                filterQuality: FilterQuality.high,
-                fit: BoxFit.cover,
+              return ClipRRect(
+                borderRadius: const BorderRadius.all(Radius.circular(8)),
+                child: CachedNetworkImage(
+                  imageUrl: widget.images[index],
+                  filterQuality: FilterQuality.high,
+                  fit: BoxFit.cover,
+                ),
               );
             },
           ),

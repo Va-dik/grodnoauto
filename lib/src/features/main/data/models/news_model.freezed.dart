@@ -14,46 +14,47 @@ T _$identity<T>(T value) => value;
 final _privateConstructorUsedError = UnsupportedError(
     'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#adding-getters-and-methods-to-our-models');
 
-NewsModel _$NewsModelFromJson(Map<String, dynamic> json) {
-  return _NewsModel.fromJson(json);
+PromotionModel _$PromotionModelFromJson(Map<String, dynamic> json) {
+  return _PromotionModel.fromJson(json);
 }
 
 /// @nodoc
-mixin _$NewsModel {
+mixin _$PromotionModel {
   String get title => throw _privateConstructorUsedError;
   String get description => throw _privateConstructorUsedError;
   String get date => throw _privateConstructorUsedError;
   String? get imageUrl => throw _privateConstructorUsedError;
 
-  /// Serializes this NewsModel to a JSON map.
+  /// Serializes this PromotionModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
 
-  /// Create a copy of NewsModel
+  /// Create a copy of PromotionModel
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
-  $NewsModelCopyWith<NewsModel> get copyWith =>
+  $PromotionModelCopyWith<PromotionModel> get copyWith =>
       throw _privateConstructorUsedError;
 }
 
 /// @nodoc
-abstract class $NewsModelCopyWith<$Res> {
-  factory $NewsModelCopyWith(NewsModel value, $Res Function(NewsModel) then) =
-      _$NewsModelCopyWithImpl<$Res, NewsModel>;
+abstract class $PromotionModelCopyWith<$Res> {
+  factory $PromotionModelCopyWith(
+          PromotionModel value, $Res Function(PromotionModel) then) =
+      _$PromotionModelCopyWithImpl<$Res, PromotionModel>;
   @useResult
   $Res call({String title, String description, String date, String? imageUrl});
 }
 
 /// @nodoc
-class _$NewsModelCopyWithImpl<$Res, $Val extends NewsModel>
-    implements $NewsModelCopyWith<$Res> {
-  _$NewsModelCopyWithImpl(this._value, this._then);
+class _$PromotionModelCopyWithImpl<$Res, $Val extends PromotionModel>
+    implements $PromotionModelCopyWith<$Res> {
+  _$PromotionModelCopyWithImpl(this._value, this._then);
 
   // ignore: unused_field
   final $Val _value;
   // ignore: unused_field
   final $Res Function($Val) _then;
 
-  /// Create a copy of NewsModel
+  /// Create a copy of PromotionModel
   /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
@@ -85,25 +86,25 @@ class _$NewsModelCopyWithImpl<$Res, $Val extends NewsModel>
 }
 
 /// @nodoc
-abstract class _$$NewsModelImplCopyWith<$Res>
-    implements $NewsModelCopyWith<$Res> {
-  factory _$$NewsModelImplCopyWith(
-          _$NewsModelImpl value, $Res Function(_$NewsModelImpl) then) =
-      __$$NewsModelImplCopyWithImpl<$Res>;
+abstract class _$$PromotionModelImplCopyWith<$Res>
+    implements $PromotionModelCopyWith<$Res> {
+  factory _$$PromotionModelImplCopyWith(_$PromotionModelImpl value,
+          $Res Function(_$PromotionModelImpl) then) =
+      __$$PromotionModelImplCopyWithImpl<$Res>;
   @override
   @useResult
   $Res call({String title, String description, String date, String? imageUrl});
 }
 
 /// @nodoc
-class __$$NewsModelImplCopyWithImpl<$Res>
-    extends _$NewsModelCopyWithImpl<$Res, _$NewsModelImpl>
-    implements _$$NewsModelImplCopyWith<$Res> {
-  __$$NewsModelImplCopyWithImpl(
-      _$NewsModelImpl _value, $Res Function(_$NewsModelImpl) _then)
+class __$$PromotionModelImplCopyWithImpl<$Res>
+    extends _$PromotionModelCopyWithImpl<$Res, _$PromotionModelImpl>
+    implements _$$PromotionModelImplCopyWith<$Res> {
+  __$$PromotionModelImplCopyWithImpl(
+      _$PromotionModelImpl _value, $Res Function(_$PromotionModelImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of NewsModel
+  /// Create a copy of PromotionModel
   /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
@@ -113,7 +114,7 @@ class __$$NewsModelImplCopyWithImpl<$Res>
     Object? date = null,
     Object? imageUrl = freezed,
   }) {
-    return _then(_$NewsModelImpl(
+    return _then(_$PromotionModelImpl(
       title: null == title
           ? _value.title
           : title // ignore: cast_nullable_to_non_nullable
@@ -136,15 +137,15 @@ class __$$NewsModelImplCopyWithImpl<$Res>
 
 /// @nodoc
 @JsonSerializable()
-class _$NewsModelImpl implements _NewsModel {
-  const _$NewsModelImpl(
+class _$PromotionModelImpl implements _PromotionModel {
+  const _$PromotionModelImpl(
       {required this.title,
       required this.description,
       required this.date,
       this.imageUrl});
 
-  factory _$NewsModelImpl.fromJson(Map<String, dynamic> json) =>
-      _$$NewsModelImplFromJson(json);
+  factory _$PromotionModelImpl.fromJson(Map<String, dynamic> json) =>
+      _$$PromotionModelImplFromJson(json);
 
   @override
   final String title;
@@ -157,14 +158,14 @@ class _$NewsModelImpl implements _NewsModel {
 
   @override
   String toString() {
-    return 'NewsModel(title: $title, description: $description, date: $date, imageUrl: $imageUrl)';
+    return 'PromotionModel(title: $title, description: $description, date: $date, imageUrl: $imageUrl)';
   }
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is _$NewsModelImpl &&
+            other is _$PromotionModelImpl &&
             (identical(other.title, title) || other.title == title) &&
             (identical(other.description, description) ||
                 other.description == description) &&
@@ -178,31 +179,32 @@ class _$NewsModelImpl implements _NewsModel {
   int get hashCode =>
       Object.hash(runtimeType, title, description, date, imageUrl);
 
-  /// Create a copy of NewsModel
+  /// Create a copy of PromotionModel
   /// with the given fields replaced by the non-null parameter values.
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   @pragma('vm:prefer-inline')
-  _$$NewsModelImplCopyWith<_$NewsModelImpl> get copyWith =>
-      __$$NewsModelImplCopyWithImpl<_$NewsModelImpl>(this, _$identity);
+  _$$PromotionModelImplCopyWith<_$PromotionModelImpl> get copyWith =>
+      __$$PromotionModelImplCopyWithImpl<_$PromotionModelImpl>(
+          this, _$identity);
 
   @override
   Map<String, dynamic> toJson() {
-    return _$$NewsModelImplToJson(
+    return _$$PromotionModelImplToJson(
       this,
     );
   }
 }
 
-abstract class _NewsModel implements NewsModel {
-  const factory _NewsModel(
+abstract class _PromotionModel implements PromotionModel {
+  const factory _PromotionModel(
       {required final String title,
       required final String description,
       required final String date,
-      final String? imageUrl}) = _$NewsModelImpl;
+      final String? imageUrl}) = _$PromotionModelImpl;
 
-  factory _NewsModel.fromJson(Map<String, dynamic> json) =
-      _$NewsModelImpl.fromJson;
+  factory _PromotionModel.fromJson(Map<String, dynamic> json) =
+      _$PromotionModelImpl.fromJson;
 
   @override
   String get title;
@@ -213,10 +215,10 @@ abstract class _NewsModel implements NewsModel {
   @override
   String? get imageUrl;
 
-  /// Create a copy of NewsModel
+  /// Create a copy of PromotionModel
   /// with the given fields replaced by the non-null parameter values.
   @override
   @JsonKey(includeFromJson: false, includeToJson: false)
-  _$$NewsModelImplCopyWith<_$NewsModelImpl> get copyWith =>
+  _$$PromotionModelImplCopyWith<_$PromotionModelImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }

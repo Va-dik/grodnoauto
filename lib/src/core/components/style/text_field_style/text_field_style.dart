@@ -10,25 +10,24 @@ abstract final class TextFieldStyle {
     errorStyle: const TextStyle().copyWith(fontStyle: FontStyle.normal),
     floatingLabelStyle:
         const TextStyle().copyWith(color: Colors.black.withValues(alpha: 0.8)),
-
     border: const OutlineInputBorder().copyWith(
-      borderRadius: const BorderRadius.all(Radius.circular(12)),
+      borderRadius: const BorderRadius.all(Radius.circular(8)),
       borderSide: const BorderSide(width: 1, color: Color(0xFFE0E0E0)),
     ),
     enabledBorder: const OutlineInputBorder().copyWith(
-      borderRadius: const BorderRadius.all(Radius.circular(12)),
+      borderRadius: const BorderRadius.all(Radius.circular(8)),
       borderSide: const BorderSide(width: 1, color: Color(0xFFE0E0E0)),
     ),
     focusedBorder: const OutlineInputBorder().copyWith(
-      borderRadius: const BorderRadius.all(Radius.circular(12)),
+      borderRadius: const BorderRadius.all(Radius.circular(8)),
       borderSide: const BorderSide(width: 1, color: Color(0xFF272727)),
     ),
     errorBorder: const OutlineInputBorder().copyWith(
-      borderRadius: const BorderRadius.all(Radius.circular(12)),
+      borderRadius: const BorderRadius.all(Radius.circular(8)),
       borderSide: const BorderSide(width: 1, color: Color(0xFFF57C00)),
     ),
     focusedErrorBorder: const OutlineInputBorder().copyWith(
-      borderRadius: const BorderRadius.all(Radius.circular(12)),
+      borderRadius: const BorderRadius.all(Radius.circular(8)),
       borderSide: const BorderSide(width: 2, color: Color(0xFFF57C00)),
     ),
   );
