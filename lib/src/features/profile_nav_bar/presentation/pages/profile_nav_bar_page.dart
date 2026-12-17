@@ -63,7 +63,10 @@ class ProfileNavBarPage extends StatelessWidget {
           );
           final bonusBalance = context.select<SmsAuthBloc, String?>(
             (bloc) => bloc.state.maybeWhen(
-              authenticated: (user) => user.bonusBalance,
+              authenticated: (user) {
+                final balance = user.bonusBalance?.trim();
+                return balance == null || balance.isEmpty ? null : balance;
+              },
               orElse: () => null,
             ),
           );

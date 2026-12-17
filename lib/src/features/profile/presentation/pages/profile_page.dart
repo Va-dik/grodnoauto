@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:grodno_sto/src/core/components/style/buttons_style/dialog_action_button_style.dart';
@@ -417,9 +418,14 @@ class _ProfileViewState extends State<_ProfileView> {
       context.read<SmsAuthBloc>().add(const SmsAuthEvent.logout());
     } catch (error) {
       if (!context.mounted) return;
-      final serverMessage = error is Exception
-          ? error.toString().replaceFirst('Exception: ', '')
-          : null;
+      String? serverMessage;
+      if (error is DioException) {
+        final responseData = error.response?.data;
+        final message = responseData is Map ? responseData['message'] : null;
+        serverMessage = message?.toString();
+      } else if (error is Exception) {
+        serverMessage = error.toString().replaceFirst('Exception: ', '');
+      }
       ScaffoldMessenger.of(context).showSnackBar(
         AppSnackBar.custom(
           message: serverMessage == null || serverMessage.isEmpty

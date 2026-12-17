@@ -140,6 +140,8 @@ class SitePageBlockRenderer extends StatelessWidget {
         return _gallery(context, data);
       case 'ext_int_slider':
         return _gallery(context, {
+          'title': data['title'],
+          'text': data['text'],
           'images': [
             ..._rawItems(data, const ['exterior']),
             ..._rawItems(data, const ['interior']),
@@ -172,6 +174,25 @@ class SitePageBlockRenderer extends StatelessWidget {
     final title = _firstString(data, ['title', 'heading', 'name']);
     final subtitle = _firstString(data, ['subtitle', 'description', 'text']);
     final modalText = _firstString(data, ['modal_button_text']);
+    final promoText = _firstString(data, ['promo_text']);
+    final importantText = _firstString(data, ['important_text']);
+    final tiles = _rawItems(data, const ['tiles']);
+    final buttons = _rawItems(data, const ['buttons']);
+    final hasButtonText = _firstString(data, ['button_text']) != null;
+    final hasTicketButton =
+        modalText == null && !hasButtonText && data['ticket_type_id'] != null;
+    if (image == null &&
+        title == null &&
+        subtitle == null &&
+        promoText == null &&
+        importantText == null &&
+        tiles.isEmpty &&
+        buttons.isEmpty &&
+        !hasButtonText &&
+        modalText == null &&
+        !hasTicketButton) {
+      return const SizedBox.shrink();
+    }
 
     return Padding(
       padding: const EdgeInsets.all(16),
@@ -209,14 +230,40 @@ class SitePageBlockRenderer extends StatelessWidget {
                 color: image == null ? null : Colors.white,
               ),
             ],
-            for (final button in _rawItems(data, const ['buttons']))
+            for (final button in buttons)
               if (button is Map<String, dynamic>) _heroButton(context, button),
             if (_firstString(data, ['button_text']) != null)
               _heroButton(context, {
                 'text': data['button_text'],
                 'link': data['button_link'],
               }),
-            if (modalText != null)
+            if (promoText != null) ...[
+              const SizedBox(height: 12),
+              renderHtml(
+                context,
+                promoText,
+                color: image == null ? null : Colors.white,
+              ),
+            ],
+            for (final tile in tiles)
+              if (tile is Map<String, dynamic> &&
+                  _firstString(tile, const ['text', 'title']) != null) ...[
+                const SizedBox(height: 8),
+                renderHtml(
+                  context,
+                  _firstString(tile, const ['text', 'title'])!,
+                  color: image == null ? null : Colors.white,
+                ),
+              ],
+            if (importantText != null) ...[
+              const SizedBox(height: 12),
+              renderHtml(
+                context,
+                importantText,
+                color: image == null ? null : Colors.white,
+              ),
+            ],
+            if (modalText != null || hasTicketButton)
               Padding(
                 padding: const EdgeInsets.only(top: 16),
                 child: FilledButton(
@@ -226,7 +273,7 @@ class SitePageBlockRenderer extends StatelessWidget {
                       builder: (_) => const ServiceAppointmentPage(),
                     ),
                   ),
-                  child: Text(modalText),
+                  child: Text(modalText ?? 'Записаться'),
                 ),
               ),
           ],
@@ -428,6 +475,8 @@ class SitePageBlockRenderer extends StatelessWidget {
   }
 
   Widget _photoCounter(BuildContext context, Map<String, dynamic> data) {
+    final title = _firstString(data, const ['title', 'heading']);
+    final subtitle = _firstString(data, const ['subtitle', 'text']);
     final image = _imageFrom(data);
     final counters = _rawItems(data, const ['counters', 'items', 'statistics']);
     final imageWidget = image == null
@@ -436,6 +485,17 @@ class SitePageBlockRenderer extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (title != null || subtitle != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (title != null) renderHtml(context, title),
+                if (subtitle != null) renderHtml(context, subtitle),
+              ],
+            ),
+          ),
         imageWidget,
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -565,7 +625,14 @@ class SitePageBlockRenderer extends StatelessWidget {
                   _firstString(group, const ['title', 'name', 'text']) ?? '',
                 ),
                 children: [
-                  for (final link in _rawItems(group, const ['items', 'links']))
+                  for (final link in [
+                    ..._rawItems(group, const ['items', 'links']),
+                    for (final subgroup in _rawItems(group, const [
+                      'subgroups',
+                    ]))
+                      if (subgroup is Map<String, dynamic>)
+                        ..._rawItems(subgroup, const ['items', 'links']),
+                  ])
                     if (link is Map<String, dynamic>)
                       ListTile(
                         title: renderHtml(
@@ -677,10 +744,25 @@ class SitePageBlockRenderer extends StatelessWidget {
 
   Widget _image(BuildContext context, Map<String, dynamic> data) {
     final imageUrl = const SitePageUrlResolver().resolveImage(_imageFrom(data));
-    if (imageUrl == null) return const SizedBox.shrink();
+    final title = _firstString(data, const ['title', 'heading', 'caption']);
+    if (imageUrl == null) {
+      return title == null
+          ? const SizedBox.shrink()
+          : Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              child: renderHtml(context, title),
+            );
+    }
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      child: FullscreenImageTap(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (title != null) ...[
+            renderHtml(context, title),
+            const SizedBox(height: 8),
+          ],
+          FullscreenImageTap(
         imageProvider: CachedNetworkImageProvider(imageUrl),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(8),
@@ -697,7 +779,9 @@ class SitePageBlockRenderer extends StatelessWidget {
               child: Center(child: Icon(Icons.image_not_supported_outlined)),
             ),
           ),
-        ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -723,13 +807,37 @@ class SitePageBlockRenderer extends StatelessWidget {
             .map(const SitePageUrlResolver().resolveImage)
             .whereType<String>()
             .toList();
-    if (images.isEmpty) return const SizedBox.shrink();
-    return SizedBox(
-      height: 280,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        child: PhotoCarouselWidget(images: images, enableFullscreen: true),
-      ),
+    final title = _firstString(data, const ['title', 'heading', 'name']);
+    final text = _firstString(data, const ['text', 'description']);
+    if (images.isEmpty && title == null && text == null) {
+      return const SizedBox.shrink();
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (title != null || text != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (title != null) renderHtml(context, title),
+                if (text != null) renderHtml(context, text),
+              ],
+            ),
+          ),
+        if (images.isNotEmpty)
+          SizedBox(
+            height: 280,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              child: PhotoCarouselWidget(
+                images: images,
+                enableFullscreen: true,
+              ),
+            ),
+          ),
+      ],
     );
   }
 
@@ -756,6 +864,9 @@ class SitePageBlockRenderer extends StatelessWidget {
     if (items.isEmpty && _firstString(data, ['text', 'content']) != null) {
       return _text(context, data);
     }
+    final promoTitle = _firstString(data, const ['promo_title']);
+    final promoText = _firstString(data, const ['promo_text']);
+    final finalText = _firstString(data, const ['final_text']);
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -768,6 +879,9 @@ class SitePageBlockRenderer extends StatelessWidget {
           ],
           for (final item in items)
             _itemCard(context, item, compact: type == 'numbers'),
+          if (promoTitle != null) renderHtml(context, promoTitle),
+          if (promoText != null) renderHtml(context, promoText),
+          if (finalText != null) renderHtml(context, finalText),
         ],
       ),
     );
@@ -781,13 +895,20 @@ class SitePageBlockRenderer extends StatelessWidget {
     final item = rawItem is Map<String, dynamic>
         ? rawItem
         : <String, dynamic>{'text': rawItem?.toString() ?? ''};
-    final title = _firstString(item, ['title', 'name', 'heading', 'question']);
+    final title = _firstString(item, [
+      'title',
+      'name',
+      'heading',
+      'question',
+      'color_name',
+    ]);
     final text = _firstString(item, [
       'text',
       'description',
       'content',
       'answer',
       'value',
+      'caption',
     ]);
     final image = const SitePageUrlResolver().resolveImage(_imageFrom(item));
     final link = _firstString(item, ['url', 'link', 'href']);
@@ -974,45 +1095,72 @@ class SitePageBlockRenderer extends StatelessWidget {
   }
 
   Widget _contacts(BuildContext context, Map<String, dynamic> data) {
-    final title = _firstString(data, ['title', 'heading', 'name', 'subtitle']);
-    final items = _rawItems(data, const [
-      'contacts',
-      'items',
-      'phones',
-      'list',
-    ]);
-    if (items.isNotEmpty) return _itemList(context, data, 'contacts');
+    final title = _firstString(data, const ['title', 'heading', 'name']);
+    final subtitle = _firstString(data, const ['subtitle']);
+    final text = _firstString(data, const ['text', 'note']);
+    final image = const SitePageUrlResolver().resolveImage(
+      _firstString(data, const ['photo', 'image', 'logo']),
+    );
+
+    String? phoneLink(String value) {
+      final match = RegExp(r'\+?\d[\d\s()\-]{2,}\d').firstMatch(value);
+      if (match == null) return null;
+      final number = match.group(0)!.replaceAll(RegExp(r'[^\d+]'), '');
+      return number.isEmpty ? null : 'tel:$number';
+    }
+
+    String? emailLink(String value) {
+      final match = RegExp(
+        r'[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}',
+      ).firstMatch(value);
+      return match == null ? null : 'mailto:${match.group(0)}';
+    }
 
     final rows = <Widget>[];
-    const labels = {
-      'address': 'Адрес',
-      'phone': 'Телефон',
-      'contact': 'Контакты',
-      'short_number': 'Короткий номер',
-      'email': 'Email',
-      'work_time': 'Время работы',
-      'working_hours': 'Время работы',
-      'note': 'Примечание',
-    };
-    for (final key in labels.keys) {
-      final value = _firstString(data, [key]);
-      if (value != null) {
-        final link = switch (key) {
-          'phone' || 'short_number' =>
-            Uri(scheme: 'tel', path: value).toString(),
-          'email' => Uri(scheme: 'mailto', path: value).toString(),
-          _ => null,
-        };
-        rows.add(
-          ListTile(
-            title: Text(labels[key]!),
-            subtitle: Text(value),
-            onTap: link == null
-                ? null
-                : () => const AppLinkHandler().open(context, link),
-          ),
-        );
+    void addRow(String label, String? value, {String? link}) {
+      if (value == null) return;
+      rows.add(
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          title: Text(label),
+          subtitle: Text(value),
+          onTap: link == null
+              ? null
+              : () => const AppLinkHandler().open(context, link),
+        ),
+      );
+    }
+
+    addRow('Адрес', _firstString(data, const ['address']));
+    for (final phone in _rawItems(data, const ['phones'])) {
+      final value = phone?.toString().trim();
+      if (value != null && value.isNotEmpty) {
+        addRow('Телефон', value, link: phoneLink(value));
       }
+    }
+    final contact = _firstString(data, const ['contact', 'phone']);
+    addRow('Контакты', contact, link: contact == null ? null : phoneLink(contact));
+    final shortNumber = _firstString(data, const ['short_number']);
+    addRow(
+      'Короткий номер',
+      shortNumber,
+      link: shortNumber == null ? null : phoneLink(shortNumber),
+    );
+    for (final email in _rawItems(data, const ['emails'])) {
+      final value = email?.toString().trim();
+      if (value != null && value.isNotEmpty) {
+        addRow('Email', value, link: emailLink(value));
+      }
+    }
+    final email = _firstString(data, const ['email']);
+    addRow('Email', email, link: email == null ? null : emailLink(email));
+    addRow(
+      'Время работы',
+      _firstString(data, const ['work_time', 'working_hours']),
+    );
+
+    if (title == null && subtitle == null && text == null && rows.isEmpty) {
+      return const SizedBox.shrink();
     }
     return Padding(
       padding: const EdgeInsets.all(16),
@@ -1021,6 +1169,25 @@ class SitePageBlockRenderer extends StatelessWidget {
         children: [
           if (title != null)
             Text(title, style: Theme.of(context).textTheme.titleLarge),
+          if (subtitle != null)
+            Text(subtitle, style: Theme.of(context).textTheme.titleMedium),
+          if (image != null) ...[
+            const SizedBox(height: 12),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: CachedNetworkImage(
+                imageUrl: image,
+                width: double.infinity,
+                height: 200,
+                fit: BoxFit.cover,
+                errorWidget: (_, _, _) => const SizedBox.shrink(),
+              ),
+            ),
+          ],
+          if (text != null) ...[
+            const SizedBox(height: 12),
+            renderHtml(context, text),
+          ],
           ...rows,
         ],
       ),
