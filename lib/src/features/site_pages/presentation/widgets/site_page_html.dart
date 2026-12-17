@@ -16,10 +16,21 @@ class SitePageHtml extends StatelessWidget {
   final Color? color;
   final Future<bool> Function(String url) onTapUrl;
 
-  String _normalizeHtml(String value) => value.replaceAllMapped(
-    RegExp(r'&lt;/?[a-zA-Z][^&]*?&gt;'),
-    (match) => match.group(0)!.replaceAll('&lt;', '<').replaceAll('&gt;', '>'),
-  );
+  String _normalizeHtml(String value) {
+    final unescaped = value.replaceAllMapped(
+      RegExp(r'&lt;/?[a-zA-Z][^&]*?&gt;'),
+      (match) =>
+          match.group(0)!.replaceAll('&lt;', '<').replaceAll('&gt;', '>'),
+    );
+    // В живых блоках встречаются markdown-ссылки вида [7791](tel: 7791):
+    // без преобразования пользователь видит сырой текст, звонка нет.
+    return unescaped.replaceAllMapped(
+      RegExp(r'\[([^\]]+)\]\((tel:|mailto:)\s*([^)]+)\)'),
+      (match) =>
+          '<a href="${match.group(2)}${match.group(3)!.trim()}">'
+          '${match.group(1)}</a>',
+    );
+  }
 
   @override
   Widget build(BuildContext context) => Padding(

@@ -27,6 +27,9 @@ class OrdersBloc extends Bloc<OrdersEvent, OrdersState> {
 
   final OrdersRepository ordersRepository;
 
+  // События конкурентны: без флага двойной тап создаёт две заявки.
+  bool _submitting = false;
+
   Future<void> _loadOrders(Emitter<OrdersState> emit) async {
     emit(const OrdersState.loading());
     final result = await ordersRepository.getOrders();
@@ -49,35 +52,53 @@ class OrdersBloc extends Bloc<OrdersEvent, OrdersState> {
     CreateOrderInput input,
     Emitter<OrdersState> emit,
   ) async {
-    emit(const OrdersState.submitting());
-    final result = await ordersRepository.createOrder(input: input);
-    result.when(
-      success: (order) => emit(OrdersState.created(order)),
-      failure: (message) => emit(OrdersState.error(message)),
-    );
+    if (_submitting) return;
+    _submitting = true;
+    try {
+      emit(const OrdersState.submitting());
+      final result = await ordersRepository.createOrder(input: input);
+      result.when(
+        success: (order) => emit(OrdersState.created(order)),
+        failure: (message) => emit(OrdersState.error(message)),
+      );
+    } finally {
+      _submitting = false;
+    }
   }
 
   Future<void> _createModalOrder(
     CreateModalOrderInput input,
     Emitter<OrdersState> emit,
   ) async {
-    emit(const OrdersState.submitting());
-    final result = await ordersRepository.createModalOrder(input: input);
-    result.when(
-      success: (order) => emit(OrdersState.created(order)),
-      failure: (message) => emit(OrdersState.error(message)),
-    );
+    if (_submitting) return;
+    _submitting = true;
+    try {
+      emit(const OrdersState.submitting());
+      final result = await ordersRepository.createModalOrder(input: input);
+      result.when(
+        success: (order) => emit(OrdersState.created(order)),
+        failure: (message) => emit(OrdersState.error(message)),
+      );
+    } finally {
+      _submitting = false;
+    }
   }
 
   Future<void> _addComment(
     AddOrderCommentInput input,
     Emitter<OrdersState> emit,
   ) async {
-    emit(const OrdersState.submitting());
-    final result = await ordersRepository.addComment(input: input);
-    result.when(
-      success: (_) => emit(OrdersState.commentAdded(input.ticketId)),
-      failure: (message) => emit(OrdersState.error(message)),
-    );
+    if (_submitting) return;
+    _submitting = true;
+    try {
+      emit(const OrdersState.submitting());
+      final result = await ordersRepository.addComment(input: input);
+      result.when(
+        success: (_) => emit(OrdersState.commentAdded(input.ticketId)),
+        failure: (message) => emit(OrdersState.error(message)),
+      );
+    } finally {
+      _submitting = false;
+    }
   }
 }

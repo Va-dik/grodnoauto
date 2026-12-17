@@ -144,7 +144,12 @@ class InfoItemDetailsPage extends StatelessWidget {
     if (path == null || path.isEmpty) return null;
     final uri = Uri.tryParse(path);
     if (uri == null || uri.hasScheme) return path;
-    return Uri.parse(ApiUrlsConstant.baseApiUrl).resolveUri(uri).toString();
+    // Относительные пути медиа (uploads/...) живут от корня сайта,
+    // а не от /api/ — резолв от baseApiUrl давал /api/uploads/... (404).
+    return Uri.parse(ApiUrlsConstant.baseApiUrl)
+        .replace(path: '/', query: null, fragment: null)
+        .resolveUri(uri)
+        .toString();
   }
 
   String _formatDate(DateTime date) =>

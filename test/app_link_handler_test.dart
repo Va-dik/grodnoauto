@@ -1,10 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:grodno_sto/src/core/components/constants/api_urls/api_urls_constant.dart';
 import 'package:grodno_sto/src/core/presentation/utils/app_link_handler.dart';
 
 void main() {
-  final siteRoot = Uri.parse(ApiUrlsConstant.baseApiUrl)
-      .replace(path: '/', query: null, fragment: null);
+  // Относительные ссылки блоков ведут на боевой сайт, не на landing.
+  final siteRoot = Uri.parse('https://grodnoauto.by/');
 
   test('resolves a relative path against the site root', () {
     expect(

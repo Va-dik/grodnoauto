@@ -117,11 +117,17 @@ final class CatalogCarCard extends StatelessWidget {
           backgroundColor: Color(0xFFF04840),
         ),
       ),
-    for (final metka in product.metkas.where(
-      (metka) =>
-          !(product.isPriceReduced &&
-              metka.name.toLowerCase().contains('снижен')),
-    ))
+    // Дедуп синтетических бейджей с метками бэка: «ВЫГОДНАЯ ЦЕНА» —
+    // та же «цена снижена», метка «в наличии» дублирует isAvailable.
+    for (final metka in product.metkas.where((metka) {
+      final name = metka.name.trim().toLowerCase();
+      if (product.isAvailable && name == 'в наличии') return false;
+      if (product.isPriceReduced &&
+          (name.contains('снижен') || name == 'выгодная цена')) {
+        return false;
+      }
+      return true;
+    }))
       Padding(
         padding: const EdgeInsets.only(top: 4),
         child: _StatusBadge(

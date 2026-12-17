@@ -23,6 +23,8 @@ class SmsAuthBloc extends Bloc<SmsAuthEvent, SmsAuthState> {
   bool _verifyInFlight = false;
   bool _logoutInFlight = false;
   bool _resendInFlight = false;
+  // Двойной запрос кода = две SMS, вторая инвалидирует первую.
+  bool _codeRequestInFlight = false;
 
   SmsAuthBloc({required this._authRepository})
     : super(const SmsAuthState.loading()) {
@@ -87,31 +89,45 @@ class SmsAuthBloc extends Bloc<SmsAuthEvent, SmsAuthState> {
     String phone,
     Emitter<SmsAuthState> emit,
   ) async {
-    emit(const SmsAuthState.loading());
-    final result = await _authRepository.requestLoginCode(
-      LoginRequestDto(phone: phone),
-    );
-    result.when(
-      success: (_) =>
-          emit(SmsAuthState.codeSent(phone: phone, isRegistration: false)),
-      failure: (message) =>
-          emit(SmsAuthState.failure(message: message, isRegistration: false)),
-    );
+    if (_codeRequestInFlight) return;
+    _codeRequestInFlight = true;
+    try {
+      emit(const SmsAuthState.loading());
+      final result = await _authRepository.requestLoginCode(
+        LoginRequestDto(phone: phone),
+      );
+      result.when(
+        success: (_) =>
+            emit(SmsAuthState.codeSent(phone: phone, isRegistration: false)),
+        failure: (message) => emit(
+          SmsAuthState.failure(message: message, isRegistration: false),
+        ),
+      );
+    } finally {
+      _codeRequestInFlight = false;
+    }
   }
 
   Future<void> _requestRegistrationCode(
     RegisterRequestDto request,
     Emitter<SmsAuthState> emit,
   ) async {
-    emit(const SmsAuthState.loading());
-    final result = await _authRepository.requestRegistrationCode(request);
-    result.when(
-      success: (_) => emit(
-        SmsAuthState.codeSent(phone: request.phone, isRegistration: true),
-      ),
-      failure: (message) =>
-          emit(SmsAuthState.failure(message: message, isRegistration: true)),
-    );
+    if (_codeRequestInFlight) return;
+    _codeRequestInFlight = true;
+    try {
+      emit(const SmsAuthState.loading());
+      final result = await _authRepository.requestRegistrationCode(request);
+      result.when(
+        success: (_) => emit(
+          SmsAuthState.codeSent(phone: request.phone, isRegistration: true),
+        ),
+        failure: (message) => emit(
+          SmsAuthState.failure(message: message, isRegistration: true),
+        ),
+      );
+    } finally {
+      _codeRequestInFlight = false;
+    }
   }
 
   Future<void> _verifyLogin(

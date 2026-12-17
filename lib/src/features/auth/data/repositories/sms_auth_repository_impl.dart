@@ -8,7 +8,6 @@ import 'package:grodno_sto/src/features/auth/data/dto/auth_request_dto.dart';
 import 'package:grodno_sto/src/features/auth/data/dto/auth_response_dto.dart';
 import 'package:grodno_sto/src/features/auth/data/models/jwt_token_model/jwt_token_model.dart';
 import 'package:grodno_sto/src/features/auth/data/datasources/local_datasource/user_jwt_token_storage_impl.dart';
-import 'package:grodno_sto/src/features/auth/data/dto/user_dto.dart';
 import 'package:grodno_sto/src/features/auth/domain/entities/auth_session.dart';
 import 'package:grodno_sto/src/features/auth/domain/repositories/auth_repository.dart';
 import 'package:grodno_sto/src/features/notifications/push/push_notification_service.dart';
@@ -52,9 +51,10 @@ final class SmsAuthRepositoryImpl implements AuthRepository {
       }
       
       final user = await _remoteDataSource.getCurrentUser();
+      final userEntity = user.toEntity();
       // checkAuth=authenticated: разрешение на пуши + токен на сервер.
       unawaited(PushNotificationService.instance.syncToken());
-      return Result.success(data: user.toEntity());
+      return Result.success(data: userEntity);
     } catch (error, stackTrace) {
       log('Failed to load current user', error: error, stackTrace: stackTrace);
       return const Result.failure(
@@ -65,6 +65,7 @@ final class SmsAuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<Result<bool>> logout() async {
+    final tokenAtStart = await _tokenStorage.getJwtToken();
     try {
       // Токен устройства удаляем с сервера, пока JWT ещё жив.
       await PushNotificationService.instance.unregisterToken();
@@ -74,7 +75,12 @@ final class SmsAuthRepositoryImpl implements AuthRepository {
       log('Failed to logout', error: error, stackTrace: stackTrace);
       return const Result.failure(message: 'Не удалось выйти из аккаунта.');
     } finally {
-      await _tokenStorage.deleteJwtToken();
+      // Удаляем только токен, с которым начинался logout: медленный
+      // выход не должен сносить сессию успевшего войти пользователя.
+      final current = await _tokenStorage.getJwtToken();
+      if (current?.accessToken == tokenAtStart?.accessToken) {
+        await _tokenStorage.deleteJwtToken();
+      }
     }
   }
 
@@ -111,8 +117,21 @@ final class SmsAuthRepositoryImpl implements AuthRepository {
     if (userMessage != null) {
       return userMessage;
     }
-    if (error.response?.statusCode == 404) {
+    final statusCode = error.response?.statusCode;
+    if (statusCode == 404) {
       return 'Не удалось найти аккаунт для этого номера.';
+    }
+    if (statusCode == 403) {
+      return 'Аккаунт заблокирован. Обратитесь в сервис.';
+    }
+    if (statusCode == 409) {
+      return 'Номер уже зарегистрирован. Попробуйте войти.';
+    }
+    if (statusCode == 422) {
+      return 'Проверьте номер телефона и попробуйте ещё раз.';
+    }
+    if (statusCode == 429) {
+      return 'Слишком много попыток. Подождите и попробуйте ещё раз.';
     }
     return 'Не удалось отправить код. Проверьте подключение и попробуйте ещё раз.';
   }
@@ -160,6 +179,9 @@ final class SmsAuthRepositoryImpl implements AuthRepository {
         return const Result.failure(message: 'Некорректный ответ сервера.');
       }
 
+      // Конвертируем пользователя ДО сохранения токена: если ответ битый,
+      // сессия не должна остаться сохранённой при показанной ошибке.
+      final userEntity = user.toEntity();
       // Срок жизни из ответа бэка, если прислал; иначе дефолт модели.
       final ttlSeconds = _tokenTtlSeconds(response);
       await _tokenStorage.setJwtToken(
@@ -171,7 +193,7 @@ final class SmsAuthRepositoryImpl implements AuthRepository {
       unawaited(PushNotificationService.instance.syncToken());
 
       return Result.success(
-        data: AuthSession(token: token, user: user.toEntity()),
+        data: AuthSession(token: token, user: userEntity),
       );
     } on DioException catch (error, stackTrace) {
       log(

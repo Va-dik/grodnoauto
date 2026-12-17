@@ -13,12 +13,17 @@ class ProductDetailsBadges extends StatelessWidget {
         const _ProductBadge(text: 'в наличии', color: Color(0xFF00B56A)),
       if (product.isPriceReduced)
         const _ProductBadge(text: 'цена снижена', color: Color(0xFFF04840)),
-      ...product.metkas
-          .where(
-            (metka) =>
-                !(product.isPriceReduced &&
-                    metka.name.toLowerCase().contains('снижен')),
-          )
+      // Дедуп синтетических бейджей с метками бэка («ВЫГОДНАЯ ЦЕНА» =
+      // «цена снижена», метка «в наличии» дублирует isAvailable).
+      ...product.metkas.where((metka) {
+        final name = metka.name.trim().toLowerCase();
+        if (product.isAvailable && name == 'в наличии') return false;
+        if (product.isPriceReduced &&
+            (name.contains('снижен') || name == 'выгодная цена')) {
+          return false;
+        }
+        return true;
+      })
           .map(
         (metka) => _ProductBadge(
           text: metka.name,

@@ -68,12 +68,26 @@ class _AppWebViewPageState extends State<AppWebViewPage> {
     return NavigationDecision.prevent;
   }
 
+  bool _goingBack = false;
+
   Future<void> _goBack() async {
-    if (await _controller.canGoBack()) {
-      await _controller.goBack();
-    } else if (mounted) {
-      setState(() => _allowPop = true);
-      Navigator.of(context).pop();
+    if (_goingBack) return;
+    _goingBack = true;
+    try {
+      if (await _controller.canGoBack()) {
+        await _controller.goBack();
+      } else if (mounted) {
+        // PopScope должен перестроиться с canPop=true до pop, иначе
+        // первый pop отклоняется и страница закрывается со второго раза.
+        setState(() => _allowPop = true);
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) Navigator.of(context).pop();
+        });
+      }
+    } catch (_) {
+      // Ошибка WebView при шаге назад не должна ронять страницу.
+    } finally {
+      _goingBack = false;
     }
   }
 

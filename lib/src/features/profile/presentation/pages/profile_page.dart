@@ -447,6 +447,10 @@ class _ProfileViewState extends State<_ProfileView> {
           : null;
       if (statusCode != 401 && statusCode != 403) {
         unawaited(PushNotificationService.instance.syncToken());
+      } else {
+        // Сессия мертва/аккаунт мог уже удалиться: примиряем состояние,
+        // чтобы UI не остался «авторизованным» без живого аккаунта.
+        authBloc.add(const SmsAuthEvent.checkAuth());
       }
       if (!context.mounted) return;
       String? serverMessage;
@@ -457,11 +461,20 @@ class _ProfileViewState extends State<_ProfileView> {
       } else if (error is Exception) {
         serverMessage = error.toString().replaceFirst('Exception: ', '');
       }
+      // Сырой message сервера пользователю не отдаём: только короткий
+      // русский текст без следов исключений, как в auth-репозитории.
+      final userMessage =
+          serverMessage != null &&
+              serverMessage.length <= 200 &&
+              RegExp(r'[а-яА-ЯёЁ]').hasMatch(serverMessage) &&
+              !serverMessage.toLowerCase().contains('exception')
+          ? serverMessage
+          : null;
       ScaffoldMessenger.of(context).showSnackBar(
         AppSnackBar.custom(
-          message: serverMessage == null || serverMessage.isEmpty
+          message: userMessage == null
               ? 'Не удалось удалить профиль. Попробуйте ещё раз.'
-              : 'Не удалось удалить профиль: $serverMessage',
+              : 'Не удалось удалить профиль: $userMessage',
         ),
       );
     } finally {

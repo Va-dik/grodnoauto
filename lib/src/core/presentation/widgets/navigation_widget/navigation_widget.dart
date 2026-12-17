@@ -118,12 +118,12 @@ class NavigationWidget extends StatelessWidget {
           },
           child: BlocBuilder<SmsAuthBloc, SmsAuthState>(
             builder: (context, authState) {
+              // Гость во всех состояниях, кроме подтверждённой сессии:
+              // codeSent/failure посреди SMS-входа не должны показывать
+              // авторизованные вкладки (данные предыдущего аккаунта).
               final isGuest = authState.maybeWhen(
-                guest: () => true,
-                unauthenticated: () => true,
-                registration: () => true,
-                loading: () => true,
-                orElse: () => false,
+                authenticated: (_) => false,
+                orElse: () => true,
               );
               return BlocProvider<NavigationBloc>(
                 create: (context) =>

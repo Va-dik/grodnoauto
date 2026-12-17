@@ -164,6 +164,11 @@ class _BrandCard extends StatelessWidget {
   String _imageUrl(String path) {
     final uri = Uri.tryParse(path);
     if (uri == null || uri.hasScheme) return path;
-    return Uri.parse(ApiUrlsConstant.baseApiUrl).resolveUri(uri).toString();
+    // Относительные пути медиа (uploads/...) живут от корня сайта,
+    // а не от /api/ — резолв от baseApiUrl давал /api/uploads/... (404).
+    return Uri.parse(ApiUrlsConstant.baseApiUrl)
+        .replace(path: '/', query: null, fragment: null)
+        .resolveUri(uri)
+        .toString();
   }
 }

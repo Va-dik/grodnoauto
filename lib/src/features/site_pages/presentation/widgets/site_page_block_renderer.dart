@@ -263,6 +263,7 @@ class SitePageBlockRenderer extends StatelessWidget {
               if (button is Map<String, dynamic>) _heroButton(context, button),
             if (_firstString(data, ['button_text']) != null)
               _heroButton(context, {
+                ...data,
                 'text': data['button_text'],
                 'link': data['button_link'],
               }),
@@ -314,11 +315,22 @@ class SitePageBlockRenderer extends StatelessWidget {
     final label = _firstString(data, const ['text', 'title', 'label']);
     final link = _firstString(data, const ['link', 'url', 'href']);
     if (label == null) return const SizedBox.shrink();
+    // Кнопка-модалка (kind modal/form/ticket) или кнопка без ссылки, но
+    // с типом заявки открывает нативную форму, а не остаётся disabled.
+    final kind = _firstString(data, const ['kind', 'type'])?.toLowerCase();
+    final ticketTypeId = _ticketTypeId(data);
+    final isModal =
+        kind != null &&
+        (kind.contains('modal') ||
+            kind.contains('form') ||
+            kind.contains('ticket'));
     return Padding(
       padding: const EdgeInsets.only(top: 12),
       child: FilledButton(
         style: DialogActionButtonStyle.primaryFilled,
-        onPressed: link == null
+        onPressed: isModal || (link == null && ticketTypeId != null)
+            ? () => _openNativeForm(context, ticketTypeId: ticketTypeId)
+            : link == null
             ? null
             : () => const AppLinkHandler().open(context, link),
         child: Text(label),
@@ -713,6 +725,7 @@ class SitePageBlockRenderer extends StatelessWidget {
   Widget _titleText(BuildContext context, Map<String, dynamic> data) {
     final title = _firstString(data, const ['title']);
     final text = _firstString(data, const ['text', 'html']);
+    if (title == null && text == null) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: Column(
@@ -780,6 +793,7 @@ class SitePageBlockRenderer extends StatelessWidget {
   }
 
   Widget _text(BuildContext context, Map<String, dynamic> data) {
+    final title = _firstString(data, const ['title', 'heading']);
     final value = _firstString(data, [
       'html',
       'content',
@@ -789,7 +803,17 @@ class SitePageBlockRenderer extends StatelessWidget {
       'value',
     ]);
     if (value == null) return _fallback(context, data);
-    return renderHtml(context, value);
+    if (title == null) return renderHtml(context, value);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          child: renderHtml(context, title),
+        ),
+        renderHtml(context, value),
+      ],
+    );
   }
 
   Widget _image(BuildContext context, Map<String, dynamic> data) {
@@ -1213,9 +1237,14 @@ class SitePageBlockRenderer extends StatelessWidget {
           if (label != null)
             FilledButton(
               style: DialogActionButtonStyle.primaryFilled,
-              onPressed: link == null
-                  ? null
-                  : () => const AppLinkHandler().open(context, link),
+              onPressed: link != null
+                  ? () => const AppLinkHandler().open(context, link)
+                  : _ticketTypeId(data) != null
+                  ? () => _openNativeForm(
+                      context,
+                      ticketTypeId: _ticketTypeId(data),
+                    )
+                  : null,
               child: Text(label),
             ),
         ],
@@ -1315,7 +1344,11 @@ class SitePageBlockRenderer extends StatelessWidget {
       onPressed: isModal
           ? () => _openNativeForm(
               context,
-              ticketTypeId: _ticketTypeId(link) ?? fallbackTicketTypeId,
+              // Тип может быть закодирован числом в link_target.
+              ticketTypeId:
+                  _ticketTypeId(link) ??
+                  int.tryParse(target?.trim() ?? '') ??
+                  fallbackTicketTypeId,
             )
           : resolvedTarget == null
               ? null
@@ -1388,8 +1421,9 @@ class SitePageBlockRenderer extends StatelessWidget {
           (value) => value.replaceAll(RegExp(r'\D'), '').contains(shortDigits),
         );
     if (!shortAlreadyListed) {
+      // В short_number на живых страницах бывает и полный телефон.
       addRow(
-        'Короткий номер',
+        (shortDigits?.length ?? 0) > 5 ? 'Телефон' : 'Короткий номер',
         shortNumber,
         link: shortNumber == null ? null : phoneLink(shortNumber),
       );
@@ -1479,27 +1513,48 @@ class SitePageBlockRenderer extends StatelessWidget {
   Widget _table(BuildContext context, Map<String, dynamic> data) {
     final rows = _rawItems(data, const ['rows', 'items', 'data']);
     if (rows.isEmpty) return _text(context, data);
+    final title = _firstString(data, const ['title', 'heading', 'name']);
+    // Table требует одинаковое число ячеек: неровные строки дополняем
+    // пустыми, null не печатаем текстом «null».
+    final parsedRows = rows.map((row) {
+      final values = row is List
+          ? row
+          : row is Map<String, dynamic>
+          ? row.values.toList()
+          : [row];
+      return values.map((value) => value?.toString() ?? '').toList();
+    }).toList();
+    final columnCount = parsedRows.fold<int>(
+      0,
+      (max, row) => row.length > max ? row.length : max,
+    );
+    if (columnCount == 0) return _text(context, data);
     return Padding(
       padding: const EdgeInsets.all(16),
-      child: Table(
-        border: TableBorder.all(color: Theme.of(context).dividerColor),
-        children: rows.map((row) {
-          final values = row is List
-              ? row.map((value) => value.toString()).toList()
-              : row is Map<String, dynamic>
-              ? row.values.map((value) => value.toString()).toList()
-              : [row.toString()];
-          return TableRow(
-            children: values
-                .map(
-                  (value) => Padding(
-                    padding: const EdgeInsets.all(8),
-                    child: Text(value),
-                  ),
-                )
-                .toList(),
-          );
-        }).toList(),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (title != null) renderHtml(context, title),
+          Table(
+            border: TableBorder.all(color: Theme.of(context).dividerColor),
+            children: parsedRows.map((values) {
+              final padded = [
+                ...values,
+                for (var i = values.length; i < columnCount; i++) '',
+              ];
+              return TableRow(
+                children: padded
+                    .map(
+                      (value) => Padding(
+                        padding: const EdgeInsets.all(8),
+                        child: Text(value),
+                      ),
+                    )
+                    .toList(),
+              );
+            }).toList(),
+          ),
+        ],
       ),
     );
   }
@@ -1577,12 +1632,24 @@ class SitePageBlockRenderer extends StatelessWidget {
   /// форма сохраняет прежнее поведение (тип по умолчанию).
   Widget _formBlock(BuildContext context, Map<String, dynamic> data) {
     final title = _firstString(data, const ['title', 'heading']);
+    final text = _firstString(data, const [
+      'text',
+      'subtitle',
+      'description',
+    ]);
+    final label =
+        _firstString(data, const ['button_text', 'button_label', 'label']) ??
+        'Оставить заявку';
     return Padding(
       padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (title != null) renderHtml(context, title),
+          if (text != null) ...[
+            const SizedBox(height: 8),
+            renderHtml(context, text),
+          ],
           const SizedBox(height: 12),
           FilledButton(
             style: DialogActionButtonStyle.primaryFilled,
@@ -1590,7 +1657,7 @@ class SitePageBlockRenderer extends StatelessWidget {
               context,
               ticketTypeId: _ticketTypeId(data),
             ),
-            child: const Text('Оставить заявку'),
+            child: Text(label),
           ),
         ],
       ),
@@ -1609,16 +1676,38 @@ class SitePageBlockRenderer extends StatelessWidget {
       'description_html',
     ]);
     final image = _imageFrom(data);
+    final fallbackTitle = _firstString(data, const [
+      'title',
+      'heading',
+      'name',
+    ]);
     if (image != null) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (fallbackTitle != null)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              child: renderHtml(context, fallbackTitle),
+            ),
           _image(context, {'image': image, 'alt': data['alt']}),
           if (text != null) renderHtml(context, text),
         ],
       );
     }
-    if (text != null) return renderHtml(context, text);
+    if (text != null) {
+      if (fallbackTitle == null) return renderHtml(context, text);
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: renderHtml(context, fallbackTitle),
+          ),
+          renderHtml(context, text),
+        ],
+      );
+    }
     final items = _rawItems(data, const [
       'items',
       'cards',
@@ -1681,6 +1770,11 @@ class SitePageBlockRenderer extends StatelessWidget {
     if (src == null || src.trim().isEmpty) return null;
     var link = src.trim().replaceAll('&amp;', '&');
     if (link.startsWith('//')) link = 'https:$link';
+    // Только http(s): javascript:/data: и относительные пути не открываем.
+    final uri = Uri.tryParse(link);
+    if (uri == null || (uri.scheme != 'http' && uri.scheme != 'https')) {
+      return null;
+    }
     return link;
   }
 
@@ -1724,6 +1818,16 @@ class SitePageBlockRenderer extends StatelessWidget {
     for (final key in keys) {
       final value = data[key];
       if (value is List) return value.cast<Object?>();
+      // Laravel иногда отдаёт коллекцию объектом с числовыми ключами.
+      if (value is Map) {
+        final entries = value.entries.toList()
+          ..sort(
+            (a, b) => (int.tryParse('${a.key}') ?? 0).compareTo(
+              int.tryParse('${b.key}') ?? 0,
+            ),
+          );
+        return entries.map((entry) => entry.value).toList();
+      }
     }
     return const [];
   }

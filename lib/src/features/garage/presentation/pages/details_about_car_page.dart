@@ -144,8 +144,17 @@ class _CarDetailsContent extends StatelessWidget {
               car.technicalInspectionDate!,
         ),
       if (car.bodyType != null) ('Тип кузова', _bodyTypeLabel(car.bodyType!)),
+      // extraData выводим с фильтром: габариты в гараже не показываем
+      // (решение заказчицы), служебные ключи пользователю не нужны.
       ...?car.extraData?.entries
-          .where((entry) => entry.value is String || entry.value is num)
+          .where(
+            (entry) =>
+                (entry.value is String || entry.value is num) &&
+                !RegExp(
+                  r'dimension|length|width|height|wheelbase|габарит|длина|ширина|высота|колёсная|колесная',
+                  caseSensitive: false,
+                ).hasMatch(entry.key),
+          )
           .map((entry) => (entry.key, '${entry.value}')),
     ];
 
