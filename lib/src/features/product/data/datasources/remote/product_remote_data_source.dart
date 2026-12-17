@@ -3,8 +3,15 @@ import 'package:grodno_sto/src/core/data/services/api_client/api_client.dart';
 import 'package:grodno_sto/src/core/data/services/api_client/enum/http_method_enum.dart';
 import 'package:grodno_sto/src/features/product/data/dto/product_details_response_dto.dart';
 
+/// Ответ карточки товара и флаг доступности тест-драйва
+/// (`test_drive_available` в ответе сайта).
+typedef ProductDetailsResponse = ({
+  ProductDetailsResponseDto dto,
+  bool testDriveAvailable,
+});
+
 abstract interface class ProductRemoteDataSource {
-  Future<ProductDetailsResponseDto> getProductBySlug(String slug);
+  Future<ProductDetailsResponse> getProductBySlug(String slug);
 }
 
 final class ProductRemoteDataSourceImpl implements ProductRemoteDataSource {
@@ -13,13 +20,21 @@ final class ProductRemoteDataSourceImpl implements ProductRemoteDataSource {
   final ApiClient _apiClient;
 
   @override
-  Future<ProductDetailsResponseDto> getProductBySlug(String slug) async {
+  Future<ProductDetailsResponse> getProductBySlug(String slug) async {
     final response = await _apiClient.request(
       endpoint: '${ApiUrlsConstant.product}${Uri.encodeComponent(slug)}',
       method: HttpMethodsEnum.get,
     );
-    return ProductDetailsResponseDto.fromJson(
-      response.data as Map<String, dynamic>,
+    final json = response.data as Map<String, dynamic>;
+    final data = json['data'];
+    final product = data is Map<String, dynamic> ? data['product'] : null;
+    final flag = product is Map<String, dynamic>
+        ? product['test_drive_available']
+        : null;
+    return (
+      dto: ProductDetailsResponseDto.fromJson(json),
+      testDriveAvailable:
+          flag == true || flag == 1 || flag == '1' || flag == 'true',
     );
   }
 }

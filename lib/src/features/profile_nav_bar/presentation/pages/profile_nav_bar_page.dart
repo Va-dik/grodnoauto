@@ -21,8 +21,7 @@ import 'package:grodno_sto/src/features/profile_nav_bar/presentation/widgets/pro
 import 'package:grodno_sto/src/features/request_repair_estimate/presentation/pages/request_repair_estimate_page.dart';
 
 class ProfileNavBarPage extends StatelessWidget {
-  const ProfileNavBarPage({super.key, required this.points});
-  final int points;
+  const ProfileNavBarPage({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -62,6 +61,12 @@ class ProfileNavBarPage extends StatelessWidget {
             error: (message) => message,
             orElse: () => null,
           );
+          final bonusBalance = context.select<SmsAuthBloc, String?>(
+            (bloc) => bloc.state.maybeWhen(
+              authenticated: (user) => user.bonusBalance,
+              orElse: () => null,
+            ),
+          );
           final textTheme = Theme.of(context).textTheme;
           return Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -85,28 +90,37 @@ class ProfileNavBarPage extends StatelessWidget {
                               fontWeight: FontWeight.w700,
                             ),
                           ),
-                          // RichText(
-                          //   text: TextSpan(
-                          //     children: [
-                          //       TextSpan(
-                          //         text: "Бонусных баллов: ",
-                          //         style: Theme.of(context).textTheme.bodySmall,
-                          //       ),
-                          //       TextSpan(
-                          //         text: "$points",
-                          //         style: Theme.of(context).textTheme.bodySmall
-                          //             ?.copyWith(
-                          //               color: const Color.fromRGBO(
-                          //                 22,
-                          //                 123,
-                          //                 206,
-                          //                 1,
-                          //               ),
-                          //             ),
-                          //       ),
-                          //     ],
-                          //   ),
-                          // ),
+                          // Реальный баланс из профиля пользователя
+                          // (bonus_balance), тот же источник, что и
+                          // экран «Мои баллы». Нет данных — строку не
+                          // показываем, значение не выдумываем.
+                          if (bonusBalance != null)
+                            RichText(
+                              text: TextSpan(
+                                children: [
+                                  TextSpan(
+                                    text: 'Бонусных баллов: ',
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.bodySmall,
+                                  ),
+                                  TextSpan(
+                                    text: bonusBalance,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .bodySmall
+                                        ?.copyWith(
+                                          color: const Color.fromRGBO(
+                                            22,
+                                            123,
+                                            206,
+                                            1,
+                                          ),
+                                        ),
+                                  ),
+                                ],
+                              ),
+                            ),
                         ],
                       ),
                     ],

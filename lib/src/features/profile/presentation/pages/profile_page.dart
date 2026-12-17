@@ -13,7 +13,10 @@ import 'package:grodno_sto/src/features/profile/data/repositories/profile_reposi
 import 'package:grodno_sto/src/features/profile/domain/entities/profile.dart';
 import 'package:grodno_sto/src/features/profile/domain/entities/profile_change_input.dart';
 import 'package:grodno_sto/src/features/profile/domain/entities/profile_consent.dart';
+import 'package:grodno_sto/src/core/presentation/utils/app_link_handler.dart';
 import 'package:grodno_sto/src/features/profile/presentation/bloc/profile_bloc.dart';
+import 'package:grodno_sto/src/features/site_settings/domain/entities/site_settings.dart';
+import 'package:grodno_sto/src/features/site_settings/presentation/bloc/site_settings_bloc.dart';
 
 part '../widgets/_custom_checkbox_row.dart';
 part '../widgets/_laveled_value_row.dart';
@@ -298,7 +301,11 @@ class _ProfileViewState extends State<_ProfileView> {
                   child: Align(
                     alignment: Alignment.centerLeft,
                     child: TextButton(
-                      onPressed: () {},
+                      // Удаление по запросу в API пока не реализовано
+                      // (сайт удаляет мгновенно) — не имитируем запрос,
+                      // а направляем пользователя на почту из настроек
+                      // сайта (settings.email_service).
+                      onPressed: () => _showDeleteAccountDialog(context),
                       child: Text(
                         'Запросить удаление профиля',
                         style: textTheme.titleLarge?.copyWith(
@@ -359,6 +366,47 @@ class _ProfileViewState extends State<_ProfileView> {
   ) {
     if (value == null) return;
     context.read<ProfileBloc>().add(ProfileEvent.updateConsent(consent, value));
+  }
+
+  void _showDeleteAccountDialog(BuildContext context) {
+    // Почта — из настроек сайта (GET settings, email_service);
+    // общий email в настройках сейчас пуст. Если настройки ещё не
+    // загрузились, берём значение по умолчанию из сущности.
+    final settingsBloc = context.read<SiteSettingsBloc?>();
+    final email =
+        settingsBloc?.state.maybeWhen(
+          loaded: (settings) => settings.emailService,
+          orElse: () => null,
+        ) ??
+        const SiteSettings().emailService;
+
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Удаление аккаунта'),
+        content: Text(
+          'Для удаления аккаунта обратитесь к нам по почте $email',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            style: DialogActionButtonStyle.secondaryText,
+            child: const Text('Закрыть'),
+          ),
+          FilledButton(
+            style: DialogActionButtonStyle.primaryFilled,
+            onPressed: () {
+              Navigator.pop(dialogContext);
+              const AppLinkHandler().open(
+                context,
+                'mailto:$email?subject=Удаление аккаунта',
+              );
+            },
+            child: const Text('Написать'),
+          ),
+        ],
+      ),
+    );
   }
 
   String? _avatarUrl(String? value) {

@@ -242,7 +242,7 @@ class NavigationWidget extends StatelessWidget {
                                       title: 'Профиль',
                                       message: 'Войдите или зарегистрируйтесь, чтобы открыть профиль.',
                                     )
-                                  : const ProfileNavBarPage(points: 34),
+                                  : const ProfileNavBarPage(),
                             ],
                           ),
                         ),

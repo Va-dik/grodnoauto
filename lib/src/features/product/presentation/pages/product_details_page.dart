@@ -110,8 +110,12 @@ class _ProductContent extends StatelessWidget {
               const SizedBox(height: 24),
               _SpecificationsTile(specifications: product.specifications),
             ],
-            const SizedBox(height: 16),
-            _TestDriveBanner(product: product),
+            // Как на сайте: тест-драйв отключён у автомобиля —
+            // баннера записи в приложении нет.
+            if (product.testDriveAvailable) ...[
+              const SizedBox(height: 16),
+              _TestDriveBanner(product: product),
+            ],
             if (product.description?.trim().isNotEmpty == true) ...[
               const SizedBox(height: 24),
               ProductDetailsHtml(

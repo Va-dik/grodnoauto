@@ -114,6 +114,48 @@ class SitePageBlockRenderer extends StatelessWidget {
       case 'banner':
       case 'promo':
         return _callToAction(context, data);
+      // Фактические типы блоков конструктора сайта (landing):
+      // рендерим теми же виджетами, что и близкие по смыслу типы,
+      // чтобы блок не терял заголовок/элементы в fallback.
+      case 'intro':
+      case 'bg_text':
+      case 'photo_text':
+      case 'info_photo':
+      case 'info_accent':
+        return _hero(context, data);
+      case 'title_desc':
+        return _titleText(context, data);
+      case 'bg_text_counter':
+        return _photoCounter(context, data);
+      case 'tiles':
+      case 'steps_new':
+      case 'photo_desc_row':
+      case 'tabs':
+      case 'color_slider':
+        return _itemList(context, data, type);
+      case 'services_pro':
+        return _servicesPro(context, data);
+      case 'two_photos':
+      case 'logos':
+        return _gallery(context, data);
+      case 'ext_int_slider':
+        return _gallery(context, {
+          'images': [
+            ..._rawItems(data, const ['exterior']),
+            ..._rawItems(data, const ['interior']),
+          ],
+        });
+      case 'accent':
+        return _textList(context, data);
+      case 'full_photo':
+        return _image(context, data);
+      case 'faq_new':
+        return _expandableItems(context, data);
+      case 'contacts_map':
+      case 'contacts_photo':
+        return _contacts(context, data);
+      case 'form':
+        return _formBlock(context, data);
       default:
         return _fallback(context, data);
     }
@@ -413,7 +455,7 @@ class SitePageBlockRenderer extends StatelessWidget {
 
   Widget _counterCard(BuildContext context, Map<String, dynamic> data) {
     final value = _firstString(data, const ['count', 'value', 'number']);
-    final label = _firstString(data, const ['title', 'label', 'text', 'name']);
+    final label = _firstString(data, const ['title', 'label', 'text', 'name', 'caption']);
     return SizedBox(
       width: 150,
       child: Column(
@@ -932,7 +974,7 @@ class SitePageBlockRenderer extends StatelessWidget {
   }
 
   Widget _contacts(BuildContext context, Map<String, dynamic> data) {
-    final title = _firstString(data, ['title', 'heading', 'name']);
+    final title = _firstString(data, ['title', 'heading', 'name', 'subtitle']);
     final items = _rawItems(data, const [
       'contacts',
       'items',
@@ -942,23 +984,28 @@ class SitePageBlockRenderer extends StatelessWidget {
     if (items.isNotEmpty) return _itemList(context, data, 'contacts');
 
     final rows = <Widget>[];
-    for (final key in const [
-      'address',
-      'phone',
-      'email',
-      'work_time',
-      'working_hours',
-    ]) {
+    const labels = {
+      'address': 'Адрес',
+      'phone': 'Телефон',
+      'contact': 'Контакты',
+      'short_number': 'Короткий номер',
+      'email': 'Email',
+      'work_time': 'Время работы',
+      'working_hours': 'Время работы',
+      'note': 'Примечание',
+    };
+    for (final key in labels.keys) {
       final value = _firstString(data, [key]);
       if (value != null) {
         final link = switch (key) {
-          'phone' => Uri(scheme: 'tel', path: value).toString(),
+          'phone' || 'short_number' =>
+            Uri(scheme: 'tel', path: value).toString(),
           'email' => Uri(scheme: 'mailto', path: value).toString(),
           _ => null,
         };
         rows.add(
           ListTile(
-            title: Text(key),
+            title: Text(labels[key]!),
             subtitle: Text(value),
             onTap: link == null
                 ? null
@@ -1042,6 +1089,63 @@ class SitePageBlockRenderer extends StatelessWidget {
     _ => Icons.info_outline,
   };
 
+  /// services_pro: rows[].cards[] — плоский список карточек.
+  Widget _servicesPro(BuildContext context, Map<String, dynamic> data) {
+    final cards = <Object?>[
+      for (final row in _rawItems(data, const ['rows']))
+        if (row is Map<String, dynamic>)
+          ..._rawItems(row, const ['cards']),
+    ];
+    if (cards.isEmpty) return _fallback(context, data);
+    return _itemList(context, {...data, 'items': cards}, 'services_pro');
+  }
+
+  /// accent: texts[] — абзацы акцентного блока.
+  Widget _textList(BuildContext context, Map<String, dynamic> data) {
+    final title = _firstString(data, const ['title', 'heading']);
+    final texts = _rawItems(data, const ['texts'])
+        .whereType<String>()
+        .where((text) => text.trim().isNotEmpty)
+        .toList();
+    if (texts.isEmpty) return _fallback(context, data);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (title != null) renderHtml(context, title),
+          for (final text in texts) renderHtml(context, text),
+        ],
+      ),
+    );
+  }
+
+  /// form: нативная форма приложения (запись на СТО), как кнопка
+  /// формы на сайте. Тип заявки из блока API не передаёт в форму —
+  /// открываем существующий экран записи.
+  Widget _formBlock(BuildContext context, Map<String, dynamic> data) {
+    final title = _firstString(data, const ['title', 'heading']);
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (title != null) renderHtml(context, title),
+          const SizedBox(height: 12),
+          FilledButton(
+            style: DialogActionButtonStyle.primaryFilled,
+            onPressed: () => Navigator.of(context).push<void>(
+              MaterialPageRoute<void>(
+                builder: (_) => const ServiceAppointmentPage(),
+              ),
+            ),
+            child: const Text('Оставить заявку'),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _fallback(BuildContext context, Map<String, dynamic> data) {
     final text = _firstString(data, [
       'html',
@@ -1076,6 +1180,13 @@ class SitePageBlockRenderer extends StatelessWidget {
       'rows',
     ]);
     if (items.isNotEmpty) return _itemList(context, data, 'cards');
+    final title = _firstString(data, const ['title', 'heading', 'name']);
+    if (title != null) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        child: renderHtml(context, title),
+      );
+    }
     if (_firstString(data, ['button_text', 'button_label']) != null) {
       return _callToAction(context, data);
     }

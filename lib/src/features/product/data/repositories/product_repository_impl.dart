@@ -20,12 +20,17 @@ final class ProductRepositoryImpl implements ProductRepository {
   @override
   Future<Result<ProductDetails>> getProductBySlug(String slug) async {
     try {
-      final response = await _remoteDataSource.getProductBySlug(slug);
+      final result = await _remoteDataSource.getProductBySlug(slug);
+      final response = result.dto;
       final product = response.data?.product;
       if (response.success != true || product == null) {
         return const Result.failure(message: 'Не удалось загрузить товар.');
       }
-      return Result.success(data: product.toEntity());
+      return Result.success(
+        data: product.toEntity().copyWith(
+          testDriveAvailable: result.testDriveAvailable,
+        ),
+      );
     } on DioException catch (error, stackTrace) {
       log(
         'Failed to load product details',

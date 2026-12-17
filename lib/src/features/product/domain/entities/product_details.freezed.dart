@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$ProductDetails {
 
- int get id; String get name; String get slug; String? get promoUrl; String? get description; String? get sostav; String? get additionalInfo; String? get brandName; String? get categoryName; List<String> get images; double? get price; double? get originalPrice; bool get isAvailable; bool get isPriceReduced; List<ProductDetailsMetka> get metkas; List<ProductSpecification> get specifications;
+ int get id; String get name; String get slug; String? get promoUrl; String? get description; String? get sostav; String? get additionalInfo; String? get brandName; String? get categoryName; List<String> get images; double? get price; double? get originalPrice; bool get isAvailable; bool get isPriceReduced; bool get testDriveAvailable; List<ProductDetailsMetka> get metkas; List<ProductSpecification> get specifications;
 /// Create a copy of ProductDetails
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $ProductDetailsCopyWith<ProductDetails> get copyWith => _$ProductDetailsCopyWith
 @override
 bool operator ==(Object other) {
   final _this = this as ProductDetails;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProductDetails&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.slug, _this.slug) || other.slug == _this.slug)&&(identical(other.promoUrl, _this.promoUrl) || other.promoUrl == _this.promoUrl)&&(identical(other.description, _this.description) || other.description == _this.description)&&(identical(other.sostav, _this.sostav) || other.sostav == _this.sostav)&&(identical(other.additionalInfo, _this.additionalInfo) || other.additionalInfo == _this.additionalInfo)&&(identical(other.brandName, _this.brandName) || other.brandName == _this.brandName)&&(identical(other.categoryName, _this.categoryName) || other.categoryName == _this.categoryName)&&const DeepCollectionEquality().equals(other.images, _this.images)&&(identical(other.price, _this.price) || other.price == _this.price)&&(identical(other.originalPrice, _this.originalPrice) || other.originalPrice == _this.originalPrice)&&(identical(other.isAvailable, _this.isAvailable) || other.isAvailable == _this.isAvailable)&&(identical(other.isPriceReduced, _this.isPriceReduced) || other.isPriceReduced == _this.isPriceReduced)&&const DeepCollectionEquality().equals(other.metkas, _this.metkas)&&const DeepCollectionEquality().equals(other.specifications, _this.specifications));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProductDetails&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.slug, _this.slug) || other.slug == _this.slug)&&(identical(other.promoUrl, _this.promoUrl) || other.promoUrl == _this.promoUrl)&&(identical(other.description, _this.description) || other.description == _this.description)&&(identical(other.sostav, _this.sostav) || other.sostav == _this.sostav)&&(identical(other.additionalInfo, _this.additionalInfo) || other.additionalInfo == _this.additionalInfo)&&(identical(other.brandName, _this.brandName) || other.brandName == _this.brandName)&&(identical(other.categoryName, _this.categoryName) || other.categoryName == _this.categoryName)&&const DeepCollectionEquality().equals(other.images, _this.images)&&(identical(other.price, _this.price) || other.price == _this.price)&&(identical(other.originalPrice, _this.originalPrice) || other.originalPrice == _this.originalPrice)&&(identical(other.isAvailable, _this.isAvailable) || other.isAvailable == _this.isAvailable)&&(identical(other.isPriceReduced, _this.isPriceReduced) || other.isPriceReduced == _this.isPriceReduced)&&(identical(other.testDriveAvailable, _this.testDriveAvailable) || other.testDriveAvailable == _this.testDriveAvailable)&&const DeepCollectionEquality().equals(other.metkas, _this.metkas)&&const DeepCollectionEquality().equals(other.specifications, _this.specifications));
 }
 
 
 @override
 int get hashCode {
   final _this = this as ProductDetails;
-  return Object.hash(runtimeType,_this.id,_this.name,_this.slug,_this.promoUrl,_this.description,_this.sostav,_this.additionalInfo,_this.brandName,_this.categoryName,const DeepCollectionEquality().hash(_this.images),_this.price,_this.originalPrice,_this.isAvailable,_this.isPriceReduced,const DeepCollectionEquality().hash(_this.metkas),const DeepCollectionEquality().hash(_this.specifications));
+  return Object.hash(runtimeType,_this.id,_this.name,_this.slug,_this.promoUrl,_this.description,_this.sostav,_this.additionalInfo,_this.brandName,_this.categoryName,const DeepCollectionEquality().hash(_this.images),_this.price,_this.originalPrice,_this.isAvailable,_this.isPriceReduced,_this.testDriveAvailable,const DeepCollectionEquality().hash(_this.metkas),const DeepCollectionEquality().hash(_this.specifications));
 }
 
 @override
 String toString() {
   final _this = this as ProductDetails;
-  return 'ProductDetails(id: ${_this.id}, name: ${_this.name}, slug: ${_this.slug}, promoUrl: ${_this.promoUrl}, description: ${_this.description}, sostav: ${_this.sostav}, additionalInfo: ${_this.additionalInfo}, brandName: ${_this.brandName}, categoryName: ${_this.categoryName}, images: ${_this.images}, price: ${_this.price}, originalPrice: ${_this.originalPrice}, isAvailable: ${_this.isAvailable}, isPriceReduced: ${_this.isPriceReduced}, metkas: ${_this.metkas}, specifications: ${_this.specifications})';
+  return 'ProductDetails(id: ${_this.id}, name: ${_this.name}, slug: ${_this.slug}, promoUrl: ${_this.promoUrl}, description: ${_this.description}, sostav: ${_this.sostav}, additionalInfo: ${_this.additionalInfo}, brandName: ${_this.brandName}, categoryName: ${_this.categoryName}, images: ${_this.images}, price: ${_this.price}, originalPrice: ${_this.originalPrice}, isAvailable: ${_this.isAvailable}, isPriceReduced: ${_this.isPriceReduced}, testDriveAvailable: ${_this.testDriveAvailable}, metkas: ${_this.metkas}, specifications: ${_this.specifications})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $ProductDetailsCopyWith<$Res>  {
   factory $ProductDetailsCopyWith(ProductDetails value, $Res Function(ProductDetails) _then) = _$ProductDetailsCopyWithImpl;
 @useResult
 $Res call({
- int id, String name, String slug, String? promoUrl, String? description, String? sostav, String? additionalInfo, String? brandName, String? categoryName, List<String> images, double? price, double? originalPrice, bool isAvailable, bool isPriceReduced, List<ProductDetailsMetka> metkas, List<ProductSpecification> specifications
+ int id, String name, String slug, String? promoUrl, String? description, String? sostav, String? additionalInfo, String? brandName, String? categoryName, List<String> images, double? price, double? originalPrice, bool isAvailable, bool isPriceReduced, bool testDriveAvailable, List<ProductDetailsMetka> metkas, List<ProductSpecification> specifications
 });
 
 
@@ -68,7 +68,7 @@ class _$ProductDetailsCopyWithImpl<$Res>
 
 /// Create a copy of ProductDetails
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? slug = null,Object? promoUrl = freezed,Object? description = freezed,Object? sostav = freezed,Object? additionalInfo = freezed,Object? brandName = freezed,Object? categoryName = freezed,Object? images = null,Object? price = freezed,Object? originalPrice = freezed,Object? isAvailable = null,Object? isPriceReduced = null,Object? metkas = null,Object? specifications = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? slug = null,Object? promoUrl = freezed,Object? description = freezed,Object? sostav = freezed,Object? additionalInfo = freezed,Object? brandName = freezed,Object? categoryName = freezed,Object? images = null,Object? price = freezed,Object? originalPrice = freezed,Object? isAvailable = null,Object? isPriceReduced = null,Object? testDriveAvailable = null,Object? metkas = null,Object? specifications = null,}) {
   return _then(ProductDetails(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
@@ -84,6 +84,7 @@ as List<String>,price: freezed == price ? _self.price : price // ignore: cast_nu
 as double?,originalPrice: freezed == originalPrice ? _self.originalPrice : originalPrice // ignore: cast_nullable_to_non_nullable
 as double?,isAvailable: null == isAvailable ? _self.isAvailable : isAvailable // ignore: cast_nullable_to_non_nullable
 as bool,isPriceReduced: null == isPriceReduced ? _self.isPriceReduced : isPriceReduced // ignore: cast_nullable_to_non_nullable
+as bool,testDriveAvailable: null == testDriveAvailable ? _self.testDriveAvailable : testDriveAvailable // ignore: cast_nullable_to_non_nullable
 as bool,metkas: null == metkas ? _self.metkas : metkas // ignore: cast_nullable_to_non_nullable
 as List<ProductDetailsMetka>,specifications: null == specifications ? _self.specifications : specifications // ignore: cast_nullable_to_non_nullable
 as List<ProductSpecification>,
@@ -168,10 +169,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  String name,  String slug,  String? promoUrl,  String? description,  String? sostav,  String? additionalInfo,  String? brandName,  String? categoryName,  List<String> images,  double? price,  double? originalPrice,  bool isAvailable,  bool isPriceReduced,  List<ProductDetailsMetka> metkas,  List<ProductSpecification> specifications)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  String name,  String slug,  String? promoUrl,  String? description,  String? sostav,  String? additionalInfo,  String? brandName,  String? categoryName,  List<String> images,  double? price,  double? originalPrice,  bool isAvailable,  bool isPriceReduced,  bool testDriveAvailable,  List<ProductDetailsMetka> metkas,  List<ProductSpecification> specifications)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ProductDetails() when $default != null:
-return $default(_that.id,_that.name,_that.slug,_that.promoUrl,_that.description,_that.sostav,_that.additionalInfo,_that.brandName,_that.categoryName,_that.images,_that.price,_that.originalPrice,_that.isAvailable,_that.isPriceReduced,_that.metkas,_that.specifications);case _:
+return $default(_that.id,_that.name,_that.slug,_that.promoUrl,_that.description,_that.sostav,_that.additionalInfo,_that.brandName,_that.categoryName,_that.images,_that.price,_that.originalPrice,_that.isAvailable,_that.isPriceReduced,_that.testDriveAvailable,_that.metkas,_that.specifications);case _:
   return orElse();
 
 }
@@ -189,10 +190,10 @@ return $default(_that.id,_that.name,_that.slug,_that.promoUrl,_that.description,
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  String name,  String slug,  String? promoUrl,  String? description,  String? sostav,  String? additionalInfo,  String? brandName,  String? categoryName,  List<String> images,  double? price,  double? originalPrice,  bool isAvailable,  bool isPriceReduced,  List<ProductDetailsMetka> metkas,  List<ProductSpecification> specifications)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  String name,  String slug,  String? promoUrl,  String? description,  String? sostav,  String? additionalInfo,  String? brandName,  String? categoryName,  List<String> images,  double? price,  double? originalPrice,  bool isAvailable,  bool isPriceReduced,  bool testDriveAvailable,  List<ProductDetailsMetka> metkas,  List<ProductSpecification> specifications)  $default,) {final _that = this;
 switch (_that) {
 case _ProductDetails():
-return $default(_that.id,_that.name,_that.slug,_that.promoUrl,_that.description,_that.sostav,_that.additionalInfo,_that.brandName,_that.categoryName,_that.images,_that.price,_that.originalPrice,_that.isAvailable,_that.isPriceReduced,_that.metkas,_that.specifications);}
+return $default(_that.id,_that.name,_that.slug,_that.promoUrl,_that.description,_that.sostav,_that.additionalInfo,_that.brandName,_that.categoryName,_that.images,_that.price,_that.originalPrice,_that.isAvailable,_that.isPriceReduced,_that.testDriveAvailable,_that.metkas,_that.specifications);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -206,10 +207,10 @@ return $default(_that.id,_that.name,_that.slug,_that.promoUrl,_that.description,
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  String name,  String slug,  String? promoUrl,  String? description,  String? sostav,  String? additionalInfo,  String? brandName,  String? categoryName,  List<String> images,  double? price,  double? originalPrice,  bool isAvailable,  bool isPriceReduced,  List<ProductDetailsMetka> metkas,  List<ProductSpecification> specifications)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  String name,  String slug,  String? promoUrl,  String? description,  String? sostav,  String? additionalInfo,  String? brandName,  String? categoryName,  List<String> images,  double? price,  double? originalPrice,  bool isAvailable,  bool isPriceReduced,  bool testDriveAvailable,  List<ProductDetailsMetka> metkas,  List<ProductSpecification> specifications)?  $default,) {final _that = this;
 switch (_that) {
 case _ProductDetails() when $default != null:
-return $default(_that.id,_that.name,_that.slug,_that.promoUrl,_that.description,_that.sostav,_that.additionalInfo,_that.brandName,_that.categoryName,_that.images,_that.price,_that.originalPrice,_that.isAvailable,_that.isPriceReduced,_that.metkas,_that.specifications);case _:
+return $default(_that.id,_that.name,_that.slug,_that.promoUrl,_that.description,_that.sostav,_that.additionalInfo,_that.brandName,_that.categoryName,_that.images,_that.price,_that.originalPrice,_that.isAvailable,_that.isPriceReduced,_that.testDriveAvailable,_that.metkas,_that.specifications);case _:
   return null;
 
 }
@@ -221,7 +222,7 @@ return $default(_that.id,_that.name,_that.slug,_that.promoUrl,_that.description,
 
 
 class _ProductDetails implements ProductDetails {
-  const _ProductDetails({required this.id, required this.name, required this.slug, this.promoUrl, this.description, this.sostav, this.additionalInfo, this.brandName, this.categoryName,  List<String> images = const [], this.price, this.originalPrice, this.isAvailable = false, this.isPriceReduced = false,  List<ProductDetailsMetka> metkas = const [],  List<ProductSpecification> specifications = const []}): _images = images,_metkas = metkas,_specifications = specifications;
+  const _ProductDetails({required this.id, required this.name, required this.slug, this.promoUrl, this.description, this.sostav, this.additionalInfo, this.brandName, this.categoryName,  List<String> images = const [], this.price, this.originalPrice, this.isAvailable = false, this.isPriceReduced = false, this.testDriveAvailable = false,  List<ProductDetailsMetka> metkas = const [],  List<ProductSpecification> specifications = const []}): _images = images,_metkas = metkas,_specifications = specifications;
   
 
 @override final  int id;
@@ -244,6 +245,7 @@ class _ProductDetails implements ProductDetails {
 @override final  double? originalPrice;
 @override@JsonKey() final  bool isAvailable;
 @override@JsonKey() final  bool isPriceReduced;
+@override@JsonKey() final  bool testDriveAvailable;
  final  List<ProductDetailsMetka> _metkas;
 @override@JsonKey() List<ProductDetailsMetka> get metkas {
   if (_metkas is EqualUnmodifiableListView) return _metkas;
@@ -269,18 +271,18 @@ _$ProductDetailsCopyWith<_ProductDetails> get copyWith => __$ProductDetailsCopyW
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ProductDetails&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.slug, slug) || other.slug == slug)&&(identical(other.promoUrl, promoUrl) || other.promoUrl == promoUrl)&&(identical(other.description, description) || other.description == description)&&(identical(other.sostav, sostav) || other.sostav == sostav)&&(identical(other.additionalInfo, additionalInfo) || other.additionalInfo == additionalInfo)&&(identical(other.brandName, brandName) || other.brandName == brandName)&&(identical(other.categoryName, categoryName) || other.categoryName == categoryName)&&const DeepCollectionEquality().equals(other.images, _images)&&(identical(other.price, price) || other.price == price)&&(identical(other.originalPrice, originalPrice) || other.originalPrice == originalPrice)&&(identical(other.isAvailable, isAvailable) || other.isAvailable == isAvailable)&&(identical(other.isPriceReduced, isPriceReduced) || other.isPriceReduced == isPriceReduced)&&const DeepCollectionEquality().equals(other.metkas, _metkas)&&const DeepCollectionEquality().equals(other.specifications, _specifications));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ProductDetails&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.slug, slug) || other.slug == slug)&&(identical(other.promoUrl, promoUrl) || other.promoUrl == promoUrl)&&(identical(other.description, description) || other.description == description)&&(identical(other.sostav, sostav) || other.sostav == sostav)&&(identical(other.additionalInfo, additionalInfo) || other.additionalInfo == additionalInfo)&&(identical(other.brandName, brandName) || other.brandName == brandName)&&(identical(other.categoryName, categoryName) || other.categoryName == categoryName)&&const DeepCollectionEquality().equals(other.images, _images)&&(identical(other.price, price) || other.price == price)&&(identical(other.originalPrice, originalPrice) || other.originalPrice == originalPrice)&&(identical(other.isAvailable, isAvailable) || other.isAvailable == isAvailable)&&(identical(other.isPriceReduced, isPriceReduced) || other.isPriceReduced == isPriceReduced)&&(identical(other.testDriveAvailable, testDriveAvailable) || other.testDriveAvailable == testDriveAvailable)&&const DeepCollectionEquality().equals(other.metkas, _metkas)&&const DeepCollectionEquality().equals(other.specifications, _specifications));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,name,slug,promoUrl,description,sostav,additionalInfo,brandName,categoryName,const DeepCollectionEquality().hash(_images),price,originalPrice,isAvailable,isPriceReduced,const DeepCollectionEquality().hash(_metkas),const DeepCollectionEquality().hash(_specifications));
+    return Object.hash(runtimeType,id,name,slug,promoUrl,description,sostav,additionalInfo,brandName,categoryName,const DeepCollectionEquality().hash(_images),price,originalPrice,isAvailable,isPriceReduced,testDriveAvailable,const DeepCollectionEquality().hash(_metkas),const DeepCollectionEquality().hash(_specifications));
 }
 
 @override
 String toString() {
-    return 'ProductDetails(id: $id, name: $name, slug: $slug, promoUrl: $promoUrl, description: $description, sostav: $sostav, additionalInfo: $additionalInfo, brandName: $brandName, categoryName: $categoryName, images: $images, price: $price, originalPrice: $originalPrice, isAvailable: $isAvailable, isPriceReduced: $isPriceReduced, metkas: $metkas, specifications: $specifications)';
+    return 'ProductDetails(id: $id, name: $name, slug: $slug, promoUrl: $promoUrl, description: $description, sostav: $sostav, additionalInfo: $additionalInfo, brandName: $brandName, categoryName: $categoryName, images: $images, price: $price, originalPrice: $originalPrice, isAvailable: $isAvailable, isPriceReduced: $isPriceReduced, testDriveAvailable: $testDriveAvailable, metkas: $metkas, specifications: $specifications)';
 }
 
 
@@ -291,7 +293,7 @@ abstract mixin class _$ProductDetailsCopyWith<$Res> implements $ProductDetailsCo
   factory _$ProductDetailsCopyWith(_ProductDetails value, $Res Function(_ProductDetails) _then) = __$ProductDetailsCopyWithImpl;
 @override @useResult
 $Res call({
- int id, String name, String slug, String? promoUrl, String? description, String? sostav, String? additionalInfo, String? brandName, String? categoryName, List<String> images, double? price, double? originalPrice, bool isAvailable, bool isPriceReduced, List<ProductDetailsMetka> metkas, List<ProductSpecification> specifications
+ int id, String name, String slug, String? promoUrl, String? description, String? sostav, String? additionalInfo, String? brandName, String? categoryName, List<String> images, double? price, double? originalPrice, bool isAvailable, bool isPriceReduced, bool testDriveAvailable, List<ProductDetailsMetka> metkas, List<ProductSpecification> specifications
 });
 
 
@@ -308,7 +310,7 @@ class __$ProductDetailsCopyWithImpl<$Res>
 
 /// Create a copy of ProductDetails
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? slug = null,Object? promoUrl = freezed,Object? description = freezed,Object? sostav = freezed,Object? additionalInfo = freezed,Object? brandName = freezed,Object? categoryName = freezed,Object? images = null,Object? price = freezed,Object? originalPrice = freezed,Object? isAvailable = null,Object? isPriceReduced = null,Object? metkas = null,Object? specifications = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? slug = null,Object? promoUrl = freezed,Object? description = freezed,Object? sostav = freezed,Object? additionalInfo = freezed,Object? brandName = freezed,Object? categoryName = freezed,Object? images = null,Object? price = freezed,Object? originalPrice = freezed,Object? isAvailable = null,Object? isPriceReduced = null,Object? testDriveAvailable = null,Object? metkas = null,Object? specifications = null,}) {
   return _then(_ProductDetails(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
@@ -324,6 +326,7 @@ as List<String>,price: freezed == price ? _self.price : price // ignore: cast_nu
 as double?,originalPrice: freezed == originalPrice ? _self.originalPrice : originalPrice // ignore: cast_nullable_to_non_nullable
 as double?,isAvailable: null == isAvailable ? _self.isAvailable : isAvailable // ignore: cast_nullable_to_non_nullable
 as bool,isPriceReduced: null == isPriceReduced ? _self.isPriceReduced : isPriceReduced // ignore: cast_nullable_to_non_nullable
+as bool,testDriveAvailable: null == testDriveAvailable ? _self.testDriveAvailable : testDriveAvailable // ignore: cast_nullable_to_non_nullable
 as bool,metkas: null == metkas ? _self._metkas : metkas // ignore: cast_nullable_to_non_nullable
 as List<ProductDetailsMetka>,specifications: null == specifications ? _self._specifications : specifications // ignore: cast_nullable_to_non_nullable
 as List<ProductSpecification>,

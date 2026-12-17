@@ -19,6 +19,8 @@ sealed class ProductDetails with _$ProductDetails {
     double? originalPrice,
     @Default(false) bool isAvailable,
     @Default(false) bool isPriceReduced,
+    // test_drive_available с сайта: выключен — баннера тест-драйва нет.
+    @Default(false) bool testDriveAvailable,
     @Default([]) List<ProductDetailsMetka> metkas,
     @Default([]) List<ProductSpecification> specifications,
   }) = _ProductDetails;
