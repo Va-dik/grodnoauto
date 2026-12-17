@@ -130,22 +130,6 @@ class _CatalogFilterFormState extends State<_CatalogFilterForm> {
                 selectedIds: _metkaIds,
                 onChanged: (ids) => setState(() => _metkaIds = ids),
               ),
-              if (_priceReducedMetkaId case final metkaId?) ...[
-                const SizedBox(height: 4),
-                CheckboxListTile(
-                  value: _metkaIds.contains(metkaId),
-                  title: const Text('Цена снижена'),
-                  controlAffinity: ListTileControlAffinity.leading,
-                  contentPadding: EdgeInsets.zero,
-                  onChanged: (selected) => setState(() {
-                    if (selected == true) {
-                      _metkaIds.add(metkaId);
-                    } else {
-                      _metkaIds.remove(metkaId);
-                    }
-                  }),
-                ),
-              ],
               fieldSpacing,
               Row(
                 children: [
@@ -222,13 +206,6 @@ class _CatalogFilterFormState extends State<_CatalogFilterForm> {
         ),
       ],
     );
-  }
-
-  int? get _priceReducedMetkaId {
-    for (final metka in widget.options.metkas) {
-      if (metka.name.toLowerCase().contains('снижен')) return metka.id;
-    }
-    return null;
   }
 
   String _priceText(double? price) => price == null
