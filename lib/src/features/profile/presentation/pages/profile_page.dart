@@ -5,6 +5,7 @@ import 'package:grodno_sto/src/core/presentation/widgets/app_snack_bar/app_snack
 import 'package:image_picker/image_picker.dart';
 import 'package:grodno_sto/src/core/components/constants/api_urls/api_urls_constant.dart';
 import 'package:grodno_sto/src/core/data/services/api_client/api_client.dart';
+import 'package:grodno_sto/src/core/data/services/api_client/enum/http_method_enum.dart';
 import 'package:grodno_sto/src/core/presentation/widgets/custom_app_bar/custom_app_bar.dart';
 import 'package:grodno_sto/src/features/auth/presentation/widgets/guest_access_page.dart';
 import 'package:grodno_sto/src/features/change_phone/presentation/pages/change_phone_page.dart';
@@ -13,10 +14,8 @@ import 'package:grodno_sto/src/features/profile/data/repositories/profile_reposi
 import 'package:grodno_sto/src/features/profile/domain/entities/profile.dart';
 import 'package:grodno_sto/src/features/profile/domain/entities/profile_change_input.dart';
 import 'package:grodno_sto/src/features/profile/domain/entities/profile_consent.dart';
-import 'package:grodno_sto/src/core/presentation/utils/app_link_handler.dart';
 import 'package:grodno_sto/src/features/profile/presentation/bloc/profile_bloc.dart';
-import 'package:grodno_sto/src/features/site_settings/domain/entities/site_settings.dart';
-import 'package:grodno_sto/src/features/site_settings/presentation/bloc/site_settings_bloc.dart';
+import 'package:grodno_sto/src/features/auth/presentation/bloc/sms_auth_bloc.dart';
 
 part '../widgets/_custom_checkbox_row.dart';
 part '../widgets/_laveled_value_row.dart';
@@ -52,6 +51,8 @@ class _ProfileView extends StatefulWidget {
 }
 
 class _ProfileViewState extends State<_ProfileView> {
+  bool _isDeletingProfile = false;
+
   Future<void> _pickProfilePhoto() async {
     final result = await ImagePicker().pickImage(source: ImageSource.gallery);
 
@@ -301,13 +302,13 @@ class _ProfileViewState extends State<_ProfileView> {
                   child: Align(
                     alignment: Alignment.centerLeft,
                     child: TextButton(
-                      // Удаление по запросу в API пока не реализовано
-                      // (сайт удаляет мгновенно) — не имитируем запрос,
-                      // а направляем пользователя на почту из настроек
-                      // сайта (settings.email_service).
-                      onPressed: () => _showDeleteAccountDialog(context),
+                      // Как на сайте: подтверждение необратимости и
+                      // мгновенное удаление через живой API-метод.
+                      onPressed: isBusy || _isDeletingProfile
+                          ? null
+                          : () => _confirmDeleteProfile(context),
                       child: Text(
-                        'Запросить удаление профиля',
+                        'Удалить профиль',
                         style: textTheme.titleLarge?.copyWith(
                           color: Colors.red,
                           fontWeight: FontWeight.w700,
@@ -321,7 +322,7 @@ class _ProfileViewState extends State<_ProfileView> {
               ],
             ),
           ),
-          if (isBusy)
+          if (isBusy || _isDeletingProfile)
             const ColoredBox(
               color: Color(0x33000000),
               child: Center(child: CircularProgressIndicator()),
@@ -368,45 +369,69 @@ class _ProfileViewState extends State<_ProfileView> {
     context.read<ProfileBloc>().add(ProfileEvent.updateConsent(consent, value));
   }
 
-  void _showDeleteAccountDialog(BuildContext context) {
-    // Почта — из настроек сайта (GET settings, email_service);
-    // общий email в настройках сейчас пуст. Если настройки ещё не
-    // загрузились, берём значение по умолчанию из сущности.
-    final settingsBloc = context.read<SiteSettingsBloc?>();
-    final email =
-        settingsBloc?.state.maybeWhen(
-          loaded: (settings) => settings.emailService,
-          orElse: () => null,
-        ) ??
-        const SiteSettings().emailService;
-
-    showDialog<void>(
+  Future<void> _confirmDeleteProfile(BuildContext context) async {
+    final shouldDelete = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Удаление аккаунта'),
-        content: Text(
-          'Для удаления аккаунта обратитесь к нам по почте $email',
+        title: const Text('Удалить профиль?'),
+        content: const Text(
+          'Действие необратимо: аккаунт будет удалён без возможности '
+          'восстановления.',
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
+            onPressed: () => Navigator.pop(dialogContext, false),
             style: DialogActionButtonStyle.secondaryText,
-            child: const Text('Закрыть'),
+            child: const Text('Отмена'),
           ),
           FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
             style: DialogActionButtonStyle.primaryFilled,
-            onPressed: () {
-              Navigator.pop(dialogContext);
-              const AppLinkHandler().open(
-                context,
-                'mailto:$email?subject=Удаление аккаунта',
-              );
-            },
-            child: const Text('Написать'),
+            child: const Text('Удалить'),
           ),
         ],
       ),
     );
+    if (shouldDelete != true || !context.mounted) return;
+
+    setState(() => _isDeletingProfile = true);
+    try {
+      final response = await ApiClient().request(
+        endpoint:
+            '${ApiUrlsConstant.auth}${ApiUrlsConstant.deleteProfile}',
+        method: HttpMethodsEnum.post,
+        requiresAuth: true,
+      );
+      final data = response.data;
+      final isSuccess = data is Map && data['success'] == true;
+      if (!isSuccess) {
+        final message = data is Map ? data['message']?.toString() : null;
+        throw Exception(message ?? 'Сервер не подтвердил удаление профиля.');
+      }
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        AppSnackBar.custom(message: 'Профиль успешно удалён.'),
+      );
+      // Выход по существующей логике приложения: сессия очищается,
+      // UI уходит в гостевой режим.
+      context.read<SmsAuthBloc>().add(const SmsAuthEvent.logout());
+    } catch (error) {
+      if (!context.mounted) return;
+      final serverMessage = error is Exception
+          ? error.toString().replaceFirst('Exception: ', '')
+          : null;
+      ScaffoldMessenger.of(context).showSnackBar(
+        AppSnackBar.custom(
+          message: serverMessage == null || serverMessage.isEmpty
+              ? 'Не удалось удалить профиль. Попробуйте ещё раз.'
+              : 'Не удалось удалить профиль: $serverMessage',
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isDeletingProfile = false);
+      }
+    }
   }
 
   String? _avatarUrl(String? value) {
