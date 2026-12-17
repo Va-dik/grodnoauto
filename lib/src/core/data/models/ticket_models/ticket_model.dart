@@ -6,7 +6,7 @@ part 'ticket_model.freezed.dart';
 part 'ticket_model.g.dart';
 
 @freezed
-class TicketModel with _$TicketModel {
+sealed class TicketModel with _$TicketModel {
   const factory TicketModel({
     required String id,
     required String title,

@@ -5,7 +5,7 @@ part 'active_ticket_model.freezed.dart';
 part 'active_ticket_model.g.dart';
 
 @freezed
-class ActiveTicketModel with _$ActiveTicketModel {
+sealed class ActiveTicketModel with _$ActiveTicketModel {
   const factory ActiveTicketModel({
     required TicketModel ticket,
     required String completionStatus,

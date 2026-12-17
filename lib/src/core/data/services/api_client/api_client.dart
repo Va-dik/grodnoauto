@@ -13,31 +13,42 @@ final class ApiClient {
     baseUrl: ApiUrlsConstant.baseApiUrl,
     contentType: 'application/json',
     headers: {'accept': 'application/json'},
+    connectTimeout: const Duration(seconds: 15),
+    receiveTimeout: const Duration(seconds: 30),
+    sendTimeout: const Duration(seconds: 30),
   );
 
   final Dio _authUserDio;
   final Dio _withoutAuthDio;
 
   ApiClient._internal()
-      : _withoutAuthDio = Dio(_baseOptions),
-        _authUserDio = Dio(_baseOptions)
-          ..interceptors.addAll([AuthQueuedInterceptor()]);
+    : _withoutAuthDio = Dio(_baseOptions),
+      _authUserDio = Dio(_baseOptions)
+        ..interceptors.addAll([AuthQueuedInterceptor()]);
 
   Future<Response> request({
     required String endpoint,
     required HttpMethodsEnum method,
     Map<String, dynamic>? queryParameters,
-    Map<String, dynamic>? body,
+    Object? body,
+    String? contentType,
+    ResponseType? responseType,
+    ProgressCallback? onReceiveProgress,
     bool requiresAuth = false,
   }) async {
     try {
       final Response response =
           await (requiresAuth ? _authUserDio : _withoutAuthDio).request(
-        endpoint,
-        options: Options(method: method.name),
-        queryParameters: queryParameters,
-        data: body,
-      );
+            endpoint,
+            options: Options(
+              method: method.name,
+              contentType: contentType,
+              responseType: responseType,
+            ),
+            queryParameters: queryParameters,
+            data: body,
+            onReceiveProgress: onReceiveProgress,
+          );
 
       return response;
     } on DioException catch (e) {
@@ -50,6 +61,7 @@ final class ApiClient {
     if (error.response != null) {
       log('Request failed with status code: ${error.response?.statusCode}');
       log('Response data: ${error.response?.data}');
+      log('Failed to make request: ${error.message}');
     } else {
       log('Failed to make request: ${error.message}');
     }

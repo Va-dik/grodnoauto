@@ -6,9 +6,8 @@ part of 'notification_model.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$NotificationModelImpl _$$NotificationModelImplFromJson(
-        Map<String, dynamic> json) =>
-    _$NotificationModelImpl(
+_NotificationModel _$NotificationModelFromJson(Map<String, dynamic> json) =>
+    _NotificationModel(
       title: json['title'] as String,
       imageUrl: json['imageUrl'] as String?,
       type: json['type'] as String,
@@ -17,8 +16,7 @@ _$NotificationModelImpl _$$NotificationModelImplFromJson(
       wasReaded: json['wasReaded'] as bool? ?? false,
     );
 
-Map<String, dynamic> _$$NotificationModelImplToJson(
-        _$NotificationModelImpl instance) =>
+Map<String, dynamic> _$NotificationModelToJson(_NotificationModel instance) =>
     <String, dynamic>{
       'title': instance.title,
       'imageUrl': instance.imageUrl,

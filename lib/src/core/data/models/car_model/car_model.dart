@@ -4,7 +4,7 @@ part 'car_model.freezed.dart';
 part 'car_model.g.dart';
 
 @freezed
-class CarModel with _$CarModel {
+sealed class CarModel with _$CarModel {
   const factory CarModel({
     required String brand,
     required String model,

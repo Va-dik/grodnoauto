@@ -1,214 +1,510 @@
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:grodno_sto/src/core/components/style/buttons_style/dialog_action_button_style.dart';
+import 'package:grodno_sto/src/core/presentation/widgets/app_snack_bar/app_snack_bar.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:grodno_sto/src/core/components/constants/api_urls/api_urls_constant.dart';
+import 'package:grodno_sto/src/core/data/services/api_client/api_client.dart';
 import 'package:grodno_sto/src/core/presentation/widgets/custom_app_bar/custom_app_bar.dart';
+import 'package:grodno_sto/src/features/auth/presentation/widgets/guest_access_page.dart';
 import 'package:grodno_sto/src/features/change_phone/presentation/pages/change_phone_page.dart';
-import 'dart:io';
+import 'package:grodno_sto/src/features/profile/data/datasources/remote/profile_remote_data_source.dart';
+import 'package:grodno_sto/src/features/profile/data/repositories/profile_repository_impl.dart';
+import 'package:grodno_sto/src/features/profile/domain/entities/profile.dart';
+import 'package:grodno_sto/src/features/profile/domain/entities/profile_change_input.dart';
+import 'package:grodno_sto/src/features/profile/domain/entities/profile_consent.dart';
+import 'package:grodno_sto/src/features/profile/presentation/bloc/profile_bloc.dart';
 
 part '../widgets/_custom_checkbox_row.dart';
 part '../widgets/_laveled_value_row.dart';
 
-class ProfilePage extends StatefulWidget {
+class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});
 
   @override
-  State<ProfilePage> createState() => _ProfilePageState();
+  Widget build(BuildContext context) {
+    if (!isAuthenticated(context)) {
+      return const GuestAccessPage(
+        title: 'Профиль',
+        message: 'Войдите или зарегистрируйтесь, чтобы открыть профиль.',
+      );
+    }
+
+    return BlocProvider(
+      create: (_) => ProfileBloc(
+        profileRepository: ProfileRepositoryImpl(
+          remoteDataSource: ProfileRemoteDataSourceImpl(apiClient: ApiClient()),
+        ),
+      )..add(const ProfileEvent.load()),
+      child: const _ProfileView(),
+    );
+  }
 }
 
-class _ProfilePageState extends State<ProfilePage> {
-  bool _newsletter = false;
-  bool _personalDataProcessing = true;
-  bool _personalDataExplained = true;
+class _ProfileView extends StatefulWidget {
+  const _ProfileView();
 
-  final Color _colorButton = const Color(0xFF295EFF);
+  @override
+  State<_ProfileView> createState() => _ProfileViewState();
+}
 
-  // Добавлено: переменная для хранения выбранного фото
-  File? _profilePhoto;
-
-  // Добавлено: функция выбора фото
+class _ProfileViewState extends State<_ProfileView> {
   Future<void> _pickProfilePhoto() async {
-    final result = await FilePicker.platform.pickFiles(
-      type: FileType.image,
-      withData: false,
-    );
-    if (result != null && result.files.single.path != null) {
-      setState(() {
-        _profilePhoto = File(result.files.single.path!);
-      });
+    final result = await ImagePicker().pickImage(source: ImageSource.gallery);
+
+    final path = result?.path;
+    if (path == null) return;
+    if (mounted) {
+      context.read<ProfileBloc>().add(ProfileEvent.uploadAvatar(path));
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    return BlocConsumer<ProfileBloc, ProfileState>(
+      listenWhen: (previous, current) => current.maybeWhen(
+        ready: (_, _, _, message) => message != null,
+        phoneUpdated: (_, _, _) => true,
+        orElse: () => false,
+      ),
+      listener: (context, state) {
+        final message = state.maybeWhen(
+          ready: (_, _, _, message) => message,
+          phoneUpdated: (_, _, message) => message,
+          orElse: () => null,
+        );
+        if (message != null) {
+          ScaffoldMessenger.of(context)
+              .showSnackBar(AppSnackBar.custom(message: message));
+        }
+      },
+      builder: (context, state) => state.when(
+        initial: () =>
+            const Scaffold(body: Center(child: CircularProgressIndicator())),
+        loading: () =>
+            const Scaffold(body: Center(child: CircularProgressIndicator())),
+        error: (message) => Scaffold(
+          appBar: const CustomAppBar(title: null),
+          body: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(message, textAlign: TextAlign.center),
+                  const SizedBox(height: 12),
+                  OutlinedButton.icon(
+                    onPressed: () => context.read<ProfileBloc>().add(
+                      const ProfileEvent.load(),
+                    ),
+                    icon: const Icon(Icons.refresh),
+                    label: const Text('Повторить'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        ready: (profile, counts, isBusy, message) =>
+            _buildProfile(context, profile, counts, isBusy),
+        phoneCodeSent: (profile, counts, _, _) =>
+            _buildProfile(context, profile, counts, false),
+        phoneUpdated: (profile, counts, _) =>
+            _buildProfile(context, profile, counts, false),
+      ),
+    );
+  }
+
+  Widget _buildProfile(
+    BuildContext context,
+    Profile profile,
+    ProfileCounts counts,
+    bool isBusy,
+  ) {
     final textTheme = Theme.of(context).textTheme;
     const horizontalPadding = EdgeInsets.symmetric(horizontal: 16);
+    final name = [
+      profile.firstName,
+      profile.lastName,
+      profile.middleName,
+    ].where((part) => part?.trim().isNotEmpty == true).join(' ');
+    final avatarUrl = _avatarUrl(profile.imageUrl);
 
     return Scaffold(
       appBar: const CustomAppBar(title: null),
-      body: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.only(left: 16, top: 16),
-              child: Text(
-                'Профиль',
-                style: textTheme.headlineLarge,
-              ),
-            ),
-            // Блок аватара
-            Container(
-              margin: const EdgeInsets.only(top: 16),
-              padding: const EdgeInsets.all(16),
-              color: const Color(0xFFF4F4F4),
-              child: Column(
-                children: [
-                  GestureDetector(
-                    onTap: _pickProfilePhoto,
-                    child: CircleAvatar(
-                      radius: 55,
-                      backgroundColor: Colors.black,
-                      backgroundImage: _profilePhoto != null
-                          ? FileImage(_profilePhoto!)
-                          : null,
-                      child: _profilePhoto == null
-                          ? const Icon(
-                              Icons.person,
-                              size: 80,
-                              color: Colors.white,
-                            )
-                          : null,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text('изменить', style: textTheme.titleLarge)
-                ],
-              ),
-            ),
-
-            // Данные профиля
-            Padding(
-              padding: horizontalPadding.copyWith(top: 16),
-              child: Column(
-                children: [
-                  _LabeledValueRow(
-                    label: 'Ваше имя:',
-                    value: 'Имя Фамилия',
-                    textTheme: textTheme,
-                  ),
-                  _LabeledValueRow(
-                    label: 'Телефон:',
-                    value: '+375 (00) 000-00-00',
-                    action: ElevatedButton(
-                      onPressed: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => const ChangePhonePage(),
-                        ),
-                      ),
-                      style: ElevatedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        backgroundColor: _colorButton,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                      ),
-                      child: Text(
-                        'Изменить',
-                        style: textTheme.titleMedium?.copyWith(
-                          color: Colors.white,
-                        ),
-                      ),
-                    ),
-                    textTheme: textTheme,
-                  ),
-                  _LabeledValueRow(
-                    textTheme: textTheme,
-                    label: 'Почта:',
-                    value: 'example@mail.ru',
-                    // action: ElevatedButton(
-                    //   onPressed: () => Navigator.push(
-                    //     context,
-                    //     MaterialPageRoute(
-                    //       builder: (context) => const ChangePhonePage(),
-                    //     ),
-                    //   ),
-                    //   style: ElevatedButton.styleFrom(
-                    //     backgroundColor: _colorButton,
-                    //     padding: const EdgeInsets.symmetric(horizontal: 16),
-                    //   ),
-                    //   child: Text(
-                    //     'Привязать',
-                    //     style: textTheme.titleMedium?.copyWith(
-                    //       color: Colors.white,
-                    //     ),
-                    //   ),
-                    // ),
-                  ),
-                ],
-              ),
-            ),
-
-            const SizedBox(height: 32),
-            // Чек-боксы
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+      body: Stack(
+        children: [
+          SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _CustomCheckboxRow(
-                  value: _newsletter,
-                  onChanged: (value) =>
-                      setState(() => _newsletter = value ?? false),
-                  text: 'Получать рассылку о важных изменениях на сайте.',
-                  textTheme: textTheme,
+                Padding(
+                  padding: const EdgeInsets.only(left: 16, top: 16),
+                  child: Text('Профиль', style: textTheme.headlineLarge),
                 ),
-                const SizedBox(height: 24),
-                _CustomCheckboxRow(
-                  value: _personalDataProcessing,
-                  onChanged: (value) =>
-                      setState(() => _personalDataProcessing = value ?? false),
-                  text: 'Я даю своё согласие ',
-                  highlightedText: 'ООО «ГродноАвтоСервис» ',
-                  remainingText:
-                      'на обработку моих персональных данных для создания, администрирования аккаунта и формирования базы с предоставлением.',
-                  textTheme: textTheme,
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
+                  child: Text(
+                    'Заявок: ${counts.tickets} · Автомобилей: ${counts.cars}',
+                    style: textTheme.bodyMedium,
+                  ),
                 ),
-                const SizedBox(height: 24),
-                _CustomCheckboxRow(
-                  value: _personalDataExplained,
-                  onChanged: (value) =>
-                      setState(() => _personalDataExplained = value ?? false),
-                  text: 'Мне разъяснены ',
-                  highlightedText: 'Порядок обработки персональных данных ',
-                  remainingText:
-                      'посредством название сайта, права, связанные с обработкой персональных данных, механизм их реализации, а также последствия дачи мной согласия или отказа в даче такого.',
-                  textTheme: textTheme,
+                Container(
+                  margin: const EdgeInsets.only(top: 16),
+                  padding: const EdgeInsets.all(16),
+                  color: const Color(0xFFF4F4F4),
+                  child: Column(
+                    children: [
+                      GestureDetector(
+                        onTap: isBusy ? null : _pickProfilePhoto,
+                        child: ClipOval(
+                          child: SizedBox(
+                            width: 110,
+                            height: 110,
+                            child: avatarUrl == null
+                                ? const ColoredBox(
+                                    color: Colors.black,
+                                    child: Icon(
+                                      Icons.person,
+                                      size: 80,
+                                      color: Colors.white,
+                                    ),
+                                  )
+                                : Image.network(
+                                    avatarUrl,
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (_, _, _) => const ColoredBox(
+                                      color: Colors.black,
+                                      child: Icon(
+                                        Icons.person,
+                                        size: 80,
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                  ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text('изменить', style: textTheme.titleLarge),
+                    ],
+                  ),
                 ),
+                Padding(
+                  padding: horizontalPadding.copyWith(top: 16),
+                  child: Column(
+                    children: [
+                      _LabeledValueRow(
+                        label: 'Ваше имя:',
+                        value: name.isEmpty ? 'Не указано' : name,
+                        action: IconButton(
+                          tooltip: 'Изменить имя',
+                          onPressed: isBusy
+                              ? null
+                              : () => _editName(context, profile),
+                          icon: const Icon(Icons.edit_outlined),
+                        ),
+                        textTheme: textTheme,
+                      ),
+                      _LabeledValueRow(
+                        label: 'Телефон:',
+                        value: profile.phone ?? 'Не указан',
+                        action: IconButton(
+                          icon: const Icon(Icons.edit_outlined),
+                          tooltip: 'Изменить телефон',
+                          onPressed: isBusy
+                              ? null
+                              : () => Navigator.push<void>(
+                                  context,
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => BlocProvider.value(
+                                      value: context.read<ProfileBloc>(),
+                                      child: const ChangePhonePage(),
+                                    ),
+                                  ),
+                                ),
+                        ),
+                        textTheme: textTheme,
+                      ),
+                      _LabeledValueRow(
+                        textTheme: textTheme,
+                        label: 'Почта:',
+                        value: profile.email ?? 'Не указана',
+                        action: IconButton(
+                          tooltip: 'Изменить почту',
+                          onPressed: isBusy
+                              ? null
+                              : () => _editEmail(context, profile.email),
+                          icon: const Icon(Icons.edit_outlined),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 32),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _CustomCheckboxRow(
+                      value: profile.consent1,
+                      onChanged: isBusy
+                          ? null
+                          : (value) => _updateConsent(
+                              context,
+                              ProfileConsent.consent1,
+                              value,
+                            ),
+                      text: 'Получать рассылку о важных изменениях на сайте.',
+                      textTheme: textTheme,
+                    ),
+                    const SizedBox(height: 24),
+                    _CustomCheckboxRow(
+                      value: profile.consent2,
+                      onChanged: isBusy
+                          ? null
+                          : (value) => _updateConsent(
+                              context,
+                              ProfileConsent.consent2,
+                              value,
+                            ),
+                      text: 'Я даю своё согласие ',
+                      highlightedText: 'ООО «ГродноАвтоСервис» ',
+                      remainingText: 'на обработку моих персональных данных для создания, администрирования аккаунта и формирования базы с предоставлением.',
+                      textTheme: textTheme,
+                    ),
+                    const SizedBox(height: 24),
+                    _CustomCheckboxRow(
+                      value: profile.consent3,
+                      onChanged: isBusy
+                          ? null
+                          : (value) => _updateConsent(
+                              context,
+                              ProfileConsent.consent3,
+                              value,
+                            ),
+                      text: 'Мне разъяснены ',
+                      highlightedText: 'Порядок обработки персональных данных ',
+                      remainingText: 'посредством название сайта, права, связанные с обработкой персональных данных, механизм их реализации, а также последствия дачи мной согласия или отказа в даче такого.',
+                      textTheme: textTheme,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 32),
+                Padding(
+                  padding: horizontalPadding,
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton(
+                      onPressed: () {},
+                      child: Text(
+                        'Запросить удаление профиля',
+                        style: textTheme.titleLarge?.copyWith(
+                          color: Colors.red,
+                          fontWeight: FontWeight.w700,
+                          decoration: TextDecoration.underline,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 32),
               ],
             ),
-
-            const SizedBox(height: 32),
-            // Запрос удаления профиля
-            Padding(
-              padding: horizontalPadding,
-              child: Align(
-                alignment: Alignment.centerRight,
-                child: TextButton(
-                  onPressed: () {},
-                  child: Text(
-                    'Запросить удаление профиля',
-                    style: textTheme.titleLarge?.copyWith(
-                      color: Colors.red,
-                      fontWeight: FontWeight.w700,
-                      decoration: TextDecoration.underline,
-                    ),
-                  ),
-                ),
-              ),
+          ),
+          if (isBusy)
+            const ColoredBox(
+              color: Color(0x33000000),
+              child: Center(child: CircularProgressIndicator()),
             ),
+        ],
+      ),
+    );
+  }
 
-            const SizedBox(height: 32),
-          ],
+  Future<void> _editName(BuildContext context, Profile profile) async {
+    final values = await showDialog<(String, String, String?)>(
+      context: context,
+      builder: (_) => _EditNameDialog(profile: profile),
+    );
+    if (values == null || !context.mounted) return;
+    context.read<ProfileBloc>().add(
+      ProfileEvent.changeProfile(
+        ProfileChangeInput.name(
+          firstName: values.$1,
+          lastName: values.$2,
+          middleName: values.$3,
         ),
       ),
     );
   }
+
+  Future<void> _editEmail(BuildContext context, String? currentEmail) async {
+    final email = await showDialog<String>(
+      context: context,
+      builder: (_) => _EditEmailDialog(email: currentEmail),
+    );
+    if (email == null || !context.mounted) return;
+    context.read<ProfileBloc>().add(
+      ProfileEvent.changeProfile(ProfileChangeInput.email(email: email)),
+    );
+  }
+
+  void _updateConsent(
+    BuildContext context,
+    ProfileConsent consent,
+    bool? value,
+  ) {
+    if (value == null) return;
+    context.read<ProfileBloc>().add(ProfileEvent.updateConsent(consent, value));
+  }
+
+  String? _avatarUrl(String? value) {
+    final path = value?.trim();
+    if (path == null || path.isEmpty) return null;
+    final uri = Uri.tryParse(path);
+    if (uri == null) return null;
+    if (uri.hasScheme) return path;
+    final apiUri = Uri.parse(ApiUrlsConstant.baseApiUrl);
+    final siteRoot = apiUri.resolve('/');
+    return siteRoot.resolveUri(uri).toString();
+  }
+}
+
+class _EditNameDialog extends StatefulWidget {
+  const _EditNameDialog({required this.profile});
+
+  final Profile profile;
+
+  @override
+  State<_EditNameDialog> createState() => _EditNameDialogState();
+}
+
+class _EditNameDialogState extends State<_EditNameDialog> {
+  final _formKey = GlobalKey<FormState>();
+  late final _firstName = TextEditingController(
+    text: widget.profile.firstName ?? '',
+  );
+  late final _lastName = TextEditingController(
+    text: widget.profile.lastName ?? '',
+  );
+  late final _middleName = TextEditingController(
+    text: widget.profile.middleName ?? '',
+  );
+
+  @override
+  void dispose() {
+    _firstName.dispose();
+    _lastName.dispose();
+    _middleName.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: const Text('Изменить имя'),
+    content: Form(
+      key: _formKey,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextFormField(
+            controller: _firstName,
+            decoration: const InputDecoration(labelText: 'Имя'),
+            validator: _requiredValue,
+          ),
+          TextFormField(
+            controller: _lastName,
+            decoration: const InputDecoration(labelText: 'Фамилия'),
+            validator: _requiredValue,
+          ),
+          TextFormField(
+            controller: _middleName,
+            decoration: const InputDecoration(labelText: 'Отчество'),
+          ),
+        ],
+      ),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.pop(context),
+        style: DialogActionButtonStyle.secondaryText,
+        child: const Text('Отмена'),
+      ),
+      FilledButton(
+        style: DialogActionButtonStyle.primaryFilled,
+        onPressed: () {
+          if (!_formKey.currentState!.validate()) return;
+          final middleName = _middleName.text.trim();
+          Navigator.pop(context, (
+            _firstName.text.trim(),
+            _lastName.text.trim(),
+            middleName.isEmpty ? null : middleName,
+          ));
+        },
+        child: const Text('Сохранить'),
+      ),
+    ],
+  );
+
+  String? _requiredValue(String? value) =>
+      value == null || value.trim().isEmpty ? 'Обязательное поле' : null;
+}
+
+class _EditEmailDialog extends StatefulWidget {
+  const _EditEmailDialog({this.email});
+
+  final String? email;
+
+  @override
+  State<_EditEmailDialog> createState() => _EditEmailDialogState();
+}
+
+class _EditEmailDialogState extends State<_EditEmailDialog> {
+  final _formKey = GlobalKey<FormState>();
+  late final _emailController = TextEditingController(text: widget.email ?? '');
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: const Text('Изменить почту'),
+    content: Form(
+      key: _formKey,
+      child: TextFormField(
+        controller: _emailController,
+        keyboardType: TextInputType.emailAddress,
+        decoration: const InputDecoration(labelText: 'Почта'),
+        validator: (value) {
+          final text = value?.trim() ?? '';
+          if (text.isEmpty || !text.contains('@') || !text.contains('.')) {
+            return 'Введите корректный адрес почты';
+          }
+          return null;
+        },
+      ),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.pop(context),
+        style: DialogActionButtonStyle.secondaryText,
+        child: const Text('Отмена'),
+      ),
+      FilledButton(
+        style: DialogActionButtonStyle.primaryFilled,
+        onPressed: () {
+          if (_formKey.currentState!.validate()) {
+            Navigator.pop(context, _emailController.text.trim());
+          }
+        },
+        child: const Text('Сохранить'),
+      ),
+    ],
+  );
 }

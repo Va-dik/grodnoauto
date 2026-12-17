@@ -11,7 +11,7 @@ class _CustomCheckboxRow extends StatelessWidget {
   });
 
   final bool value;
-  final ValueChanged<bool?> onChanged;
+  final ValueChanged<bool?>? onChanged;
   final String text;
   final String? highlightedText;
   final String? remainingText;

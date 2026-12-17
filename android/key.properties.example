@@ -1,0 +1,8 @@
+# Скопировать в android/key.properties и заполнить настоящими значениями.
+# Настоящий key.properties и файлы *.jks / *.keystore НЕ коммитить в git
+# (они уже в .gitignore). Потеря keystore = невозможность обновлять приложение в сторах.
+# storeFile — путь относительно android/app, например ../grodnoauto-release.jks
+storeFile=../grodnoauto-release.jks
+storePassword=CHANGE_ME
+keyAlias=upload
+keyPassword=CHANGE_ME

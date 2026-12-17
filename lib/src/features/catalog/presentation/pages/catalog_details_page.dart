@@ -98,8 +98,10 @@ class _StockBadge extends StatelessWidget {
         color: color,
         borderRadius: BorderRadius.circular(4),
       ),
-      child:
-          Text(text, style: const TextStyle(color: Colors.white, fontSize: 12)),
+      child: Text(
+        text,
+        style: const TextStyle(color: Colors.white, fontSize: 12),
+      ),
     );
   }
 }
@@ -119,9 +121,10 @@ class _TitleAndPrice extends StatelessWidget {
                 TextSpan(
                   text: 'ELITE',
                   style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w400,
-                      color: Colors.grey),
+                    fontSize: 20,
+                    fontWeight: FontWeight.w400,
+                    color: Colors.grey,
+                  ),
                 ),
               ],
             ),
@@ -148,14 +151,16 @@ class _SpecsGrid extends StatelessWidget {
       spacing: 24,
       runSpacing: 16,
       children: specs
-          .map((e) => Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.star_rate_rounded, size: 20),
-                  const SizedBox(width: 4),
-                  Text(e, style: itemStyle),
-                ],
-              ))
+          .map(
+            (e) => Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.star_rate_rounded, size: 20),
+                const SizedBox(width: 4),
+                Text(e, style: itemStyle),
+              ],
+            ),
+          )
           .toList(),
     );
   }
@@ -168,16 +173,18 @@ class _CharacteristicsTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(8),
-      ),
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(8)),
       child: ExpansionTile(
         collapsedShape: const RoundedRectangleBorder(side: BorderSide.none),
         shape: const RoundedRectangleBorder(side: BorderSide.none),
-        title: Text('Характеристики',
-            style: Theme.of(context).textTheme.headlineSmall),
-        childrenPadding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        title: Text(
+          'Характеристики',
+          style: Theme.of(context).textTheme.headlineSmall,
+        ),
+        childrenPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 8,
+        ),
         children: const [
           _CharacteristicRow('Кузов', 'Кроссовер'),
           _CharacteristicRow('Двигатель', '1.5 бензин'),
@@ -219,9 +226,10 @@ class _TestDriveBanner extends StatelessWidget {
     return SizedBox(
       height: 120,
       child: CupertinoButton(
-          padding: const EdgeInsets.all(0),
-          onPressed: () {},
-          child: Image.asset('assets/images/test_drive_banner.png')),
+        padding: const EdgeInsets.all(0),
+        onPressed: () {},
+        child: Image.asset('assets/images/test_drive_banner.png'),
+      ),
     );
   }
 }
@@ -243,8 +251,10 @@ class _BottomActions extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: 16),
               ),
               onPressed: () {},
-              child: const Text('Зарезервировать',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+              child: const Text(
+                'Зарезервировать',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+              ),
             ),
           ),
           const SizedBox(width: 16),
@@ -255,8 +265,10 @@ class _BottomActions extends StatelessWidget {
                 side: const BorderSide(color: Colors.black, width: 1),
               ),
               onPressed: () {},
-              child: const Text('Консультация',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+              child: const Text(
+                'Консультация',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+              ),
             ),
           ),
         ],
@@ -267,7 +279,7 @@ class _BottomActions extends StatelessWidget {
 
 /// ---------------------  STYLE HELPERS ---------------------
 InputDecoration _fieldDecoration(String hint) => InputDecoration(
-      hintText: hint,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
-    );
+  hintText: hint,
+  contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+  border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+);

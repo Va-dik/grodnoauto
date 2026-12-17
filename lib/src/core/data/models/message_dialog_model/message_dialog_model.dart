@@ -2,7 +2,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'message_dialog_model.freezed.dart';
 
 @Freezed(fromJson: false, toJson: false)
-class MessageDialogModel with _$MessageDialogModel {
+sealed class MessageDialogModel with _$MessageDialogModel {
   const factory MessageDialogModel.success({
     @Default('Успех') String title,
     required String description,

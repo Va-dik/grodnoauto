@@ -44,3 +44,8 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 .qodo
+
+# Android release signing: настоящий key.properties и keystore в git не коммитить
+/android/key.properties
+**/*.keystore
+**/*.jks

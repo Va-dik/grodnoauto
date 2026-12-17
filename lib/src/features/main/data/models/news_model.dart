@@ -3,7 +3,7 @@ part 'news_model.freezed.dart';
 part 'news_model.g.dart';
 
 @freezed
-class PromotionModel with _$PromotionModel {
+sealed class PromotionModel with _$PromotionModel {
   const factory PromotionModel({
     required String title,
     required String description,

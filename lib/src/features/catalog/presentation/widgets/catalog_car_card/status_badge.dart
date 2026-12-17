@@ -3,10 +3,12 @@ part of 'package:grodno_sto/src/features/catalog/presentation/widgets/catalog_ca
 class _StatusBadge extends StatelessWidget {
   final String text;
   final Color backgroundColor;
+  final Color textColor;
 
   const _StatusBadge({
     required this.text,
     required this.backgroundColor,
+    this.textColor = Colors.white,
   });
 
   @override
@@ -17,10 +19,11 @@ class _StatusBadge extends StatelessWidget {
         color: backgroundColor,
         borderRadius: BorderRadius.circular(5),
       ),
-      child: Text(text,
-          style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                color: const Color.fromRGBO(255, 255, 255, 1),
-              )),
+      child: Text(
+        text,
+        style: Theme.of(context).textTheme.labelSmall
+            ?.copyWith(color: textColor),
+      ),
     );
   }
 }

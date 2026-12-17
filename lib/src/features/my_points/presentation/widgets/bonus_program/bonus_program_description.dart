@@ -1,12 +1,19 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_widget_from_html_core/flutter_widget_from_html_core.dart';
+import 'package:grodno_sto/src/features/my_points/presentation/bloc/bonus_program_bloc.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class BonusProgramDescription extends StatelessWidget {
   const BonusProgramDescription({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final titleMediumFontSize = Theme.of(context)
+        .textTheme
+        .titleMedium
+        ?.fontSize;
 
     return Container(
       padding: const EdgeInsets.all(12),
@@ -14,60 +21,90 @@ class BonusProgramDescription extends StatelessWidget {
         color: const Color(0xFFF4F4F4),
         borderRadius: BorderRadius.circular(8),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Программа бонусных баллов',
-            style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'Накапливайте бонусные баллы с каждой покупкой и экономьте на услугах для вашего автомобиля!',
-            style: textTheme.bodyMedium,
-          ),
-          const SizedBox(height: 16),
-          Text(
-            'Как накапливать бонусные баллы:',
-            style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'Каждая покупка в нашем автосервисе приносит вам бонусы. За каждый потраченный рубль вы получаете 5% в виде бонусных баллов на свой счет. Бонусные баллы автоматически начисляются на вашу учетную запись сразу после завершения оплаты.',
-            style: textTheme.bodyMedium,
-          ),
-          const SizedBox(height: 16),
-          Text(
-            'Используйте накопленные бонусы для оплаты различных услуг:',
-            style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'Прохождение техобслуживания (ТО): Регулировка, диагностика и прочие работы с вашей машиной.\nРемонт: Мелкий и крупный ремонт всех систем автомобиля.\nДополнительные услуги: Замена шин, мойка автомобиля, диагностика и другие.',
-            style: textTheme.bodyMedium,
-          ),
-          const SizedBox(height: 16),
-          Row(
-            spacing: 4,
+      child: BlocBuilder<BonusProgramBloc, BonusProgramState>(
+        builder: (context, state) => state.when(
+          initial: () => const Center(child: CircularProgressIndicator()),
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (message) => Column(
             children: [
-              Text(
-                'Бонусная программа',
-                style: textTheme.titleMedium,
-              ),
-              CupertinoButton(
-                padding: EdgeInsets.zero,
-                onPressed: () {},
-                child: Text(
-                  'ГродноАвтоСервис.pdf',
-                  style: textTheme.bodyMedium?.copyWith(
-                    decoration: TextDecoration.underline,
-                  ),
+              Text(message),
+              TextButton(
+                onPressed: () => context.read<BonusProgramBloc>().add(
+                  const BonusProgramEvent.load(),
                 ),
+                child: const Text('Повторить'),
               ),
             ],
           ),
-        ],
+          loaded: (html) => HtmlWidget(
+            html,
+            textStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              height: 1.35,
+              color: Theme.of(context).colorScheme.onSurface,
+            ),
+            customStylesBuilder: (element) {
+              switch (element.localName) {
+                case 'ul':
+                  return {
+                    'list-style-type': 'none',
+                    'margin': '0',
+                    'padding': '0',
+                  };
+                case 'li':
+                  return {'margin': '0'};
+                case 'h4':
+                  return {
+                    'font-family': 'WixMadeforDisplay',
+                    'font-size': '${titleMediumFontSize}px',
+                    'font-weight': '700',
+                    'margin': '0 0 8px',
+                  };
+                case 'p':
+                  return {'margin': '0 0 12px'};
+                case 'a':
+                  return {'text-decoration': 'underline'};
+              }
+              return null;
+            },
+            onTapUrl: (url) => _openLink(context, url),
+          ),
+        ),
       ),
     );
+  }
+
+  Future<bool> _openLink(BuildContext context, String value) async {
+    final link = value.trim();
+    final uri = Uri.tryParse(link);
+    if (uri == null || link.isEmpty || link == '#') {
+      _showLinkError(context, 'Ссылка на документ не указана.');
+      return false;
+    }
+
+    final target = uri.hasScheme
+        ? uri
+        : Uri.parse('https://grodnoauto.by/').resolveUri(uri);
+    if (target.scheme != 'http' && target.scheme != 'https') {
+      _showLinkError(context, 'Некорректная ссылка на документ.');
+      return false;
+    }
+
+    try {
+      final opened = await launchUrl(target, mode: LaunchMode.inAppWebView);
+      if (!opened && context.mounted) {
+        _showLinkError(context, 'Не удалось открыть ссылку.');
+      }
+      return opened;
+    } on PlatformException {
+      if (context.mounted) {
+        _showLinkError(context, 'Не удалось открыть ссылку.');
+      }
+      return false;
+    }
+  }
+
+  void _showLinkError(BuildContext context, String message) {
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 }

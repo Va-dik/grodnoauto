@@ -1,14 +1,34 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:grodno_sto/src/core/components/style/buttons_style/elevation_button_style.dart';
 import 'package:grodno_sto/src/core/components/style/buttons_style/outlined_button_style.dart';
 import 'package:grodno_sto/src/core/components/style/text_field_style/text_field_style.dart';
 import 'package:grodno_sto/src/core/components/style/text_style/text_style_theme.dart';
+import 'package:grodno_sto/src/core/data/services/api_client/api_client.dart';
+import 'package:grodno_sto/src/features/auth/data/datasources/local_datasource/user_jwt_token_storage_impl.dart';
+import 'package:grodno_sto/src/features/auth/data/datasources/remote/auth_remote_datasource.dart';
+import 'package:grodno_sto/src/features/auth/data/repositories/sms_auth_repository_impl.dart';
+import 'package:grodno_sto/src/features/auth/presentation/bloc/sms_auth_bloc.dart';
 import 'package:grodno_sto/src/features/auth/presentation/pages/auth_page/auth_page.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:grodno_sto/src/features/notifications/push/push_notification_service.dart';
+import 'package:grodno_sto/src/features/site_settings/data/datasources/remote/site_settings_remote_data_source.dart';
+import 'package:grodno_sto/src/features/site_settings/data/repositories/site_settings_repository_impl.dart';
+import 'package:grodno_sto/src/features/site_settings/presentation/bloc/site_settings_bloc.dart';
+
+final GlobalKey<NavigatorState> appNavigatorKey =
+    GlobalKey<NavigatorState>();
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Push не блокирует старт: сбой Firebase обрабатывается внутри сервиса.
+  unawaited(
+    PushNotificationService.instance.initialize(
+      navigatorKey: appNavigatorKey,
+    ),
+  );
   runApp(const MyApp());
 }
 
@@ -16,54 +36,72 @@ class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
   double getCoefficient(BuildContext context) {
-    switch (MediaQuery.of(context).size.width) {
+    switch (MediaQuery.sizeOf(context).width) {
       case < 400:
         return 0.8;
       case < 500:
-        return 1;
+        return 0.9;
       case < 600:
-        return 1.1;
+        return 1;
       case < 700:
-        return 1.2;
+        return 1.1;
       case < 800:
-        return 1.3;
+        return 1.2;
       case < 900:
-        return 1.4;
+        return 1.3;
       case < 1050:
-        return 1.5;
+        return 1.4;
       default:
-        return 1.7;
+        return 1.6;
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    SystemChrome.setPreferredOrientations(
-      [DeviceOrientation.portraitUp, DeviceOrientation.portraitDown],
-    );
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+    ]);
 
-    return MaterialApp(
-        localizationsDelegates: const [
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
-        supportedLocales: const [
-          Locale('ru', 'RU'), // Русский язык
-        ],
+    final apiClient = ApiClient();
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider<SmsAuthBloc>(
+          create: (_) => SmsAuthBloc(
+            authRepository: SmsAuthRepositoryImpl(
+              remoteDataSource: AuthRemoteDataSourceImpl(apiClient: apiClient),
+              tokenStorage: UserJwtTokenStorageImpl(),
+            ),
+          )..add(const SmsAuthEvent.checkAuth()),
+        ),
+        BlocProvider<SiteSettingsBloc>(
+          create: (_) => SiteSettingsBloc(
+            repository: SiteSettingsRepositoryImpl(
+              remoteDataSource: SiteSettingsRemoteDataSourceImpl(
+                apiClient: apiClient,
+              ),
+            ),
+          )..add(const SiteSettingsEvent.load()),
+        ),
+      ],
+      child: MaterialApp(
+        navigatorKey: appNavigatorKey,
         title: 'Гродно СТО',
         theme: Theme.of(context).copyWith(
-          textTheme: TextStyleTheme.lightTextTheme
-              .apply(fontSizeFactor: getCoefficient(context)),
+          textTheme: TextStyleTheme.lightTextTheme.apply(
+            fontSizeFactor: getCoefficient(context),
+          ),
           scaffoldBackgroundColor: const Color(0xFFFFFFFF),
           appBarTheme: Theme.of(context).appBarTheme.copyWith(
-                backgroundColor: const Color(0xFFFFFFFF),
-                surfaceTintColor: const Color(0xFFFFFFFF),
-              ),
+            backgroundColor: const Color(0xFFFFFFFF),
+            surfaceTintColor: const Color(0xFFFFFFFF),
+          ),
           inputDecorationTheme: TextFieldStyle.lightInputDecorationTheme,
           elevatedButtonTheme: ElevationButtonStyle.lightElevatedButtonTheme,
           outlinedButtonTheme: OutlinedButtonStyle.lightOutlinedButtonTheme,
         ),
-        home: const AuthPage());
+        home: const AuthPage(),
+      ),
+    );
   }
 }

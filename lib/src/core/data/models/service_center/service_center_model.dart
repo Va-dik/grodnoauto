@@ -4,11 +4,17 @@ part 'service_center_model.freezed.dart';
 part 'service_center_model.g.dart';
 
 @freezed
-class ServiceCenterModel with _$ServiceCenterModel {
+sealed class ServiceCenterModel with _$ServiceCenterModel {
   const factory ServiceCenterModel({
+    required int id,
     required String name,
-    required String address,
-    required String phone,
+    String? city,
+    String? description,
+    String? address,
+    String? phone,
+    String? openingHours,
+    String? email,
+    String? image,
   }) = _ServiceCenterModel;
 
   factory ServiceCenterModel.fromJson(Map<String, dynamic> json) =>

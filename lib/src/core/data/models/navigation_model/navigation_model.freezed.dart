@@ -1,6 +1,6 @@
-// coverage:ignore-file
 // GENERATED CODE - DO NOT MODIFY BY HAND
-// ignore_for_file: type=lint
+// coverage:ignore-file
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'navigation_model.dart';
@@ -9,139 +9,271 @@ part of 'navigation_model.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// dart format off
 T _$identity<T>(T value) => value;
-
-final _privateConstructorUsedError = UnsupportedError(
-    'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#adding-getters-and-methods-to-our-models');
-
 /// @nodoc
 mixin _$NavigationModel {
-  int get currentPage => throw _privateConstructorUsedError;
 
-  /// Create a copy of NavigationModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  $NavigationModelCopyWith<NavigationModel> get copyWith =>
-      throw _privateConstructorUsedError;
+ int get currentPage;
+/// Create a copy of NavigationModel
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$NavigationModelCopyWith<NavigationModel> get copyWith => _$NavigationModelCopyWithImpl<NavigationModel>(this as NavigationModel, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as NavigationModel;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is NavigationModel&&(identical(other.currentPage, _this.currentPage) || other.currentPage == _this.currentPage));
+}
+
+
+@override
+int get hashCode {
+  final _this = this as NavigationModel;
+  return Object.hash(runtimeType,_this.currentPage);
+}
+
+@override
+String toString() {
+  final _this = this as NavigationModel;
+  return 'NavigationModel(currentPage: ${_this.currentPage})';
+}
+
+
 }
 
 /// @nodoc
-abstract class $NavigationModelCopyWith<$Res> {
-  factory $NavigationModelCopyWith(
-          NavigationModel value, $Res Function(NavigationModel) then) =
-      _$NavigationModelCopyWithImpl<$Res, NavigationModel>;
-  @useResult
-  $Res call({int currentPage});
-}
+abstract mixin class $NavigationModelCopyWith<$Res>  {
+  factory $NavigationModelCopyWith(NavigationModel value, $Res Function(NavigationModel) _then) = _$NavigationModelCopyWithImpl;
+@useResult
+$Res call({
+ int currentPage
+});
 
+
+
+
+}
 /// @nodoc
-class _$NavigationModelCopyWithImpl<$Res, $Val extends NavigationModel>
+class _$NavigationModelCopyWithImpl<$Res>
     implements $NavigationModelCopyWith<$Res> {
-  _$NavigationModelCopyWithImpl(this._value, this._then);
+  _$NavigationModelCopyWithImpl(this._self, this._then);
 
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
+  final NavigationModel _self;
+  final $Res Function(NavigationModel) _then;
 
-  /// Create a copy of NavigationModel
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? currentPage = null,
-  }) {
-    return _then(_value.copyWith(
-      currentPage: null == currentPage
-          ? _value.currentPage
-          : currentPage // ignore: cast_nullable_to_non_nullable
-              as int,
-    ) as $Val);
-  }
+/// Create a copy of NavigationModel
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? currentPage = null,}) {
+  return _then(NavigationModel(
+currentPage: null == currentPage ? _self.currentPage : currentPage // ignore: cast_nullable_to_non_nullable
+as int,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [NavigationModel].
+extension NavigationModelPatterns on NavigationModel {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _NavigationModel value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _NavigationModel() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _NavigationModel value)  $default,){
+final _that = this;
+switch (_that) {
+case _NavigationModel():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _NavigationModel value)?  $default,){
+final _that = this;
+switch (_that) {
+case _NavigationModel() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int currentPage)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _NavigationModel() when $default != null:
+return $default(_that.currentPage);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int currentPage)  $default,) {final _that = this;
+switch (_that) {
+case _NavigationModel():
+return $default(_that.currentPage);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int currentPage)?  $default,) {final _that = this;
+switch (_that) {
+case _NavigationModel() when $default != null:
+return $default(_that.currentPage);case _:
+  return null;
+
+}
+}
+
 }
 
 /// @nodoc
-abstract class _$$NavigationModelImplCopyWith<$Res>
-    implements $NavigationModelCopyWith<$Res> {
-  factory _$$NavigationModelImplCopyWith(_$NavigationModelImpl value,
-          $Res Function(_$NavigationModelImpl) then) =
-      __$$NavigationModelImplCopyWithImpl<$Res>;
-  @override
-  @useResult
-  $Res call({int currentPage});
+
+
+class _NavigationModel implements NavigationModel {
+  const _NavigationModel({this.currentPage = 0});
+  
+
+@override@JsonKey() final  int currentPage;
+
+/// Create a copy of NavigationModel
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$NavigationModelCopyWith<_NavigationModel> get copyWith => __$NavigationModelCopyWithImpl<_NavigationModel>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _NavigationModel&&(identical(other.currentPage, currentPage) || other.currentPage == currentPage));
 }
 
-/// @nodoc
-class __$$NavigationModelImplCopyWithImpl<$Res>
-    extends _$NavigationModelCopyWithImpl<$Res, _$NavigationModelImpl>
-    implements _$$NavigationModelImplCopyWith<$Res> {
-  __$$NavigationModelImplCopyWithImpl(
-      _$NavigationModelImpl _value, $Res Function(_$NavigationModelImpl) _then)
-      : super(_value, _then);
 
-  /// Create a copy of NavigationModel
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? currentPage = null,
-  }) {
-    return _then(_$NavigationModelImpl(
-      currentPage: null == currentPage
-          ? _value.currentPage
-          : currentPage // ignore: cast_nullable_to_non_nullable
-              as int,
-    ));
-  }
+@override
+int get hashCode {
+    return Object.hash(runtimeType,currentPage);
 }
 
-/// @nodoc
-
-class _$NavigationModelImpl implements _NavigationModel {
-  const _$NavigationModelImpl({this.currentPage = 0});
-
-  @override
-  @JsonKey()
-  final int currentPage;
-
-  @override
-  String toString() {
+@override
+String toString() {
     return 'NavigationModel(currentPage: $currentPage)';
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType &&
-            other is _$NavigationModelImpl &&
-            (identical(other.currentPage, currentPage) ||
-                other.currentPage == currentPage));
-  }
-
-  @override
-  int get hashCode => Object.hash(runtimeType, currentPage);
-
-  /// Create a copy of NavigationModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$NavigationModelImplCopyWith<_$NavigationModelImpl> get copyWith =>
-      __$$NavigationModelImplCopyWithImpl<_$NavigationModelImpl>(
-          this, _$identity);
 }
 
-abstract class _NavigationModel implements NavigationModel {
-  const factory _NavigationModel({final int currentPage}) =
-      _$NavigationModelImpl;
 
-  @override
-  int get currentPage;
-
-  /// Create a copy of NavigationModel
-  /// with the given fields replaced by the non-null parameter values.
-  @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  _$$NavigationModelImplCopyWith<_$NavigationModelImpl> get copyWith =>
-      throw _privateConstructorUsedError;
 }
+
+/// @nodoc
+abstract mixin class _$NavigationModelCopyWith<$Res> implements $NavigationModelCopyWith<$Res> {
+  factory _$NavigationModelCopyWith(_NavigationModel value, $Res Function(_NavigationModel) _then) = __$NavigationModelCopyWithImpl;
+@override @useResult
+$Res call({
+ int currentPage
+});
+
+
+
+
+}
+/// @nodoc
+class __$NavigationModelCopyWithImpl<$Res>
+    implements _$NavigationModelCopyWith<$Res> {
+  __$NavigationModelCopyWithImpl(this._self, this._then);
+
+  final _NavigationModel _self;
+  final $Res Function(_NavigationModel) _then;
+
+/// Create a copy of NavigationModel
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? currentPage = null,}) {
+  return _then(_NavigationModel(
+currentPage: null == currentPage ? _self.currentPage : currentPage // ignore: cast_nullable_to_non_nullable
+as int,
+  ));
+}
+
+
+}
+
+// dart format on

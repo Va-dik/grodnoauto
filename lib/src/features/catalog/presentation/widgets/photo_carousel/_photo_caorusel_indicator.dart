@@ -2,10 +2,9 @@ part of 'package:grodno_sto/src/features/catalog/presentation/widgets/photo_caro
 
 class _PhotoCarouselIndicator extends StatelessWidget {
   const _PhotoCarouselIndicator({
-    required int imagesLength,
-    required int currentPage,
-  })  : _currentPage = currentPage,
-        _imagesLength = imagesLength;
+    required this._imagesLength,
+    required this._currentPage,
+  });
 
   final int _imagesLength;
   final int _currentPage;

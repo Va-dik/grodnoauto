@@ -6,9 +6,8 @@ part of 'history_ticket_model.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$HistoryTicketModelImpl _$$HistoryTicketModelImplFromJson(
-        Map<String, dynamic> json) =>
-    _$HistoryTicketModelImpl(
+_HistoryTicketModel _$HistoryTicketModelFromJson(Map<String, dynamic> json) =>
+    _HistoryTicketModel(
       id: json['id'] as String,
       title: json['title'] as String,
       date: json['date'] as String,
@@ -16,8 +15,7 @@ _$HistoryTicketModelImpl _$$HistoryTicketModelImplFromJson(
       car: CarModel.fromJson(json['car'] as Map<String, dynamic>),
     );
 
-Map<String, dynamic> _$$HistoryTicketModelImplToJson(
-        _$HistoryTicketModelImpl instance) =>
+Map<String, dynamic> _$HistoryTicketModelToJson(_HistoryTicketModel instance) =>
     <String, dynamic>{
       'id': instance.id,
       'title': instance.title,

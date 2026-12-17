@@ -1,11 +1,17 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:grodno_sto/src/core/presentation/widgets/fullscreen_image_viewer/fullscreen_image_viewer.dart';
 part 'package:grodno_sto/src/features/catalog/presentation/widgets/photo_carousel/_photo_caorusel_indicator.dart';
 
 class PhotoCarouselWidget extends StatefulWidget {
   final List<String> images;
+  final bool enableFullscreen;
 
-  const PhotoCarouselWidget({super.key, required this.images});
+  const PhotoCarouselWidget({
+    super.key,
+    required this.images,
+    this.enableFullscreen = false,
+  });
   @override
   State<PhotoCarouselWidget> createState() => _PhotoCarouselWidgetState();
 }
@@ -30,21 +36,30 @@ class _PhotoCarouselWidgetState extends State<PhotoCarouselWidget> {
             },
             itemCount: widget.images.length,
             itemBuilder: (context, index) {
+              final image = CachedNetworkImage(
+                imageUrl: widget.images[index],
+                filterQuality: FilterQuality.high,
+                fit: BoxFit.cover,
+              );
               return ClipRRect(
                 borderRadius: const BorderRadius.all(Radius.circular(8)),
-                child: CachedNetworkImage(
-                  imageUrl: widget.images[index],
-                  filterQuality: FilterQuality.high,
-                  fit: BoxFit.cover,
-                ),
+                child: widget.enableFullscreen
+                    ? FullscreenImageTap(
+                        imageProvider: CachedNetworkImageProvider(
+                          widget.images[index],
+                        ),
+                        child: image,
+                      )
+                    : image,
               );
             },
           ),
         ),
-        _PhotoCarouselIndicator(
-          imagesLength: widget.images.length,
-          currentPage: _currentPage,
-        ),
+        if (widget.images.length > 1)
+          _PhotoCarouselIndicator(
+            imagesLength: widget.images.length,
+            currentPage: _currentPage,
+          ),
       ],
     );
   }

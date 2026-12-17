@@ -1,0 +1,1134 @@
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/material.dart';
+import 'package:grodno_sto/src/core/presentation/utils/app_link_handler.dart';
+import 'package:grodno_sto/src/core/presentation/widgets/fullscreen_image_viewer/fullscreen_image_viewer.dart';
+import 'package:grodno_sto/src/core/components/style/buttons_style/dialog_action_button_style.dart';
+import 'package:grodno_sto/src/features/catalog/presentation/widgets/photo_carousel/photo_carousel.dart';
+import 'package:grodno_sto/src/features/services/presentation/pages/service_appointment_page.dart';
+import 'package:grodno_sto/src/features/site_pages/domain/entities/site_page.dart';
+import 'package:grodno_sto/src/features/site_pages/presentation/widgets/site_page_html.dart';
+import 'package:grodno_sto/src/features/site_pages/presentation/widgets/site_page_utils.dart';
+
+class SitePageBlockRenderer extends StatelessWidget {
+  const SitePageBlockRenderer({super.key, required this.block});
+
+  final SitePageBlock block;
+
+  @override
+  Widget build(BuildContext context) {
+    final data = block.data;
+    final type = _normalizeType(block.type);
+
+    switch (type) {
+      case 'hero':
+      case 'hero_section':
+        return _hero(context, data);
+      case 'services_list':
+        return _servicesList(context, data);
+      case 'contact_card':
+        return _contactCard(context, data);
+      case 'brand_strip':
+        return _brandStrip(context, data);
+      case 'photo_counter':
+        return _photoCounter(context, data);
+      case 'photo_cards':
+        return _photoCards(context, data);
+      case 'photo_list':
+        return _photoList(context, data);
+      case 'text_phone':
+        return _textPhone(context, data);
+      case 'links_list':
+        return _linksList(context, data);
+      case 'links_accordion':
+        return _linksAccordion(context, data);
+      case 'title_text':
+        return _titleText(context, data);
+      case 'icon_cards':
+        return _iconCards(context, data);
+      case 'why_us':
+        return _itemList(context, data, type);
+      case 'steps':
+        return _itemList(context, data, type);
+      case 'text':
+      case 'html':
+      case 'rich_text':
+      case 'content':
+      case 'text_block':
+      case 'rich_text_block':
+      case 'richtext':
+      case 'text_content':
+        return _text(context, data);
+      case 'image':
+      case 'image_block':
+      case 'photo':
+        return _image(context, data);
+      case 'gallery':
+      case 'image_gallery':
+      case 'photo_gallery':
+      case 'gallery_block':
+        return _gallery(context, data);
+      case 'cards':
+      case 'cards_grid':
+      case 'features':
+      case 'features_grid':
+      case 'services':
+      case 'service_cards':
+      case 'services_grid':
+      case 'advantages':
+      case 'advantages_grid':
+      case 'steps_list':
+      case 'numbers':
+      case 'counters':
+      case 'statistics':
+      case 'statistics_block':
+      case 'counter':
+        return _itemList(context, data, type);
+      case 'quote':
+      case 'testimonial':
+      case 'testimonials':
+        return _quote(context, data);
+      case 'faq':
+      case 'faq_block':
+      case 'accordion':
+      case 'accordion_block':
+        return _expandableItems(context, data);
+      case 'video':
+      case 'video_block':
+        return _video(context, data);
+      case 'cta':
+      case 'cta_block':
+      case 'call_to_action':
+      case 'button':
+      case 'button_block':
+        return _callToAction(context, data);
+      case 'contacts':
+      case 'contacts_block':
+      case 'contact':
+        return _contacts(context, data);
+      case 'table':
+      case 'table_block':
+        return _table(context, data);
+      case 'map':
+      case 'map_block':
+        return _map(context, data);
+      case 'banner':
+      case 'promo':
+        return _callToAction(context, data);
+      default:
+        return _fallback(context, data);
+    }
+  }
+
+  Widget renderHtml(BuildContext context, String html, {Color? color}) =>
+      SitePageHtml(
+        html: html,
+        color: color,
+        onTapUrl: (url) => const AppLinkHandler().open(context, url),
+      );
+  Widget _hero(BuildContext context, Map<String, dynamic> data) {
+    final image = const SitePageUrlResolver().resolveImage(_imageFrom(data));
+    final title = _firstString(data, ['title', 'heading', 'name']);
+    final subtitle = _firstString(data, ['subtitle', 'description', 'text']);
+    final modalText = _firstString(data, ['modal_button_text']);
+
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: Container(
+        width: double.infinity,
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.surfaceContainerHighest,
+          borderRadius: BorderRadius.circular(16),
+          image: image == null
+              ? null
+              : DecorationImage(
+                  image: CachedNetworkImageProvider(image),
+                  fit: BoxFit.cover,
+                  colorFilter: ColorFilter.mode(
+                    Colors.black.withValues(alpha: 0.4),
+                    BlendMode.darken,
+                  ),
+                ),
+        ),
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (title != null)
+              renderHtml(
+                context,
+                title,
+                color: image == null ? null : Colors.white,
+              ),
+            if (subtitle != null) ...[
+              const SizedBox(height: 8),
+              renderHtml(
+                context,
+                subtitle,
+                color: image == null ? null : Colors.white,
+              ),
+            ],
+            for (final button in _rawItems(data, const ['buttons']))
+              if (button is Map<String, dynamic>) _heroButton(context, button),
+            if (_firstString(data, ['button_text']) != null)
+              _heroButton(context, {
+                'text': data['button_text'],
+                'link': data['button_link'],
+              }),
+            if (modalText != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 16),
+                child: FilledButton(
+                  style: DialogActionButtonStyle.primaryFilled,
+                  onPressed: () => Navigator.of(context).push<void>(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const ServiceAppointmentPage(),
+                    ),
+                  ),
+                  child: Text(modalText),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _heroButton(BuildContext context, Map<String, dynamic> data) {
+    final label = _firstString(data, const ['text', 'title', 'label']);
+    final link = _firstString(data, const ['link', 'url', 'href']);
+    if (label == null) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: FilledButton(
+        style: DialogActionButtonStyle.primaryFilled,
+        onPressed: link == null
+            ? null
+            : () => const AppLinkHandler().open(context, link),
+        child: Text(label),
+      ),
+    );
+  }
+
+  Widget _servicesList(BuildContext context, Map<String, dynamic> data) {
+    final items = _rawItems(data, const ['items']);
+    final title = _firstString(data, const ['title']);
+    final intro = _firstString(data, const ['intro']);
+    final afterText = _firstString(data, const ['after_text', 'afterText']);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (title != null) renderHtml(context, title),
+          if (intro != null) renderHtml(context, intro),
+          for (final item in items) _itemCard(context, item, compact: false),
+          if (afterText != null) renderHtml(context, afterText),
+        ],
+      ),
+    );
+  }
+
+  Widget _contactCard(BuildContext context, Map<String, dynamic> data) {
+    final title = _firstString(data, const ['title', 'head_title']);
+    final headText = _firstString(data, const ['head_text']);
+    final logo = const SitePageUrlResolver().resolveImage(
+      _firstString(data, const ['logo', 'contact_logo']),
+    );
+    final address = _firstString(data, const ['address']);
+    final phone = _firstString(data, const ['phone']);
+    final email = _firstString(data, const ['email']);
+    final items = _rawItems(data, const ['items']);
+    final photos = _rawItems(data, const ['photos']);
+    final note = _firstString(data, const ['note']);
+    final ctaText = _firstString(data, const ['cta_text']);
+    final ctaLink = _firstString(data, const ['cta_link']);
+    final ctaKind = _firstString(data, const ['cta_kind'])?.toLowerCase();
+    final mapUm = _firstString(data, const ['map_um']);
+    final mapUrl = _firstString(data, const ['map_url']);
+
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: Card(
+        color: const Color(0xFFFAFAFA),
+        surfaceTintColor: Colors.transparent,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (logo != null)
+                CachedNetworkImage(
+                  imageUrl: logo,
+                  height: 72,
+                  fit: BoxFit.contain,
+                  errorWidget: (_, _, _) => const SizedBox.shrink(),
+                ),
+              if (title != null) renderHtml(context, title),
+              if (headText != null) renderHtml(context, headText),
+              if (address != null) _contactLine(context, address, 'pin'),
+              if (phone != null) _contactLine(context, phone, 'phone'),
+              if (email != null) _contactLine(context, email, 'email'),
+              for (final item in items)
+                if (item is Map<String, dynamic>)
+                  for (final line in _rawItems(item, const ['lines']))
+                    if (line is String)
+                      _contactLine(
+                        context,
+                        line,
+                        _firstString(item, const ['icon']),
+                      ),
+              if (note != null) renderHtml(context, note),
+              if (photos.isNotEmpty) _gallery(context, {'photos': photos}),
+              if (ctaText != null)
+                FilledButton(
+                  style: DialogActionButtonStyle.primaryFilled,
+                  onPressed:
+                      ctaLink == null ||
+                          ctaLink.isEmpty ||
+                          ctaKind?.contains('modal') == true
+                      ? () => Navigator.of(context).push<void>(
+                          MaterialPageRoute<void>(
+                            builder: (_) => const ServiceAppointmentPage(),
+                          ),
+                        )
+                      : () => const AppLinkHandler().open(context, ctaLink),
+                  child: Text(ctaText),
+                ),
+              if ((mapUm?.isNotEmpty ?? false) || mapUrl != null)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.map_outlined),
+                  title: const Text('Открыть карту'),
+                  onTap: () => const AppLinkHandler().open(
+                    context,
+                    mapUrl ??
+                        'https://yandex.com/map-widget/v1/?um=constructor%3A$mapUm&source=constructor',
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _contactLine(BuildContext context, String line, String? iconName) {
+    final icon = switch (iconName?.toLowerCase()) {
+      'phone' => Icons.phone_outlined,
+      'email' => Icons.email_outlined,
+      'pin' || 'map' => Icons.location_on_outlined,
+      'clock' => Icons.schedule_outlined,
+      _ => Icons.info_outline,
+    };
+    final phone = RegExp(r'\+?[\d][\d\s().-]{5,}').firstMatch(line)?.group(0);
+    final email = RegExp(r'[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}')
+        .firstMatch(line)
+        ?.group(0);
+    final uri = email != null
+        ? Uri(scheme: 'mailto', path: email).toString()
+        : phone != null
+        ? Uri(scheme: 'tel', path: phone).toString()
+        : null;
+
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      leading: Icon(icon),
+      title: Text(line),
+      onTap: uri == null
+          ? null
+          : () => const AppLinkHandler().open(context, uri),
+    );
+  }
+
+  Widget _brandStrip(BuildContext context, Map<String, dynamic> data) {
+    final items = _rawItems(data, const ['items', 'brands', 'logos']);
+    if (items.isEmpty) return const SizedBox.shrink();
+    return SizedBox(
+      height: 92,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        children: [
+          for (final item in items)
+            if (item is String)
+              Padding(
+                padding: const EdgeInsets.only(right: 12),
+                child: CachedNetworkImage(
+                  imageUrl:
+                      const SitePageUrlResolver().resolveImage(item) ?? item,
+                  width: 120,
+                  fit: BoxFit.contain,
+                ),
+              )
+            else if (item is Map<String, dynamic>)
+              _brandLogo(context, item),
+        ],
+      ),
+    );
+  }
+
+  Widget _brandLogo(BuildContext context, Map<String, dynamic> data) {
+    final image = const SitePageUrlResolver().resolveImage(_imageFrom(data));
+    final name = _firstString(data, const ['name', 'title', 'text']);
+    return Padding(
+      padding: const EdgeInsets.only(right: 12),
+      child: SizedBox(
+        width: 120,
+        child: image == null
+            ? Center(child: Text(name ?? ''))
+            : CachedNetworkImage(
+                imageUrl: image,
+                fit: BoxFit.contain,
+                errorWidget: (_, _, _) => Center(child: Text(name ?? '')),
+              ),
+      ),
+    );
+  }
+
+  Widget _photoCounter(BuildContext context, Map<String, dynamic> data) {
+    final image = _imageFrom(data);
+    final counters = _rawItems(data, const ['counters', 'items', 'statistics']);
+    final imageWidget = image == null
+        ? const SizedBox.shrink()
+        : _image(context, {'image': image});
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        imageWidget,
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          child: Wrap(
+            spacing: 12,
+            runSpacing: 12,
+            children: [
+              for (final counter in counters)
+                if (counter is Map<String, dynamic>)
+                  _counterCard(context, counter),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _counterCard(BuildContext context, Map<String, dynamic> data) {
+    final value = _firstString(data, const ['count', 'value', 'number']);
+    final label = _firstString(data, const ['title', 'label', 'text', 'name']);
+    return SizedBox(
+      width: 150,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (value != null)
+            Text(value, style: Theme.of(context).textTheme.headlineSmall),
+          if (label != null) renderHtml(context, label),
+        ],
+      ),
+    );
+  }
+
+  Widget _photoCards(BuildContext context, Map<String, dynamic> data) {
+    final items = _rawItems(data, const ['items']);
+    if (items.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: Wrap(
+        spacing: 12,
+        runSpacing: 12,
+        children: [
+          for (final item in items)
+            if (item is Map<String, dynamic>)
+              SizedBox(width: 160, child: _itemCard(context, item)),
+        ],
+      ),
+    );
+  }
+
+  Widget _photoList(BuildContext context, Map<String, dynamic> data) {
+    final items = _rawItems(data, const ['items']);
+    if (items.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: Column(
+        children: [for (final item in items) _itemCard(context, item)],
+      ),
+    );
+  }
+
+  Widget _textPhone(BuildContext context, Map<String, dynamic> data) {
+    final text = _firstString(data, const ['text']);
+    final phone = _firstString(data, const ['phone_href', 'phone']);
+    final label = _firstString(data, const ['phone_label']) ?? phone;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (text != null) renderHtml(context, text),
+          if (phone != null && label != null)
+            TextButton.icon(
+              onPressed: () => const AppLinkHandler().open(
+                context,
+                phone.startsWith('tel:') ? phone : 'tel:$phone',
+              ),
+              icon: const Icon(Icons.phone_outlined),
+              label: Text(label),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _linksList(BuildContext context, Map<String, dynamic> data) {
+    final title = _firstString(data, const ['title', 'heading']);
+    final items = _rawItems(data, const ['items', 'links']);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (title != null) renderHtml(context, title),
+          for (final item in items)
+            if (item is Map<String, dynamic>)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: renderHtml(
+                  context,
+                  _firstString(item, const ['text', 'title', 'name']) ?? '',
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: _firstString(item, const ['link', 'url', 'href']) == null
+                    ? null
+                    : () => const AppLinkHandler().open(
+                        context,
+                        _firstString(item, const ['link', 'url', 'href'])!,
+                      ),
+              ),
+        ],
+      ),
+    );
+  }
+
+  Widget _linksAccordion(BuildContext context, Map<String, dynamic> data) {
+    final groups = _rawItems(data, const ['groups']);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: Column(
+        children: [
+          for (final group in groups)
+            if (group is Map<String, dynamic>)
+              ExpansionTile(
+                title: renderHtml(
+                  context,
+                  _firstString(group, const ['title', 'name', 'text']) ?? '',
+                ),
+                children: [
+                  for (final link in _rawItems(group, const ['items', 'links']))
+                    if (link is Map<String, dynamic>)
+                      ListTile(
+                        title: renderHtml(
+                          context,
+                          _firstString(link, const ['text', 'title', 'name']) ??
+                              '',
+                        ),
+                        onTap:
+                            _firstString(link, const ['link', 'url', 'href']) ==
+                                null
+                            ? null
+                            : () => const AppLinkHandler().open(
+                                context,
+                                _firstString(link, const [
+                                  'link',
+                                  'url',
+                                  'href',
+                                ])!,
+                              ),
+                      ),
+                ],
+              ),
+        ],
+      ),
+    );
+  }
+
+  Widget _titleText(BuildContext context, Map<String, dynamic> data) {
+    final title = _firstString(data, const ['title']);
+    final text = _firstString(data, const ['text', 'html']);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (title != null) renderHtml(context, title),
+          if (text != null) renderHtml(context, text),
+        ],
+      ),
+    );
+  }
+
+  Widget _iconCards(BuildContext context, Map<String, dynamic> data) {
+    final title = _firstString(data, const ['title', 'heading']);
+    final items = _rawItems(data, const ['items']);
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (title != null) renderHtml(context, title),
+          Wrap(
+            spacing: 12,
+            runSpacing: 12,
+            children: [
+              for (final item in items)
+                if (item is Map<String, dynamic>)
+                  SizedBox(
+                    width: 160,
+                    child: Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(12),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Icon(_iconFor(_firstString(item, const ['icon']))),
+                            if (_firstString(item, const ['title', 'name']) !=
+                                null)
+                              renderHtml(
+                                context,
+                                _firstString(item, const ['title', 'name'])!,
+                              ),
+                            if (_firstString(item, const [
+                                  'text',
+                                  'description',
+                                ]) !=
+                                null)
+                              renderHtml(
+                                context,
+                                _firstString(item, const [
+                                  'text',
+                                  'description',
+                                ])!,
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _text(BuildContext context, Map<String, dynamic> data) {
+    final value = _firstString(data, [
+      'html',
+      'content',
+      'text',
+      'description',
+      'body',
+      'value',
+    ]);
+    if (value == null) return _fallback(context, data);
+    return renderHtml(context, value);
+  }
+
+  Widget _image(BuildContext context, Map<String, dynamic> data) {
+    final imageUrl = const SitePageUrlResolver().resolveImage(_imageFrom(data));
+    if (imageUrl == null) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: FullscreenImageTap(
+        imageProvider: CachedNetworkImageProvider(imageUrl),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(8),
+          child: CachedNetworkImage(
+            imageUrl: imageUrl,
+            width: double.infinity,
+            fit: BoxFit.cover,
+            placeholder: (_, _) => const SizedBox(
+              height: 200,
+              child: Center(child: CircularProgressIndicator()),
+            ),
+            errorWidget: (_, _, _) => const SizedBox(
+              height: 120,
+              child: Center(child: Icon(Icons.image_not_supported_outlined)),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _gallery(BuildContext context, Map<String, dynamic> data) {
+    final images =
+        _rawItems(data, const [
+              'images',
+              'photos',
+              'gallery',
+              'gallery_images',
+              'slides',
+              'items',
+            ])
+            .map((item) {
+              if (item is String) return item;
+              if (item is Map<String, dynamic>) {
+                return _imageFrom(item);
+              }
+              return null;
+            })
+            .whereType<String>()
+            .map(const SitePageUrlResolver().resolveImage)
+            .whereType<String>()
+            .toList();
+    if (images.isEmpty) return const SizedBox.shrink();
+    return SizedBox(
+      height: 280,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        child: PhotoCarouselWidget(images: images, enableFullscreen: true),
+      ),
+    );
+  }
+
+  Widget _itemList(
+    BuildContext context,
+    Map<String, dynamic> data,
+    String type,
+  ) {
+    final title = _firstString(data, ['title', 'heading', 'name']);
+    final items = _rawItems(data, const [
+      'items',
+      'cards',
+      'features',
+      'services',
+      'advantages',
+      'steps',
+      'numbers',
+      'statistics',
+      'counters',
+      'benefits',
+      'contacts',
+      'list',
+    ]);
+    if (items.isEmpty && _firstString(data, ['text', 'content']) != null) {
+      return _text(context, data);
+    }
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (title != null) ...[
+            renderHtml(context, title),
+            const SizedBox(height: 8),
+          ],
+          for (final item in items)
+            _itemCard(context, item, compact: type == 'numbers'),
+        ],
+      ),
+    );
+  }
+
+  Widget _itemCard(
+    BuildContext context,
+    Object? rawItem, {
+    bool compact = false,
+  }) {
+    final item = rawItem is Map<String, dynamic>
+        ? rawItem
+        : <String, dynamic>{'text': rawItem?.toString() ?? ''};
+    final title = _firstString(item, ['title', 'name', 'heading', 'question']);
+    final text = _firstString(item, [
+      'text',
+      'description',
+      'content',
+      'answer',
+      'value',
+    ]);
+    final image = const SitePageUrlResolver().resolveImage(_imageFrom(item));
+    final link = _firstString(item, ['url', 'link', 'href']);
+
+    final child = Card(
+      margin: const EdgeInsets.only(bottom: 8),
+      color: const Color(0xFFFAFAFA),
+      surfaceTintColor: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: link == null
+            ? null
+            : () => const AppLinkHandler().open(context, link),
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (!compact && image != null) ...[
+                FullscreenImageTap(
+                  imageProvider: CachedNetworkImageProvider(image),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: CachedNetworkImage(
+                      imageUrl: image,
+                      width: 72,
+                      height: 72,
+                      fit: BoxFit.cover,
+                      errorWidget: (_, _, _) =>
+                          const SizedBox(width: 72, height: 72),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+              ],
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (title != null) renderHtml(context, title),
+                    if (text != null) ...[
+                      if (title != null) const SizedBox(height: 4),
+                      renderHtml(context, text),
+                    ],
+                  ],
+                ),
+              ),
+              if (link != null) const Icon(Icons.chevron_right),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    return child;
+  }
+
+  Widget _quote(BuildContext context, Map<String, dynamic> data) {
+    final quote = _firstString(data, [
+      'quote',
+      'text',
+      'content',
+      'description',
+    ]);
+    final author = _firstString(data, ['author', 'name', 'caption']);
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: Card(
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (quote != null) renderHtml(context, quote),
+              if (author != null) ...[
+                const SizedBox(height: 8),
+                Text(author, style: Theme.of(context).textTheme.bodySmall),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _expandableItems(BuildContext context, Map<String, dynamic> data) {
+    final title = _firstString(data, ['title', 'heading', 'name']);
+    final items = _rawItems(data, const [
+      'items',
+      'questions',
+      'faqs',
+      'accordion',
+      'rows',
+    ]);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (title != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: renderHtml(context, title),
+            ),
+          for (final rawItem in items)
+            Builder(
+              builder: (context) {
+                final item = rawItem is Map<String, dynamic>
+                    ? rawItem
+                    : <String, dynamic>{'title': rawItem.toString()};
+                final question = _firstString(item, [
+                  'question',
+                  'title',
+                  'name',
+                  'label',
+                ]);
+                final answer = _firstString(item, [
+                  'answer',
+                  'text',
+                  'content',
+                  'description',
+                ]);
+                return ExpansionTile(
+                  title: question == null
+                      ? const SizedBox.shrink()
+                      : renderHtml(context, question),
+                  children: [
+                    if (answer != null)
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: renderHtml(context, answer),
+                      ),
+                  ],
+                );
+              },
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _video(BuildContext context, Map<String, dynamic> data) {
+    final link = _firstString(data, [
+      'url',
+      'video_url',
+      'youtube_url',
+      'src',
+      'link',
+    ]);
+    final title = _firstString(data, ['title', 'heading', 'name']);
+    if (link == null) return _fallback(context, data);
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: OutlinedButton.icon(
+        onPressed: () => const AppLinkHandler().open(context, link),
+        icon: const Icon(Icons.play_circle_outline),
+        label: Text(title ?? 'Смотреть видео'),
+      ),
+    );
+  }
+
+  Widget _callToAction(BuildContext context, Map<String, dynamic> data) {
+    final title = _firstString(data, ['title', 'heading', 'text', 'content']);
+    final label = _firstString(data, ['button_text', 'label', 'button']);
+    final link = _firstString(data, ['url', 'link', 'href', 'button_url']);
+    if (title == null && label == null) return _fallback(context, data);
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (title != null) renderHtml(context, title),
+          if (label != null)
+            FilledButton(
+              style: DialogActionButtonStyle.primaryFilled,
+              onPressed: link == null
+                  ? null
+                  : () => const AppLinkHandler().open(context, link),
+              child: Text(label),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _contacts(BuildContext context, Map<String, dynamic> data) {
+    final title = _firstString(data, ['title', 'heading', 'name']);
+    final items = _rawItems(data, const [
+      'contacts',
+      'items',
+      'phones',
+      'list',
+    ]);
+    if (items.isNotEmpty) return _itemList(context, data, 'contacts');
+
+    final rows = <Widget>[];
+    for (final key in const [
+      'address',
+      'phone',
+      'email',
+      'work_time',
+      'working_hours',
+    ]) {
+      final value = _firstString(data, [key]);
+      if (value != null) {
+        final link = switch (key) {
+          'phone' => Uri(scheme: 'tel', path: value).toString(),
+          'email' => Uri(scheme: 'mailto', path: value).toString(),
+          _ => null,
+        };
+        rows.add(
+          ListTile(
+            title: Text(key),
+            subtitle: Text(value),
+            onTap: link == null
+                ? null
+                : () => const AppLinkHandler().open(context, link),
+          ),
+        );
+      }
+    }
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (title != null)
+            Text(title, style: Theme.of(context).textTheme.titleLarge),
+          ...rows,
+        ],
+      ),
+    );
+  }
+
+  Widget _table(BuildContext context, Map<String, dynamic> data) {
+    final rows = _rawItems(data, const ['rows', 'items', 'data']);
+    if (rows.isEmpty) return _text(context, data);
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: Table(
+        border: TableBorder.all(color: Theme.of(context).dividerColor),
+        children: rows.map((row) {
+          final values = row is List
+              ? row.map((value) => value.toString()).toList()
+              : row is Map<String, dynamic>
+              ? row.values.map((value) => value.toString()).toList()
+              : [row.toString()];
+          return TableRow(
+            children: values
+                .map(
+                  (value) => Padding(
+                    padding: const EdgeInsets.all(8),
+                    child: Text(value),
+                  ),
+                )
+                .toList(),
+          );
+        }).toList(),
+      ),
+    );
+  }
+
+  Widget _map(BuildContext context, Map<String, dynamic> data) {
+    final address = _firstString(data, [
+      'address',
+      'title',
+      'text',
+      'description',
+    ]);
+    final link = _firstString(data, ['url', 'map_url', 'link', 'href']);
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: Card(
+        child: ListTile(
+          leading: const Icon(Icons.location_on_outlined),
+          title: Text(address ?? 'На карте'),
+          trailing: link == null ? null : const Icon(Icons.open_in_new),
+          onTap: link == null
+              ? null
+              : () => const AppLinkHandler().open(context, link),
+        ),
+      ),
+    );
+  }
+
+  IconData _iconFor(String? value) => switch (value?.toLowerCase()) {
+    'phone' || 'call' => Icons.phone_outlined,
+    'email' || 'mail' => Icons.email_outlined,
+    'pin' || 'location' || 'map' => Icons.location_on_outlined,
+    'clock' || 'time' => Icons.schedule_outlined,
+    'car' || 'auto' => Icons.directions_car_outlined,
+    'check' || 'done' => Icons.check_circle_outline,
+    'star' => Icons.star_outline,
+    _ => Icons.info_outline,
+  };
+
+  Widget _fallback(BuildContext context, Map<String, dynamic> data) {
+    final text = _firstString(data, [
+      'html',
+      'content',
+      'text',
+      'description',
+      'body',
+      'html_content',
+      'body_html',
+      'description_html',
+    ]);
+    final image = _imageFrom(data);
+    if (image != null) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _image(context, {'image': image, 'alt': data['alt']}),
+          if (text != null) renderHtml(context, text),
+        ],
+      );
+    }
+    if (text != null) return renderHtml(context, text);
+    final items = _rawItems(data, const [
+      'items',
+      'cards',
+      'list',
+      'features',
+      'services',
+      'advantages',
+      'benefits',
+      'questions',
+      'rows',
+    ]);
+    if (items.isNotEmpty) return _itemList(context, data, 'cards');
+    if (_firstString(data, ['button_text', 'button_label']) != null) {
+      return _callToAction(context, data);
+    }
+    if (_firstString(data, ['video_url', 'youtube_url']) != null) {
+      return _video(context, data);
+    }
+    if (_firstString(data, ['question']) != null) {
+      return _expandableItems(context, data);
+    }
+    return const SizedBox.shrink();
+  }
+
+  String _normalizeType(String type) =>
+      type.trim().toLowerCase().replaceAll(RegExp(r'[\s-]+'), '_');
+
+  String? _firstString(Map<String, dynamic> data, List<String> keys) {
+    for (final key in keys) {
+      final value = data[key];
+      if (value is String && value.trim().isNotEmpty) return value;
+      if (value is num) return value.toString();
+    }
+    return null;
+  }
+
+  String? _imageFrom(Map<String, dynamic> data) {
+    for (final key in const [
+      'image',
+      'image_url',
+      'image_desktop',
+      'image_mobile',
+      'photo',
+      'img',
+      'cover',
+      'background',
+      'file',
+      'src',
+      'url',
+    ]) {
+      final value = data[key];
+      if (value is String && value.trim().isNotEmpty) return value;
+      if (value is Map<String, dynamic>) {
+        final nested = _firstString(value, const ['url', 'src', 'path']);
+        if (nested != null) return nested;
+      }
+    }
+    return null;
+  }
+
+  List<Object?> _rawItems(Map<String, dynamic> data, List<String> keys) {
+    for (final key in keys) {
+      final value = data[key];
+      if (value is List) return value.cast<Object?>();
+    }
+    return const [];
+  }
+}

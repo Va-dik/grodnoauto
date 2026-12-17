@@ -1,31 +1,32 @@
 import 'package:flutter/material.dart';
-import 'package:grodno_sto/src/core/data/models/ticket_models/active_ticket_model.dart';
+import 'package:grodno_sto/src/features/orders/domain/entities/order.dart';
 
 class ActiveTicketCard extends StatelessWidget {
-  final ActiveTicketModel ticket;
-  final bool withDetailsButton;
-  final VoidCallback? onDetailsPressed;
-
   const ActiveTicketCard({
     super.key,
-    required this.ticket,
+    required this.order,
     this.withDetailsButton = false,
     this.onDetailsPressed,
   });
 
+  final Order order;
+  final bool withDetailsButton;
+  final VoidCallback? onDetailsPressed;
+
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    const cardColor = Color(0xFFF4F4F4);
-    const textColor = Color(0xFF000000);
+    final car = order.car;
+    final carName = [
+      car?.brand,
+      car?.model,
+    ].where((value) => value?.isNotEmpty == true).join(' ');
 
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 4),
       decoration: BoxDecoration(
-        color: cardColor,
-        border: Border.all(
-          color: const Color(0xFF989AAB),
-        ),
+        color: const Color(0xFFF4F4F4),
+        border: Border.all(color: const Color(0xFF989AAB)),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Padding(
@@ -33,7 +34,6 @@ class ActiveTicketCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Верхняя строка
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -42,148 +42,119 @@ class ActiveTicketCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        ticket.ticket.title,
+                        order.name,
                         style: textTheme.titleLarge?.copyWith(
                           fontWeight: FontWeight.w700,
-                          color: textColor,
+                          color: Colors.black,
                         ),
                       ),
                       const SizedBox(height: 2),
-                      RichText(
-                        text: TextSpan(
-                          style:
-                              textTheme.bodyMedium?.copyWith(color: textColor),
-                          children: [
-                            TextSpan(text: '№${ticket.ticket.id} от '),
-                            TextSpan(
-                              text: '${ticket.ticket.date} г.',
-                              style: textTheme.bodyMedium?.copyWith(
-                                fontWeight: FontWeight.w700,
-                                color: textColor,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Text(
-                  '${ticket.ticket.price.toInt()} руб.',
-                  style: textTheme.headlineLarge?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            // Блок с машиной и описанием
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Image.asset(
-                  ticket.ticket.car.imageAsset,
-                  width: 95,
-                  height: 60,
-                  fit: BoxFit.cover,
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
                       Text(
-                        '${ticket.ticket.car.brand} ${ticket.ticket.car.model}',
-                        style: Theme.of(context)
-                            .textTheme
-                            .headlineSmall
-                            ?.copyWith(fontWeight: FontWeight.w700),
-                      ),
-                      Text(
-                        '${ticket.ticket.car.engineDetails}, ${ticket.ticket.car.year}',
-                        style: Theme.of(context).textTheme.bodySmall,
+                        '№${order.number ?? order.id} от ${_formatDate(order.createdAt)}',
+                        style: textTheme.bodyMedium,
                       ),
                     ],
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 12),
-            // Центр и кнопка
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        ticket.ticket.serviceCenter.name,
-                        style: textTheme.bodyLarge?.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: textColor,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Icon(
-                            Icons.location_on,
-                            size: 16,
-                            color: Colors.blue,
-                          ),
-                          const SizedBox(width: 4),
-                          Flexible(
-                            child: Text(
-                              '${ticket.ticket.serviceCenter.address}\n${ticket.ticket.serviceCenter.phone}',
-                              style: textTheme.labelLarge
-                                  ?.copyWith(fontWeight: FontWeight.w400),
+            if (carName.isNotEmpty ||
+                car?.year != null ||
+                car?.vin != null) ...[
+              const SizedBox(height: 12),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Icon(Icons.directions_car_outlined, size: 40),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (carName.isNotEmpty)
+                          Text(
+                            carName,
+                            style: textTheme.headlineSmall?.copyWith(
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Container(
-                  alignment: Alignment.center,
-                  padding:
-                      const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
-                  decoration: const BoxDecoration(
-                    borderRadius: BorderRadius.all(Radius.circular(8)),
-                    color: Color(0xFF000000),
-                  ),
-                  child: Text(
-                    ticket.completionStatus,
-                    style: textTheme.bodyLarge?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: Colors.white,
+                        if (car?.year != null)
+                          Text('Год выпуска: ${car!.year}'),
+                        if (car?.vin?.isNotEmpty == true)
+                          Text('VIN: ${car!.vin}'),
+                      ],
                     ),
                   ),
+                ],
+              ),
+            ],
+            if (order.description?.isNotEmpty == true) ...[
+              const SizedBox(height: 12),
+              Text(
+                order.description!,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                style: textTheme.bodyMedium,
+              ),
+            ],
+            const SizedBox(height: 12),
+            Align(
+              alignment: Alignment.centerRight,
+              child: Container(
+                alignment: Alignment.center,
+                padding: const EdgeInsets.symmetric(
+                  vertical: 8,
+                  horizontal: 16,
                 ),
-              ],
+                decoration: const BoxDecoration(
+                  borderRadius: BorderRadius.all(Radius.circular(8)),
+                  color: Colors.black,
+                ),
+                child: Text(
+                  _statusLabel(order.status),
+                  style: textTheme.bodyLarge?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
             ),
             if (withDetailsButton) ...[
-              const SizedBox(height: 12),
+              const SizedBox(height: 2),
               OutlinedButton(
                 style: OutlinedButton.styleFrom(
                   padding: const EdgeInsets.all(8),
-                  side: const BorderSide(
-                    color: Color(0xFF989AAB),
-                  ),
+                  side: const BorderSide(color: Color(0xFF989AAB)),
                 ),
                 onPressed: onDetailsPressed,
                 child: Text(
                   'Подробнее',
-                  style: textTheme.titleSmall?.copyWith(color: textColor),
+                  style: textTheme.titleSmall?.copyWith(color: Colors.black),
                 ),
               ),
-            ]
+            ],
           ],
         ),
       ),
     );
   }
+}
+
+String _statusLabel(String? status) => switch (status) {
+  'NEW' => 'Новая',
+  'OPENED' => 'Открыта',
+  'SEEN' => 'Просмотрена',
+  'IN_PROGRESS' => 'В работе',
+  'WAITING_PAYMENT' => 'Ожидает оплаты',
+  'CLOSED' => 'Закрыта',
+  'REOPENED' => 'Переоткрыта',
+  _ => status ?? 'Статус не указан',
+};
+
+String _formatDate(String? value) {
+  if (value == null) return 'дата не указана';
+  final date = DateTime.tryParse(value)?.toLocal();
+  if (date == null) return value;
+  return '${date.day.toString().padLeft(2, '0')}.'
+      '${date.month.toString().padLeft(2, '0')}.${date.year} г.';
 }

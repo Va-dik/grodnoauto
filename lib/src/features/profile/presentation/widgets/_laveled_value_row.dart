@@ -15,24 +15,15 @@ class _LabeledValueRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final valueWidget = value == null
+        ? null
+        : Expanded(child: Text(value!, style: textTheme.titleSmall));
     return Row(
       children: [
-        SizedBox(
-          width: 100,
-          child: Text(
-            label,
-            style: textTheme.titleSmall,
-          ),
-        ),
+        SizedBox(width: 100, child: Text(label, style: textTheme.titleSmall)),
         const SizedBox(width: 8),
-        if (value != null)
-          Expanded(
-            child: Text(
-              value!,
-              style: textTheme.titleSmall,
-            ),
-          ),
-        if (action != null) action!,
+        ?valueWidget,
+        ?action,
       ],
     );
   }

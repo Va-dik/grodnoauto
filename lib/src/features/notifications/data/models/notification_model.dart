@@ -3,7 +3,7 @@ part 'notification_model.freezed.dart';
 part 'notification_model.g.dart';
 
 @freezed
-class NotificationModel with _$NotificationModel {
+sealed class NotificationModel with _$NotificationModel {
   const factory NotificationModel({
     required String title,
     String? imageUrl,

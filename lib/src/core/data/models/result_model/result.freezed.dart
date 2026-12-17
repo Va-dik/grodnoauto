@@ -1,6 +1,6 @@
-// coverage:ignore-file
 // GENERATED CODE - DO NOT MODIFY BY HAND
-// ignore_for_file: type=lint
+// coverage:ignore-file
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'result.dart';
@@ -9,354 +9,303 @@ part of 'result.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// dart format off
 T _$identity<T>(T value) => value;
-
-final _privateConstructorUsedError = UnsupportedError(
-    'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#adding-getters-and-methods-to-our-models');
-
 /// @nodoc
 mixin _$Result<T> {
-  @optionalTypeArgs
-  TResult when<TResult extends Object?>({
-    required TResult Function(T data) success,
-    required TResult Function(String message) failure,
-  }) =>
-      throw _privateConstructorUsedError;
-  @optionalTypeArgs
-  TResult? whenOrNull<TResult extends Object?>({
-    TResult? Function(T data)? success,
-    TResult? Function(String message)? failure,
-  }) =>
-      throw _privateConstructorUsedError;
-  @optionalTypeArgs
-  TResult maybeWhen<TResult extends Object?>({
-    TResult Function(T data)? success,
-    TResult Function(String message)? failure,
-    required TResult orElse(),
-  }) =>
-      throw _privateConstructorUsedError;
-  @optionalTypeArgs
-  TResult map<TResult extends Object?>({
-    required TResult Function(_SuccessResult<T> value) success,
-    required TResult Function(_FailureResult<T> value) failure,
-  }) =>
-      throw _privateConstructorUsedError;
-  @optionalTypeArgs
-  TResult? mapOrNull<TResult extends Object?>({
-    TResult? Function(_SuccessResult<T> value)? success,
-    TResult? Function(_FailureResult<T> value)? failure,
-  }) =>
-      throw _privateConstructorUsedError;
-  @optionalTypeArgs
-  TResult maybeMap<TResult extends Object?>({
-    TResult Function(_SuccessResult<T> value)? success,
-    TResult Function(_FailureResult<T> value)? failure,
-    required TResult orElse(),
-  }) =>
-      throw _privateConstructorUsedError;
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is Result<T>);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+    return 'Result<$T>()';
+}
+
+
 }
 
 /// @nodoc
-abstract class $ResultCopyWith<T, $Res> {
-  factory $ResultCopyWith(Result<T> value, $Res Function(Result<T>) then) =
-      _$ResultCopyWithImpl<T, $Res, Result<T>>;
+class $ResultCopyWith<T,$Res>  {
+$ResultCopyWith(Result<T> _, $Res Function(Result<T>) __);
+}
+
+
+/// Adds pattern-matching-related methods to [Result].
+extension ResultPatterns<T> on Result<T> {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( _SuccessResult<T> value)?  success,TResult Function( _FailureResult<T> value)?  failure,required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _SuccessResult() when success != null:
+return success(_that);case _FailureResult() when failure != null:
+return failure(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( _SuccessResult<T> value)  success,required TResult Function( _FailureResult<T> value)  failure,}){
+final _that = this;
+switch (_that) {
+case _SuccessResult():
+return success(_that);case _FailureResult():
+return failure(_that);}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( _SuccessResult<T> value)?  success,TResult? Function( _FailureResult<T> value)?  failure,}){
+final _that = this;
+switch (_that) {
+case _SuccessResult() when success != null:
+return success(_that);case _FailureResult() when failure != null:
+return failure(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( T data)?  success,TResult Function( String message)?  failure,required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _SuccessResult() when success != null:
+return success(_that.data);case _FailureResult() when failure != null:
+return failure(_that.message);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( T data)  success,required TResult Function( String message)  failure,}) {final _that = this;
+switch (_that) {
+case _SuccessResult():
+return success(_that.data);case _FailureResult():
+return failure(_that.message);}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( T data)?  success,TResult? Function( String message)?  failure,}) {final _that = this;
+switch (_that) {
+case _SuccessResult() when success != null:
+return success(_that.data);case _FailureResult() when failure != null:
+return failure(_that.message);case _:
+  return null;
+
+}
+}
+
 }
 
 /// @nodoc
-class _$ResultCopyWithImpl<T, $Res, $Val extends Result<T>>
-    implements $ResultCopyWith<T, $Res> {
-  _$ResultCopyWithImpl(this._value, this._then);
 
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
 
-  /// Create a copy of Result
-  /// with the given fields replaced by the non-null parameter values.
+class _SuccessResult<T> implements Result<T> {
+  const _SuccessResult({required this.data});
+  
+
+ final  T data;
+
+/// Create a copy of Result
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$SuccessResultCopyWith<T, _SuccessResult<T>> get copyWith => __$SuccessResultCopyWithImpl<T, _SuccessResult<T>>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SuccessResult<T>&&const DeepCollectionEquality().equals(other.data, data));
 }
 
-/// @nodoc
-abstract class _$$SuccessResultImplCopyWith<T, $Res> {
-  factory _$$SuccessResultImplCopyWith(_$SuccessResultImpl<T> value,
-          $Res Function(_$SuccessResultImpl<T>) then) =
-      __$$SuccessResultImplCopyWithImpl<T, $Res>;
-  @useResult
-  $Res call({T data});
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(data));
 }
 
-/// @nodoc
-class __$$SuccessResultImplCopyWithImpl<T, $Res>
-    extends _$ResultCopyWithImpl<T, $Res, _$SuccessResultImpl<T>>
-    implements _$$SuccessResultImplCopyWith<T, $Res> {
-  __$$SuccessResultImplCopyWithImpl(_$SuccessResultImpl<T> _value,
-      $Res Function(_$SuccessResultImpl<T>) _then)
-      : super(_value, _then);
-
-  /// Create a copy of Result
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? data = freezed,
-  }) {
-    return _then(_$SuccessResultImpl<T>(
-      data: freezed == data
-          ? _value.data
-          : data // ignore: cast_nullable_to_non_nullable
-              as T,
-    ));
-  }
-}
-
-/// @nodoc
-
-class _$SuccessResultImpl<T> implements _SuccessResult<T> {
-  const _$SuccessResultImpl({required this.data});
-
-  @override
-  final T data;
-
-  @override
-  String toString() {
+@override
+String toString() {
     return 'Result<$T>.success(data: $data)';
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType &&
-            other is _$SuccessResultImpl<T> &&
-            const DeepCollectionEquality().equals(other.data, data));
-  }
-
-  @override
-  int get hashCode =>
-      Object.hash(runtimeType, const DeepCollectionEquality().hash(data));
-
-  /// Create a copy of Result
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$SuccessResultImplCopyWith<T, _$SuccessResultImpl<T>> get copyWith =>
-      __$$SuccessResultImplCopyWithImpl<T, _$SuccessResultImpl<T>>(
-          this, _$identity);
-
-  @override
-  @optionalTypeArgs
-  TResult when<TResult extends Object?>({
-    required TResult Function(T data) success,
-    required TResult Function(String message) failure,
-  }) {
-    return success(data);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult? whenOrNull<TResult extends Object?>({
-    TResult? Function(T data)? success,
-    TResult? Function(String message)? failure,
-  }) {
-    return success?.call(data);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult maybeWhen<TResult extends Object?>({
-    TResult Function(T data)? success,
-    TResult Function(String message)? failure,
-    required TResult orElse(),
-  }) {
-    if (success != null) {
-      return success(data);
-    }
-    return orElse();
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult map<TResult extends Object?>({
-    required TResult Function(_SuccessResult<T> value) success,
-    required TResult Function(_FailureResult<T> value) failure,
-  }) {
-    return success(this);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult? mapOrNull<TResult extends Object?>({
-    TResult? Function(_SuccessResult<T> value)? success,
-    TResult? Function(_FailureResult<T> value)? failure,
-  }) {
-    return success?.call(this);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult maybeMap<TResult extends Object?>({
-    TResult Function(_SuccessResult<T> value)? success,
-    TResult Function(_FailureResult<T> value)? failure,
-    required TResult orElse(),
-  }) {
-    if (success != null) {
-      return success(this);
-    }
-    return orElse();
-  }
 }
 
-abstract class _SuccessResult<T> implements Result<T> {
-  const factory _SuccessResult({required final T data}) =
-      _$SuccessResultImpl<T>;
 
-  T get data;
-
-  /// Create a copy of Result
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  _$$SuccessResultImplCopyWith<T, _$SuccessResultImpl<T>> get copyWith =>
-      throw _privateConstructorUsedError;
 }
 
 /// @nodoc
-abstract class _$$FailureResultImplCopyWith<T, $Res> {
-  factory _$$FailureResultImplCopyWith(_$FailureResultImpl<T> value,
-          $Res Function(_$FailureResultImpl<T>) then) =
-      __$$FailureResultImplCopyWithImpl<T, $Res>;
-  @useResult
-  $Res call({String message});
+abstract mixin class _$SuccessResultCopyWith<T,$Res> implements $ResultCopyWith<T, $Res> {
+  factory _$SuccessResultCopyWith(_SuccessResult<T> value, $Res Function(_SuccessResult<T>) _then) = __$SuccessResultCopyWithImpl;
+@useResult
+$Res call({
+ T data
+});
+
+
+
+
+}
+/// @nodoc
+class __$SuccessResultCopyWithImpl<T,$Res>
+    implements _$SuccessResultCopyWith<T, $Res> {
+  __$SuccessResultCopyWithImpl(this._self, this._then);
+
+  final _SuccessResult<T> _self;
+  final $Res Function(_SuccessResult<T>) _then;
+
+/// Create a copy of Result
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? data = freezed,}) {
+  return _then(_SuccessResult<T>(
+data: freezed == data ? _self.data : data // ignore: cast_nullable_to_non_nullable
+as T,
+  ));
 }
 
-/// @nodoc
-class __$$FailureResultImplCopyWithImpl<T, $Res>
-    extends _$ResultCopyWithImpl<T, $Res, _$FailureResultImpl<T>>
-    implements _$$FailureResultImplCopyWith<T, $Res> {
-  __$$FailureResultImplCopyWithImpl(_$FailureResultImpl<T> _value,
-      $Res Function(_$FailureResultImpl<T>) _then)
-      : super(_value, _then);
 
-  /// Create a copy of Result
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? message = null,
-  }) {
-    return _then(_$FailureResultImpl<T>(
-      message: null == message
-          ? _value.message
-          : message // ignore: cast_nullable_to_non_nullable
-              as String,
-    ));
-  }
 }
 
 /// @nodoc
 
-class _$FailureResultImpl<T> implements _FailureResult<T> {
-  const _$FailureResultImpl({required this.message});
 
-  @override
-  final String message;
+class _FailureResult<T> implements Result<T> {
+  const _FailureResult({required this.message});
+  
 
-  @override
-  String toString() {
+ final  String message;
+
+/// Create a copy of Result
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$FailureResultCopyWith<T, _FailureResult<T>> get copyWith => __$FailureResultCopyWithImpl<T, _FailureResult<T>>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _FailureResult<T>&&(identical(other.message, message) || other.message == message));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,message);
+}
+
+@override
+String toString() {
     return 'Result<$T>.failure(message: $message)';
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType &&
-            other is _$FailureResultImpl<T> &&
-            (identical(other.message, message) || other.message == message));
-  }
-
-  @override
-  int get hashCode => Object.hash(runtimeType, message);
-
-  /// Create a copy of Result
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$FailureResultImplCopyWith<T, _$FailureResultImpl<T>> get copyWith =>
-      __$$FailureResultImplCopyWithImpl<T, _$FailureResultImpl<T>>(
-          this, _$identity);
-
-  @override
-  @optionalTypeArgs
-  TResult when<TResult extends Object?>({
-    required TResult Function(T data) success,
-    required TResult Function(String message) failure,
-  }) {
-    return failure(message);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult? whenOrNull<TResult extends Object?>({
-    TResult? Function(T data)? success,
-    TResult? Function(String message)? failure,
-  }) {
-    return failure?.call(message);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult maybeWhen<TResult extends Object?>({
-    TResult Function(T data)? success,
-    TResult Function(String message)? failure,
-    required TResult orElse(),
-  }) {
-    if (failure != null) {
-      return failure(message);
-    }
-    return orElse();
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult map<TResult extends Object?>({
-    required TResult Function(_SuccessResult<T> value) success,
-    required TResult Function(_FailureResult<T> value) failure,
-  }) {
-    return failure(this);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult? mapOrNull<TResult extends Object?>({
-    TResult? Function(_SuccessResult<T> value)? success,
-    TResult? Function(_FailureResult<T> value)? failure,
-  }) {
-    return failure?.call(this);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult maybeMap<TResult extends Object?>({
-    TResult Function(_SuccessResult<T> value)? success,
-    TResult Function(_FailureResult<T> value)? failure,
-    required TResult orElse(),
-  }) {
-    if (failure != null) {
-      return failure(this);
-    }
-    return orElse();
-  }
 }
 
-abstract class _FailureResult<T> implements Result<T> {
-  const factory _FailureResult({required final String message}) =
-      _$FailureResultImpl<T>;
 
-  String get message;
-
-  /// Create a copy of Result
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  _$$FailureResultImplCopyWith<T, _$FailureResultImpl<T>> get copyWith =>
-      throw _privateConstructorUsedError;
 }
+
+/// @nodoc
+abstract mixin class _$FailureResultCopyWith<T,$Res> implements $ResultCopyWith<T, $Res> {
+  factory _$FailureResultCopyWith(_FailureResult<T> value, $Res Function(_FailureResult<T>) _then) = __$FailureResultCopyWithImpl;
+@useResult
+$Res call({
+ String message
+});
+
+
+
+
+}
+/// @nodoc
+class __$FailureResultCopyWithImpl<T,$Res>
+    implements _$FailureResultCopyWith<T, $Res> {
+  __$FailureResultCopyWithImpl(this._self, this._then);
+
+  final _FailureResult<T> _self;
+  final $Res Function(_FailureResult<T>) _then;
+
+/// Create a copy of Result
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? message = null,}) {
+  return _then(_FailureResult<T>(
+message: null == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+// dart format on

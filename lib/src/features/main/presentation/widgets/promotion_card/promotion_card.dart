@@ -1,12 +1,16 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:grodno_sto/src/core/presentation/pages/%D1%81ommon_details_page/common_details_page.dart';
-import 'package:grodno_sto/src/features/main/data/models/news_model.dart';
-import 'package:grodno_sto/src/features/main/presentation/pages/deatails_promotion_page/details_promotion_page.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_widget_from_html_core/flutter_widget_from_html_core.dart';
+import 'package:grodno_sto/src/core/components/constants/api_urls/api_urls_constant.dart';
+import 'package:grodno_sto/src/core/presentation/utils/app_link_handler.dart';
+import 'package:grodno_sto/src/features/info/domain/entities/info_item.dart';
+import 'package:grodno_sto/src/features/info/presentation/bloc/info_bloc.dart';
+import 'package:grodno_sto/src/features/info/presentation/pages/info_item_details_page.dart';
 
 class PromotionCard extends StatelessWidget {
-  final PromotionModel promotionModel;
+  final InfoItem promotionModel;
 
   const PromotionCard({super.key, required this.promotionModel});
 
@@ -14,43 +18,90 @@ class PromotionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return CupertinoButton(
       padding: EdgeInsets.zero,
-      onPressed: () async => Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (context) => CommonDetailsPage(data: promotionModel),
-        ),
-      ),
+      onPressed: () {
+        final repository = context.read<InfoBloc>().repository;
+        Navigator.push<void>(
+          context,
+          MaterialPageRoute<void>(
+            builder: (_) => BlocProvider(
+              create: (_) =>
+                  InfoBloc(repository: repository)
+                    ..add(InfoEvent.loadInfoItem(promotionModel.slug)),
+              child: InfoItemDetailsPage(slug: promotionModel.slug),
+            ),
+          ),
+        );
+      },
       child: Container(
         width: 280,
+        height: 250,
         decoration: const BoxDecoration(
-            color: Color(0xFFF4F4F4),
-            borderRadius: BorderRadius.all(Radius.circular(8))),
+          color: Color(0xFFF4F4F4),
+          borderRadius: BorderRadius.all(Radius.circular(8)),
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (promotionModel.imageUrl != null)
+            if (promotionModel.image != null)
               ClipRRect(
                 borderRadius: const BorderRadius.vertical(
                   top: Radius.circular(4),
                 ),
-                // child: CachedNetworkImage(
-                //   imageUrl: newsModel.imageUrl!,
-                //   fit: BoxFit.fill,
-                // ),
-                child: Image.asset(promotionModel.imageUrl!, fit: BoxFit.fill),
+                child: CachedNetworkImage(
+                  imageUrl: _imageUrl(promotionModel.image!),
+                  width: 280,
+                  height: 140,
+                  fit: BoxFit.cover,
+                  errorWidget: (_, _, _) => const SizedBox(
+                    height: 140,
+                    child: Center(child: Icon(Icons.image_not_supported)),
+                  ),
+                ),
               ),
             Padding(
               padding: const EdgeInsets.all(12),
-              child: Text(
-                overflow: TextOverflow.ellipsis,
-                maxLines: 3,
-                '${promotionModel.title}\n${promotionModel.description}',
-                style: Theme.of(context).textTheme.bodyMedium,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    promotionModel.type == InfoItemType.discount
+                        ? 'Акция'
+                        : 'Новости',
+                    style: Theme.of(context).textTheme.labelMedium,
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    promotionModel.name,
+                    overflow: TextOverflow.ellipsis,
+                    maxLines: 2,
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
+                  if (promotionModel.previewDescription.isNotEmpty)
+                    SizedBox(
+                      height: promotionModel.image == null ? 54 : 20,
+                      child: ClipRect(
+                        child: HtmlWidget(
+                          promotionModel.previewDescription,
+                          textStyle: Theme.of(context).textTheme.bodySmall,
+                          customStylesBuilder: (element) =>
+                              element.localName == 'p' ? {'margin': '0'} : null,
+                          onTapUrl: (url) =>
+                              const AppLinkHandler().open(context, url),
+                        ),
+                      ),
+                    ),
+                ],
               ),
             ),
           ],
         ),
       ),
     );
+  }
+
+  String _imageUrl(String path) {
+    final uri = Uri.tryParse(path);
+    if (uri == null || uri.hasScheme) return path;
+    return Uri.parse(ApiUrlsConstant.baseApiUrl).resolveUri(uri).toString();
   }
 }

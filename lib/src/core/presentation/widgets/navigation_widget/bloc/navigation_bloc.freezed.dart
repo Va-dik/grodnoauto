@@ -1,6 +1,6 @@
-// coverage:ignore-file
 // GENERATED CODE - DO NOT MODIFY BY HAND
-// ignore_for_file: type=lint
+// coverage:ignore-file
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'navigation_bloc.dart';
@@ -9,561 +9,540 @@ part of 'navigation_bloc.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// dart format off
 T _$identity<T>(T value) => value;
-
-final _privateConstructorUsedError = UnsupportedError(
-    'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#adding-getters-and-methods-to-our-models');
-
 /// @nodoc
 mixin _$NavigationEvent {
-  int get pageIndex => throw _privateConstructorUsedError;
-  @optionalTypeArgs
-  TResult when<TResult extends Object?>({
-    required TResult Function(int pageIndex) changePage,
-  }) =>
-      throw _privateConstructorUsedError;
-  @optionalTypeArgs
-  TResult? whenOrNull<TResult extends Object?>({
-    TResult? Function(int pageIndex)? changePage,
-  }) =>
-      throw _privateConstructorUsedError;
-  @optionalTypeArgs
-  TResult maybeWhen<TResult extends Object?>({
-    TResult Function(int pageIndex)? changePage,
-    required TResult orElse(),
-  }) =>
-      throw _privateConstructorUsedError;
-  @optionalTypeArgs
-  TResult map<TResult extends Object?>({
-    required TResult Function(_NavigationEventGetNavigationItems value)
-        changePage,
-  }) =>
-      throw _privateConstructorUsedError;
-  @optionalTypeArgs
-  TResult? mapOrNull<TResult extends Object?>({
-    TResult? Function(_NavigationEventGetNavigationItems value)? changePage,
-  }) =>
-      throw _privateConstructorUsedError;
-  @optionalTypeArgs
-  TResult maybeMap<TResult extends Object?>({
-    TResult Function(_NavigationEventGetNavigationItems value)? changePage,
-    required TResult orElse(),
-  }) =>
-      throw _privateConstructorUsedError;
 
-  /// Create a copy of NavigationEvent
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  $NavigationEventCopyWith<NavigationEvent> get copyWith =>
-      throw _privateConstructorUsedError;
+ int get pageIndex;
+/// Create a copy of NavigationEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$NavigationEventCopyWith<NavigationEvent> get copyWith => _$NavigationEventCopyWithImpl<NavigationEvent>(this as NavigationEvent, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as NavigationEvent;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is NavigationEvent&&(identical(other.pageIndex, _this.pageIndex) || other.pageIndex == _this.pageIndex));
+}
+
+
+@override
+int get hashCode {
+  final _this = this as NavigationEvent;
+  return Object.hash(runtimeType,_this.pageIndex);
+}
+
+@override
+String toString() {
+  final _this = this as NavigationEvent;
+  return 'NavigationEvent(pageIndex: ${_this.pageIndex})';
+}
+
+
 }
 
 /// @nodoc
-abstract class $NavigationEventCopyWith<$Res> {
-  factory $NavigationEventCopyWith(
-          NavigationEvent value, $Res Function(NavigationEvent) then) =
-      _$NavigationEventCopyWithImpl<$Res, NavigationEvent>;
-  @useResult
-  $Res call({int pageIndex});
-}
+abstract mixin class $NavigationEventCopyWith<$Res>  {
+  factory $NavigationEventCopyWith(NavigationEvent value, $Res Function(NavigationEvent) _then) = _$NavigationEventCopyWithImpl;
+@useResult
+$Res call({
+ int pageIndex
+});
 
+
+
+
+}
 /// @nodoc
-class _$NavigationEventCopyWithImpl<$Res, $Val extends NavigationEvent>
+class _$NavigationEventCopyWithImpl<$Res>
     implements $NavigationEventCopyWith<$Res> {
-  _$NavigationEventCopyWithImpl(this._value, this._then);
+  _$NavigationEventCopyWithImpl(this._self, this._then);
 
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
+  final NavigationEvent _self;
+  final $Res Function(NavigationEvent) _then;
 
-  /// Create a copy of NavigationEvent
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? pageIndex = null,
-  }) {
-    return _then(_value.copyWith(
-      pageIndex: null == pageIndex
-          ? _value.pageIndex
-          : pageIndex // ignore: cast_nullable_to_non_nullable
-              as int,
-    ) as $Val);
-  }
+/// Create a copy of NavigationEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? pageIndex = null,}) {
+  return _then(NavigationEvent.changePage(
+pageIndex: null == pageIndex ? _self.pageIndex : pageIndex // ignore: cast_nullable_to_non_nullable
+as int,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [NavigationEvent].
+extension NavigationEventPatterns on NavigationEvent {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( _NavigationEventGetNavigationItems value)?  changePage,required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _NavigationEventGetNavigationItems() when changePage != null:
+return changePage(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( _NavigationEventGetNavigationItems value)  changePage,}){
+final _that = this;
+switch (_that) {
+case _NavigationEventGetNavigationItems():
+return changePage(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( _NavigationEventGetNavigationItems value)?  changePage,}){
+final _that = this;
+switch (_that) {
+case _NavigationEventGetNavigationItems() when changePage != null:
+return changePage(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( int pageIndex)?  changePage,required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _NavigationEventGetNavigationItems() when changePage != null:
+return changePage(_that.pageIndex);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( int pageIndex)  changePage,}) {final _that = this;
+switch (_that) {
+case _NavigationEventGetNavigationItems():
+return changePage(_that.pageIndex);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( int pageIndex)?  changePage,}) {final _that = this;
+switch (_that) {
+case _NavigationEventGetNavigationItems() when changePage != null:
+return changePage(_that.pageIndex);case _:
+  return null;
+
+}
+}
+
 }
 
 /// @nodoc
-abstract class _$$NavigationEventGetNavigationItemsImplCopyWith<$Res>
-    implements $NavigationEventCopyWith<$Res> {
-  factory _$$NavigationEventGetNavigationItemsImplCopyWith(
-          _$NavigationEventGetNavigationItemsImpl value,
-          $Res Function(_$NavigationEventGetNavigationItemsImpl) then) =
-      __$$NavigationEventGetNavigationItemsImplCopyWithImpl<$Res>;
-  @override
-  @useResult
-  $Res call({int pageIndex});
+
+
+class _NavigationEventGetNavigationItems implements NavigationEvent {
+  const _NavigationEventGetNavigationItems({required this.pageIndex});
+  
+
+@override final  int pageIndex;
+
+/// Create a copy of NavigationEvent
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$NavigationEventGetNavigationItemsCopyWith<_NavigationEventGetNavigationItems> get copyWith => __$NavigationEventGetNavigationItemsCopyWithImpl<_NavigationEventGetNavigationItems>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _NavigationEventGetNavigationItems&&(identical(other.pageIndex, pageIndex) || other.pageIndex == pageIndex));
 }
 
-/// @nodoc
-class __$$NavigationEventGetNavigationItemsImplCopyWithImpl<$Res>
-    extends _$NavigationEventCopyWithImpl<$Res,
-        _$NavigationEventGetNavigationItemsImpl>
-    implements _$$NavigationEventGetNavigationItemsImplCopyWith<$Res> {
-  __$$NavigationEventGetNavigationItemsImplCopyWithImpl(
-      _$NavigationEventGetNavigationItemsImpl _value,
-      $Res Function(_$NavigationEventGetNavigationItemsImpl) _then)
-      : super(_value, _then);
 
-  /// Create a copy of NavigationEvent
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? pageIndex = null,
-  }) {
-    return _then(_$NavigationEventGetNavigationItemsImpl(
-      pageIndex: null == pageIndex
-          ? _value.pageIndex
-          : pageIndex // ignore: cast_nullable_to_non_nullable
-              as int,
-    ));
-  }
+@override
+int get hashCode {
+    return Object.hash(runtimeType,pageIndex);
 }
 
-/// @nodoc
-
-class _$NavigationEventGetNavigationItemsImpl
-    implements _NavigationEventGetNavigationItems {
-  const _$NavigationEventGetNavigationItemsImpl({required this.pageIndex});
-
-  @override
-  final int pageIndex;
-
-  @override
-  String toString() {
+@override
+String toString() {
     return 'NavigationEvent.changePage(pageIndex: $pageIndex)';
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType &&
-            other is _$NavigationEventGetNavigationItemsImpl &&
-            (identical(other.pageIndex, pageIndex) ||
-                other.pageIndex == pageIndex));
-  }
-
-  @override
-  int get hashCode => Object.hash(runtimeType, pageIndex);
-
-  /// Create a copy of NavigationEvent
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$NavigationEventGetNavigationItemsImplCopyWith<
-          _$NavigationEventGetNavigationItemsImpl>
-      get copyWith => __$$NavigationEventGetNavigationItemsImplCopyWithImpl<
-          _$NavigationEventGetNavigationItemsImpl>(this, _$identity);
-
-  @override
-  @optionalTypeArgs
-  TResult when<TResult extends Object?>({
-    required TResult Function(int pageIndex) changePage,
-  }) {
-    return changePage(pageIndex);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult? whenOrNull<TResult extends Object?>({
-    TResult? Function(int pageIndex)? changePage,
-  }) {
-    return changePage?.call(pageIndex);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult maybeWhen<TResult extends Object?>({
-    TResult Function(int pageIndex)? changePage,
-    required TResult orElse(),
-  }) {
-    if (changePage != null) {
-      return changePage(pageIndex);
-    }
-    return orElse();
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult map<TResult extends Object?>({
-    required TResult Function(_NavigationEventGetNavigationItems value)
-        changePage,
-  }) {
-    return changePage(this);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult? mapOrNull<TResult extends Object?>({
-    TResult? Function(_NavigationEventGetNavigationItems value)? changePage,
-  }) {
-    return changePage?.call(this);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult maybeMap<TResult extends Object?>({
-    TResult Function(_NavigationEventGetNavigationItems value)? changePage,
-    required TResult orElse(),
-  }) {
-    if (changePage != null) {
-      return changePage(this);
-    }
-    return orElse();
-  }
 }
 
-abstract class _NavigationEventGetNavigationItems implements NavigationEvent {
-  const factory _NavigationEventGetNavigationItems(
-      {required final int pageIndex}) = _$NavigationEventGetNavigationItemsImpl;
 
-  @override
-  int get pageIndex;
+}
 
-  /// Create a copy of NavigationEvent
-  /// with the given fields replaced by the non-null parameter values.
-  @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  _$$NavigationEventGetNavigationItemsImplCopyWith<
-          _$NavigationEventGetNavigationItemsImpl>
-      get copyWith => throw _privateConstructorUsedError;
+/// @nodoc
+abstract mixin class _$NavigationEventGetNavigationItemsCopyWith<$Res> implements $NavigationEventCopyWith<$Res> {
+  factory _$NavigationEventGetNavigationItemsCopyWith(_NavigationEventGetNavigationItems value, $Res Function(_NavigationEventGetNavigationItems) _then) = __$NavigationEventGetNavigationItemsCopyWithImpl;
+@override @useResult
+$Res call({
+ int pageIndex
+});
+
+
+
+
+}
+/// @nodoc
+class __$NavigationEventGetNavigationItemsCopyWithImpl<$Res>
+    implements _$NavigationEventGetNavigationItemsCopyWith<$Res> {
+  __$NavigationEventGetNavigationItemsCopyWithImpl(this._self, this._then);
+
+  final _NavigationEventGetNavigationItems _self;
+  final $Res Function(_NavigationEventGetNavigationItems) _then;
+
+/// Create a copy of NavigationEvent
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? pageIndex = null,}) {
+  return _then(_NavigationEventGetNavigationItems(
+pageIndex: null == pageIndex ? _self.pageIndex : pageIndex // ignore: cast_nullable_to_non_nullable
+as int,
+  ));
+}
+
+
 }
 
 /// @nodoc
 mixin _$NavigationState {
-  @optionalTypeArgs
-  TResult when<TResult extends Object?>({
-    required TResult Function() initial,
-    required TResult Function(NavigationModel navigation) ready,
-  }) =>
-      throw _privateConstructorUsedError;
-  @optionalTypeArgs
-  TResult? whenOrNull<TResult extends Object?>({
-    TResult? Function()? initial,
-    TResult? Function(NavigationModel navigation)? ready,
-  }) =>
-      throw _privateConstructorUsedError;
-  @optionalTypeArgs
-  TResult maybeWhen<TResult extends Object?>({
-    TResult Function()? initial,
-    TResult Function(NavigationModel navigation)? ready,
-    required TResult orElse(),
-  }) =>
-      throw _privateConstructorUsedError;
-  @optionalTypeArgs
-  TResult map<TResult extends Object?>({
-    required TResult Function(_NavigationStateInitial value) initial,
-    required TResult Function(_NavigationStateReady value) ready,
-  }) =>
-      throw _privateConstructorUsedError;
-  @optionalTypeArgs
-  TResult? mapOrNull<TResult extends Object?>({
-    TResult? Function(_NavigationStateInitial value)? initial,
-    TResult? Function(_NavigationStateReady value)? ready,
-  }) =>
-      throw _privateConstructorUsedError;
-  @optionalTypeArgs
-  TResult maybeMap<TResult extends Object?>({
-    TResult Function(_NavigationStateInitial value)? initial,
-    TResult Function(_NavigationStateReady value)? ready,
-    required TResult orElse(),
-  }) =>
-      throw _privateConstructorUsedError;
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is NavigationState);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+    return 'NavigationState()';
+}
+
+
 }
 
 /// @nodoc
-abstract class $NavigationStateCopyWith<$Res> {
-  factory $NavigationStateCopyWith(
-          NavigationState value, $Res Function(NavigationState) then) =
-      _$NavigationStateCopyWithImpl<$Res, NavigationState>;
+class $NavigationStateCopyWith<$Res>  {
+$NavigationStateCopyWith(NavigationState _, $Res Function(NavigationState) __);
+}
+
+
+/// Adds pattern-matching-related methods to [NavigationState].
+extension NavigationStatePatterns on NavigationState {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( _NavigationStateInitial value)?  initial,TResult Function( _NavigationStateReady value)?  ready,required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _NavigationStateInitial() when initial != null:
+return initial(_that);case _NavigationStateReady() when ready != null:
+return ready(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( _NavigationStateInitial value)  initial,required TResult Function( _NavigationStateReady value)  ready,}){
+final _that = this;
+switch (_that) {
+case _NavigationStateInitial():
+return initial(_that);case _NavigationStateReady():
+return ready(_that);}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( _NavigationStateInitial value)?  initial,TResult? Function( _NavigationStateReady value)?  ready,}){
+final _that = this;
+switch (_that) {
+case _NavigationStateInitial() when initial != null:
+return initial(_that);case _NavigationStateReady() when ready != null:
+return ready(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function( NavigationModel navigation)?  ready,required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _NavigationStateInitial() when initial != null:
+return initial();case _NavigationStateReady() when ready != null:
+return ready(_that.navigation);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function( NavigationModel navigation)  ready,}) {final _that = this;
+switch (_that) {
+case _NavigationStateInitial():
+return initial();case _NavigationStateReady():
+return ready(_that.navigation);}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function( NavigationModel navigation)?  ready,}) {final _that = this;
+switch (_that) {
+case _NavigationStateInitial() when initial != null:
+return initial();case _NavigationStateReady() when ready != null:
+return ready(_that.navigation);case _:
+  return null;
+
+}
+}
+
 }
 
 /// @nodoc
-class _$NavigationStateCopyWithImpl<$Res, $Val extends NavigationState>
-    implements $NavigationStateCopyWith<$Res> {
-  _$NavigationStateCopyWithImpl(this._value, this._then);
 
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
 
-  /// Create a copy of NavigationState
-  /// with the given fields replaced by the non-null parameter values.
+class _NavigationStateInitial implements NavigationState {
+  const _NavigationStateInitial();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _NavigationStateInitial);
 }
 
-/// @nodoc
-abstract class _$$NavigationStateInitialImplCopyWith<$Res> {
-  factory _$$NavigationStateInitialImplCopyWith(
-          _$NavigationStateInitialImpl value,
-          $Res Function(_$NavigationStateInitialImpl) then) =
-      __$$NavigationStateInitialImplCopyWithImpl<$Res>;
-}
 
-/// @nodoc
-class __$$NavigationStateInitialImplCopyWithImpl<$Res>
-    extends _$NavigationStateCopyWithImpl<$Res, _$NavigationStateInitialImpl>
-    implements _$$NavigationStateInitialImplCopyWith<$Res> {
-  __$$NavigationStateInitialImplCopyWithImpl(
-      _$NavigationStateInitialImpl _value,
-      $Res Function(_$NavigationStateInitialImpl) _then)
-      : super(_value, _then);
+@override
+int get hashCode => runtimeType.hashCode;
 
-  /// Create a copy of NavigationState
-  /// with the given fields replaced by the non-null parameter values.
-}
-
-/// @nodoc
-
-class _$NavigationStateInitialImpl implements _NavigationStateInitial {
-  const _$NavigationStateInitialImpl();
-
-  @override
-  String toString() {
+@override
+String toString() {
     return 'NavigationState.initial()';
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType &&
-            other is _$NavigationStateInitialImpl);
-  }
-
-  @override
-  int get hashCode => runtimeType.hashCode;
-
-  @override
-  @optionalTypeArgs
-  TResult when<TResult extends Object?>({
-    required TResult Function() initial,
-    required TResult Function(NavigationModel navigation) ready,
-  }) {
-    return initial();
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult? whenOrNull<TResult extends Object?>({
-    TResult? Function()? initial,
-    TResult? Function(NavigationModel navigation)? ready,
-  }) {
-    return initial?.call();
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult maybeWhen<TResult extends Object?>({
-    TResult Function()? initial,
-    TResult Function(NavigationModel navigation)? ready,
-    required TResult orElse(),
-  }) {
-    if (initial != null) {
-      return initial();
-    }
-    return orElse();
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult map<TResult extends Object?>({
-    required TResult Function(_NavigationStateInitial value) initial,
-    required TResult Function(_NavigationStateReady value) ready,
-  }) {
-    return initial(this);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult? mapOrNull<TResult extends Object?>({
-    TResult? Function(_NavigationStateInitial value)? initial,
-    TResult? Function(_NavigationStateReady value)? ready,
-  }) {
-    return initial?.call(this);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult maybeMap<TResult extends Object?>({
-    TResult Function(_NavigationStateInitial value)? initial,
-    TResult Function(_NavigationStateReady value)? ready,
-    required TResult orElse(),
-  }) {
-    if (initial != null) {
-      return initial(this);
-    }
-    return orElse();
-  }
 }
 
-abstract class _NavigationStateInitial implements NavigationState {
-  const factory _NavigationStateInitial() = _$NavigationStateInitialImpl;
+
 }
 
-/// @nodoc
-abstract class _$$NavigationStateReadyImplCopyWith<$Res> {
-  factory _$$NavigationStateReadyImplCopyWith(_$NavigationStateReadyImpl value,
-          $Res Function(_$NavigationStateReadyImpl) then) =
-      __$$NavigationStateReadyImplCopyWithImpl<$Res>;
-  @useResult
-  $Res call({NavigationModel navigation});
 
-  $NavigationModelCopyWith<$Res> get navigation;
-}
 
-/// @nodoc
-class __$$NavigationStateReadyImplCopyWithImpl<$Res>
-    extends _$NavigationStateCopyWithImpl<$Res, _$NavigationStateReadyImpl>
-    implements _$$NavigationStateReadyImplCopyWith<$Res> {
-  __$$NavigationStateReadyImplCopyWithImpl(_$NavigationStateReadyImpl _value,
-      $Res Function(_$NavigationStateReadyImpl) _then)
-      : super(_value, _then);
-
-  /// Create a copy of NavigationState
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? navigation = null,
-  }) {
-    return _then(_$NavigationStateReadyImpl(
-      navigation: null == navigation
-          ? _value.navigation
-          : navigation // ignore: cast_nullable_to_non_nullable
-              as NavigationModel,
-    ));
-  }
-
-  /// Create a copy of NavigationState
-  /// with the given fields replaced by the non-null parameter values.
-  @override
-  @pragma('vm:prefer-inline')
-  $NavigationModelCopyWith<$Res> get navigation {
-    return $NavigationModelCopyWith<$Res>(_value.navigation, (value) {
-      return _then(_value.copyWith(navigation: value));
-    });
-  }
-}
 
 /// @nodoc
 
-class _$NavigationStateReadyImpl implements _NavigationStateReady {
-  const _$NavigationStateReadyImpl({required this.navigation});
 
-  @override
-  final NavigationModel navigation;
+class _NavigationStateReady implements NavigationState {
+  const _NavigationStateReady({required this.navigation});
+  
 
-  @override
-  String toString() {
+ final  NavigationModel navigation;
+
+/// Create a copy of NavigationState
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$NavigationStateReadyCopyWith<_NavigationStateReady> get copyWith => __$NavigationStateReadyCopyWithImpl<_NavigationStateReady>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _NavigationStateReady&&(identical(other.navigation, navigation) || other.navigation == navigation));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,navigation);
+}
+
+@override
+String toString() {
     return 'NavigationState.ready(navigation: $navigation)';
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType &&
-            other is _$NavigationStateReadyImpl &&
-            (identical(other.navigation, navigation) ||
-                other.navigation == navigation));
-  }
-
-  @override
-  int get hashCode => Object.hash(runtimeType, navigation);
-
-  /// Create a copy of NavigationState
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$NavigationStateReadyImplCopyWith<_$NavigationStateReadyImpl>
-      get copyWith =>
-          __$$NavigationStateReadyImplCopyWithImpl<_$NavigationStateReadyImpl>(
-              this, _$identity);
-
-  @override
-  @optionalTypeArgs
-  TResult when<TResult extends Object?>({
-    required TResult Function() initial,
-    required TResult Function(NavigationModel navigation) ready,
-  }) {
-    return ready(navigation);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult? whenOrNull<TResult extends Object?>({
-    TResult? Function()? initial,
-    TResult? Function(NavigationModel navigation)? ready,
-  }) {
-    return ready?.call(navigation);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult maybeWhen<TResult extends Object?>({
-    TResult Function()? initial,
-    TResult Function(NavigationModel navigation)? ready,
-    required TResult orElse(),
-  }) {
-    if (ready != null) {
-      return ready(navigation);
-    }
-    return orElse();
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult map<TResult extends Object?>({
-    required TResult Function(_NavigationStateInitial value) initial,
-    required TResult Function(_NavigationStateReady value) ready,
-  }) {
-    return ready(this);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult? mapOrNull<TResult extends Object?>({
-    TResult? Function(_NavigationStateInitial value)? initial,
-    TResult? Function(_NavigationStateReady value)? ready,
-  }) {
-    return ready?.call(this);
-  }
-
-  @override
-  @optionalTypeArgs
-  TResult maybeMap<TResult extends Object?>({
-    TResult Function(_NavigationStateInitial value)? initial,
-    TResult Function(_NavigationStateReady value)? ready,
-    required TResult orElse(),
-  }) {
-    if (ready != null) {
-      return ready(this);
-    }
-    return orElse();
-  }
 }
 
-abstract class _NavigationStateReady implements NavigationState {
-  const factory _NavigationStateReady(
-      {required final NavigationModel navigation}) = _$NavigationStateReadyImpl;
 
-  NavigationModel get navigation;
-
-  /// Create a copy of NavigationState
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  _$$NavigationStateReadyImplCopyWith<_$NavigationStateReadyImpl>
-      get copyWith => throw _privateConstructorUsedError;
 }
+
+/// @nodoc
+abstract mixin class _$NavigationStateReadyCopyWith<$Res> implements $NavigationStateCopyWith<$Res> {
+  factory _$NavigationStateReadyCopyWith(_NavigationStateReady value, $Res Function(_NavigationStateReady) _then) = __$NavigationStateReadyCopyWithImpl;
+@useResult
+$Res call({
+ NavigationModel navigation
+});
+
+
+$NavigationModelCopyWith<$Res> get navigation;
+
+}
+/// @nodoc
+class __$NavigationStateReadyCopyWithImpl<$Res>
+    implements _$NavigationStateReadyCopyWith<$Res> {
+  __$NavigationStateReadyCopyWithImpl(this._self, this._then);
+
+  final _NavigationStateReady _self;
+  final $Res Function(_NavigationStateReady) _then;
+
+/// Create a copy of NavigationState
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? navigation = null,}) {
+  return _then(_NavigationStateReady(
+navigation: null == navigation ? _self.navigation : navigation // ignore: cast_nullable_to_non_nullable
+as NavigationModel,
+  ));
+}
+
+/// Create a copy of NavigationState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$NavigationModelCopyWith<$Res> get navigation {
+  
+  return $NavigationModelCopyWith<$Res>(_self.navigation, (value) {
+    return _then(_self.copyWith(navigation: value));
+  });
+}
+}
+
+// dart format on

@@ -1,83 +1,248 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:grodno_sto/src/features/garage/domain/entities/garage_car.dart';
+import 'package:grodno_sto/src/features/garage/domain/repositories/garage_repository.dart';
+import 'package:grodno_sto/src/features/garage/presentation/bloc/garage_bloc.dart';
 
-class ServiceRequestBanner extends StatefulWidget {
-  final void Function() onPressed;
+class ServiceRequestBanner extends StatelessWidget {
+  const ServiceRequestBanner({
+    super.key,
+    required this.garageRepository,
+    required this.onPressed,
+  });
 
-  const ServiceRequestBanner({super.key, required this.onPressed});
-
-  @override
-  State<ServiceRequestBanner> createState() => _ServiceRequestBannerState();
-}
-
-class _ServiceRequestBannerState extends State<ServiceRequestBanner> {
-  String _selectedTime = '9:00 - 11:00';
+  final GarageRepository garageRepository;
+  final ValueChanged<GarageCar> onPressed;
 
   @override
   Widget build(BuildContext context) {
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          CupertinoButton(
-            sizeStyle: CupertinoButtonSize.large,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            borderRadius: const BorderRadius.horizontal(
-              left: Radius.circular(8),
-            ),
-            onPressed: widget.onPressed,
-            color: const Color(0xFF295EFF),
-            child: Text(
-              'Записаться\nна СТО',
-              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w700,
-                  ),
-            ),
-          ),
-          Expanded(
-            child: Container(
-              decoration: const BoxDecoration(
-                color: Color(0xFF1E1E1E),
-                borderRadius: BorderRadius.horizontal(
-                  right: Radius.circular(8),
-                ),
-              ),
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              child: DropdownButton<String>(
-                icon: const Icon(
-                  Icons.keyboard_arrow_down_rounded,
-                  color: Colors.white,
-                ),
-                borderRadius: BorderRadius.circular(8),
-                value: _selectedTime,
-                isExpanded: true,
-                dropdownColor: const Color(0xFF1E1E1E),
-                style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w700,
-                    ),
-                underline: const SizedBox(),
-                items: [
-                  '9:00 - 11:00',
-                  '13:00 - 15:00',
-                  '16:00 - 18:00',
-                ].map((String value) {
-                  return DropdownMenuItem<String>(
-                    value: value,
-                    child: Text(value),
-                  );
-                }).toList(),
-                onChanged: (String? newValue) {
-                  setState(() {
-                    _selectedTime = newValue!;
-                  });
-                },
-              ),
-            ),
-          ),
-        ],
-      ),
+    return BlocProvider(
+      create: (_) =>
+          GarageBloc(repository: garageRepository)
+            ..add(const GarageEvent.loadGarage()),
+      child: _ServiceRequestBannerView(onPressed: onPressed),
     );
   }
+}
+
+class _ServiceRequestBannerView extends StatefulWidget {
+  const _ServiceRequestBannerView({required this.onPressed});
+
+  final ValueChanged<GarageCar> onPressed;
+
+  @override
+  State<_ServiceRequestBannerView> createState() =>
+      _ServiceRequestBannerViewState();
+}
+
+class _ServiceRequestBannerViewState extends State<_ServiceRequestBannerView> {
+  int? _selectedCarId;
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<GarageBloc, GarageState>(
+      builder: (context, state) {
+        final cars = state.maybeWhen(
+          loaded: (cars) => cars,
+          orElse: () => const <GarageCar>[],
+        );
+        GarageCar? selectedCar;
+        if (cars.isNotEmpty) {
+          selectedCar = cars.first;
+          for (final car in cars) {
+            if (car.id == _selectedCarId) {
+              selectedCar = car;
+              break;
+            }
+          }
+        }
+        final carToBook = selectedCar;
+        final isLoading = state.maybeWhen(
+          loading: () => true,
+          initial: () => true,
+          orElse: () => false,
+        );
+        final errorMessage = state.maybeWhen(
+          error: (message) => message,
+          orElse: () => null,
+        );
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  CupertinoButton(
+                    sizeStyle: CupertinoButtonSize.large,
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    borderRadius: const BorderRadius.horizontal(
+                      left: Radius.circular(16),
+                    ),
+                    onPressed: carToBook == null
+                        ? null
+                        : () => widget.onPressed(carToBook),
+                    color: const Color(0xFF295EFF),
+                    child: Text(
+                      'Записаться\nна СТО',
+                      style: Theme.of(context).textTheme.headlineMedium
+                          ?.copyWith(
+                            color: cars.isEmpty
+                                ? const Color.fromARGB(255, 193, 192, 192)
+                                : const Color.fromARGB(255, 255, 255, 255),
+                            fontWeight: FontWeight.w700,
+                          ),
+                    ),
+                  ),
+                  Expanded(
+                    child: Container(
+                      decoration: const BoxDecoration(
+                        color: Color(0xFF1E1E1E),
+                        borderRadius: BorderRadius.horizontal(
+                          right: Radius.circular(16),
+                        ),
+                      ),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 12,
+                      ),
+                      child: isLoading
+                          ? const Center(
+                              child: SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            )
+                          : selectedCar == null
+                          ? Align(
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                'Нет автомобилей в гараже',
+                                style: Theme.of(context).textTheme.bodyLarge
+                                    ?.copyWith(color: Colors.white),
+                              ),
+                            )
+                          : DropdownButton<GarageCar>(
+                              value: selectedCar,
+                              isExpanded: true,
+                              underline: const SizedBox(),
+                              dropdownColor: const Color(0xFF1E1E1E),
+                              icon: const Icon(
+                                Icons.keyboard_arrow_down_rounded,
+                                color: Colors.white,
+                              ),
+                              selectedItemBuilder: (context) => cars
+                                  .map((car) => _SelectedCarLabel(car: car))
+                                  .toList(),
+                              items: cars
+                                  .map(
+                                    (car) => DropdownMenuItem<GarageCar>(
+                                      value: car,
+                                      child: _CarMenuItem(car: car),
+                                    ),
+                                  )
+                                  .toList(),
+                              onChanged: (car) {
+                                if (car != null) {
+                                  setState(() => _selectedCarId = car.id);
+                                }
+                              },
+                            ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (errorMessage != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        errorMessage,
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: () => context.read<GarageBloc>().add(
+                        const GarageEvent.loadGarage(),
+                      ),
+                      child: const Text('Повторить'),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _SelectedCarLabel extends StatelessWidget {
+  const _SelectedCarLabel({required this.car});
+
+  final GarageCar car;
+
+  @override
+  Widget build(BuildContext context) => Align(
+    alignment: Alignment.centerLeft,
+    child: Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          car.displayName.isEmpty ? 'Автомобиль' : car.displayName,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: Theme.of(context).textTheme.titleLarge
+              ?.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
+        ),
+        if (car.vin?.trim().isNotEmpty == true)
+          Text(
+            car.vin!,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.titleLarge
+                ?.copyWith(color: Colors.white),
+          ),
+      ],
+    ),
+  );
+}
+
+class _CarMenuItem extends StatelessWidget {
+  const _CarMenuItem({required this.car});
+
+  final GarageCar car;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Text(
+        car.displayName.isEmpty ? 'Автомобиль' : car.displayName,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: Theme.of(context).textTheme.bodyLarge
+            ?.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
+      ),
+      if (car.vin?.trim().isNotEmpty == true)
+        Text(
+          'VIN: ${car.vin}',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: Theme.of(context).textTheme.bodySmall
+              ?.copyWith(color: Colors.white),
+        ),
+    ],
+  );
 }

@@ -2,17 +2,23 @@ import 'package:flutter/material.dart';
 
 class ServiceCard extends StatelessWidget {
   final String date;
-  final String price;
-  final String address;
-  final String reportNumber;
+  final String? price;
+  final String serviceCenter;
+  final String title;
+  final bool hasReport;
+  final bool isDownloading;
+  final double? downloadProgress;
   final VoidCallback? onDownloadPressed;
 
   const ServiceCard({
     super.key,
-    this.date = '00.00.0000 г',
-    this.price = '000 руб.',
-    this.address = 'г. Гродно, ул. Пушкина, д. 36',
-    this.reportNumber = '0040282 -1',
+    required this.date,
+    required this.price,
+    required this.serviceCenter,
+    required this.title,
+    required this.hasReport,
+    this.isDownloading = false,
+    this.downloadProgress,
     this.onDownloadPressed,
   });
 
@@ -31,30 +37,83 @@ class ServiceCard extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(date, style: const TextStyle(fontWeight: FontWeight.bold)),
-                Text(price,
-                    style: const TextStyle(fontWeight: FontWeight.bold)),
+                if (price != null)
+                  Text(
+                    price!,
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
               ],
             ),
             const SizedBox(height: 4),
-            Text(address),
-            const SizedBox(height: 8),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.black,
-                padding: EdgeInsets.zero,
+            Text(
+              serviceCenter,
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(fontWeight: FontWeight.bold),
+            ),
+            if (title.trim().isNotEmpty) ...[
+              const SizedBox(height: 4),
+              Text(
+                'Причина обращения:',
+                style: Theme.of(context).textTheme.bodyMedium
+                    ?.copyWith(fontWeight: FontWeight.bold),
               ),
-              onPressed: onDownloadPressed,
-              child: Text(
-                'Скачать отчет (Заказ наряд $reportNumber)',
-                style: Theme.of(context)
-                    .textTheme
-                    .titleMedium
-                    ?.copyWith(color: const Color(0xFFFFFFFF)),
-              ),
-            )
+              Text(title),
+            ],
+            if (hasReport) ...[
+              const SizedBox(height: 8),
+              if (isDownloading)
+                _DownloadProgress(progress: downloadProgress)
+              else
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.black,
+                    disabledBackgroundColor: Colors.black,
+                    padding: EdgeInsets.zero,
+                  ),
+                  onPressed: onDownloadPressed,
+                  child: Text(
+                    'Скачать отчёт',
+                    style: Theme.of(context).textTheme.titleMedium
+                        ?.copyWith(color: const Color(0xFFFFFFFF)),
+                  ),
+                ),
+            ],
           ],
         ),
       ),
     );
   }
+}
+
+class _DownloadProgress extends StatelessWidget {
+  const _DownloadProgress({required this.progress});
+
+  final double? progress;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    decoration: BoxDecoration(
+      color: Colors.black,
+      borderRadius: BorderRadius.circular(8),
+    ),
+    padding: const EdgeInsets.all(12),
+    child: Column(
+      children: [
+        Text(
+          progress == null
+              ? 'Скачивание отчёта…'
+              : 'Скачивание отчёта: ${(progress! * 100).round()}%',
+          style: Theme.of(
+            context,
+          ).textTheme.titleMedium?.copyWith(color: Colors.white),
+        ),
+        const SizedBox(height: 8),
+        LinearProgressIndicator(
+          value: progress,
+          backgroundColor: Colors.white24,
+          color: Colors.white,
+        ),
+      ],
+    ),
+  );
 }

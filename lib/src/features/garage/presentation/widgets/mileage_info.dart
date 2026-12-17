@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 
 class MileageInfo extends StatelessWidget {
-  final String mileageDate;
+  final String? mileageDate;
   final String mileageValue;
   final String lastVisitDate;
 
   const MileageInfo({
     super.key,
-    this.mileageDate = '00.00.0000',
-    this.mileageValue = '00 000',
-    this.lastVisitDate = '00.00.0000',
+    this.mileageDate,
+    this.mileageValue = 'Не указан',
+    this.lastVisitDate = 'Не указан',
   });
 
   @override
@@ -21,14 +21,12 @@ class MileageInfo extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Пробег на $mileageDate:',
-              style: Theme.of(context)
-                  .textTheme
-                  .bodyMedium
+              mileageDate == null ? 'Пробег:' : 'Пробег на $mileageDate:',
+              style: Theme.of(context).textTheme.bodyMedium
                   ?.copyWith(fontWeight: FontWeight.w700),
             ),
             Text(
-              '$mileageValue км',
+              mileageValue == 'Не указан' ? mileageValue : '$mileageValue км',
               style: Theme.of(context).textTheme.bodySmall,
             ),
           ],
@@ -37,16 +35,11 @@ class MileageInfo extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Последний визит на СТО:',
-              style: Theme.of(context)
-                  .textTheme
-                  .bodyMedium
+              'Последний осмотр:',
+              style: Theme.of(context).textTheme.bodyMedium
                   ?.copyWith(fontWeight: FontWeight.w700),
             ),
-            Text(
-              lastVisitDate,
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
+            Text(lastVisitDate, style: Theme.of(context).textTheme.bodySmall),
           ],
         ),
       ],

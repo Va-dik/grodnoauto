@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:grodno_sto/src/core/components/style/buttons_style/dialog_action_button_style.dart';
 import 'package:grodno_sto/src/core/data/models/message_dialog_model/message_dialog_model.dart';
 
 class CustomDialog extends StatelessWidget {
@@ -14,6 +15,7 @@ class CustomDialog extends StatelessWidget {
         SizedBox(
           width: MediaQuery.of(context).size.width * 0.8,
           child: ElevatedButton(
+            style: DialogActionButtonStyle.primaryElevated,
             onPressed: () {
               Navigator.pop(context);
               // if (messageDialogModel.onPressed != null) {

@@ -1,8 +1,8 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-part 'car_model.freezed.dart';
+part 'car_card_model.freezed.dart';
 
 @freezed
-class CarCardModel with _$CarCardModel {
+abstract class CarCardModel with _$CarCardModel {
   const factory CarCardModel({
     required String imageUrl,
     required String title,

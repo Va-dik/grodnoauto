@@ -6,16 +6,15 @@ part of 'news_model.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$PromotionModelImpl _$$PromotionModelImplFromJson(Map<String, dynamic> json) =>
-    _$PromotionModelImpl(
+_PromotionModel _$PromotionModelFromJson(Map<String, dynamic> json) =>
+    _PromotionModel(
       title: json['title'] as String,
       description: json['description'] as String,
       date: json['date'] as String,
       imageUrl: json['imageUrl'] as String?,
     );
 
-Map<String, dynamic> _$$PromotionModelImplToJson(
-        _$PromotionModelImpl instance) =>
+Map<String, dynamic> _$PromotionModelToJson(_PromotionModel instance) =>
     <String, dynamic>{
       'title': instance.title,
       'description': instance.description,

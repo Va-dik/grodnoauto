@@ -7,10 +7,16 @@ class ActionsPanel extends StatelessWidget {
     super.key,
     required this.containerWidth,
     required this.containerHeight,
+    required this.onServicesPressed,
+    required this.onNewCarsPressed,
+    required this.onUsedCarsPressed,
   });
 
   final double containerWidth;
   final double containerHeight;
+  final VoidCallback onServicesPressed;
+  final VoidCallback onNewCarsPressed;
+  final VoidCallback onUsedCarsPressed;
 
   @override
   Widget build(BuildContext context) {
@@ -21,6 +27,7 @@ class ActionsPanel extends StatelessWidget {
         CupertinoButton(
           color: const Color(0xFFF4F4F4),
           padding: EdgeInsets.zero,
+          onPressed: onServicesPressed,
           child: SizedBox(
             width: containerWidth * 0.48,
             height: containerHeight,
@@ -35,15 +42,12 @@ class ActionsPanel extends StatelessWidget {
                 ),
                 Text(
                   'Сервисы',
-                  style: Theme.of(context)
-                      .textTheme
-                      .bodyMedium
+                  style: Theme.of(context).textTheme.bodyMedium
                       ?.copyWith(fontWeight: FontWeight.w700),
-                )
+                ),
               ],
             ),
           ),
-          onPressed: () {},
         ),
         Expanded(
           child: ImageButton(
@@ -52,7 +56,7 @@ class ActionsPanel extends StatelessWidget {
             containerWidth: containerWidth,
             containerHeight: containerHeight,
             positionedRight: 0.05,
-            onPressed: () {},
+            onPressed: onNewCarsPressed,
           ),
         ),
         Expanded(
@@ -62,9 +66,9 @@ class ActionsPanel extends StatelessWidget {
             containerWidth: containerWidth,
             containerHeight: containerHeight,
             positionedRight: 0.01,
-            onPressed: () {},
+            onPressed: onUsedCarsPressed,
           ),
-        )
+        ),
       ],
     );
   }

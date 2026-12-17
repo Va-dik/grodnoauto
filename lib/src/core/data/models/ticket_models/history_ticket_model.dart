@@ -6,7 +6,7 @@ part 'history_ticket_model.freezed.dart';
 part 'history_ticket_model.g.dart';
 
 @freezed
-class HistoryTicketModel with _$HistoryTicketModel {
+sealed class HistoryTicketModel with _$HistoryTicketModel {
   const factory HistoryTicketModel({
     required String id,
     required String title,

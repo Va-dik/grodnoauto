@@ -1,1 +1,1 @@
-enum HttpMethodsEnum { get, post }
+enum HttpMethodsEnum { get, post, delete }

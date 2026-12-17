@@ -1,6 +1,6 @@
-// coverage:ignore-file
 // GENERATED CODE - DO NOT MODIFY BY HAND
-// ignore_for_file: type=lint
+// coverage:ignore-file
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'ticket_model.dart';
@@ -9,290 +9,322 @@ part of 'ticket_model.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// dart format off
 T _$identity<T>(T value) => value;
-
-final _privateConstructorUsedError = UnsupportedError(
-    'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#adding-getters-and-methods-to-our-models');
-
-TicketModel _$TicketModelFromJson(Map<String, dynamic> json) {
-  return _TicketModel.fromJson(json);
-}
 
 /// @nodoc
 mixin _$TicketModel {
-  String get id => throw _privateConstructorUsedError;
-  String get title => throw _privateConstructorUsedError;
-  String get date => throw _privateConstructorUsedError;
-  double get price => throw _privateConstructorUsedError;
-  CarModel get car => throw _privateConstructorUsedError;
-  ServiceCenterModel get serviceCenter => throw _privateConstructorUsedError;
+
+ String get id; String get title; String get date; double get price; CarModel get car; ServiceCenterModel get serviceCenter;
+/// Create a copy of TicketModel
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$TicketModelCopyWith<TicketModel> get copyWith => _$TicketModelCopyWithImpl<TicketModel>(this as TicketModel, _$identity);
 
   /// Serializes this TicketModel to a JSON map.
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+  Map<String, dynamic> toJson();
 
-  /// Create a copy of TicketModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  $TicketModelCopyWith<TicketModel> get copyWith =>
-      throw _privateConstructorUsedError;
+
+@override
+bool operator ==(Object other) {
+  final _this = this as TicketModel;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TicketModel&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.date, _this.date) || other.date == _this.date)&&(identical(other.price, _this.price) || other.price == _this.price)&&(identical(other.car, _this.car) || other.car == _this.car)&&(identical(other.serviceCenter, _this.serviceCenter) || other.serviceCenter == _this.serviceCenter));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as TicketModel;
+  return Object.hash(runtimeType,_this.id,_this.title,_this.date,_this.price,_this.car,_this.serviceCenter);
+}
+
+@override
+String toString() {
+  final _this = this as TicketModel;
+  return 'TicketModel(id: ${_this.id}, title: ${_this.title}, date: ${_this.date}, price: ${_this.price}, car: ${_this.car}, serviceCenter: ${_this.serviceCenter})';
+}
+
+
 }
 
 /// @nodoc
-abstract class $TicketModelCopyWith<$Res> {
-  factory $TicketModelCopyWith(
-          TicketModel value, $Res Function(TicketModel) then) =
-      _$TicketModelCopyWithImpl<$Res, TicketModel>;
-  @useResult
-  $Res call(
-      {String id,
-      String title,
-      String date,
-      double price,
-      CarModel car,
-      ServiceCenterModel serviceCenter});
+abstract mixin class $TicketModelCopyWith<$Res>  {
+  factory $TicketModelCopyWith(TicketModel value, $Res Function(TicketModel) _then) = _$TicketModelCopyWithImpl;
+@useResult
+$Res call({
+ String id, String title, String date, double price, CarModel car, ServiceCenterModel serviceCenter
+});
 
-  $CarModelCopyWith<$Res> get car;
-  $ServiceCenterModelCopyWith<$Res> get serviceCenter;
+
+$CarModelCopyWith<$Res> get car;$ServiceCenterModelCopyWith<$Res> get serviceCenter;
+
 }
-
 /// @nodoc
-class _$TicketModelCopyWithImpl<$Res, $Val extends TicketModel>
+class _$TicketModelCopyWithImpl<$Res>
     implements $TicketModelCopyWith<$Res> {
-  _$TicketModelCopyWithImpl(this._value, this._then);
+  _$TicketModelCopyWithImpl(this._self, this._then);
 
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
+  final TicketModel _self;
+  final $Res Function(TicketModel) _then;
 
-  /// Create a copy of TicketModel
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? id = null,
-    Object? title = null,
-    Object? date = null,
-    Object? price = null,
-    Object? car = null,
-    Object? serviceCenter = null,
-  }) {
-    return _then(_value.copyWith(
-      id: null == id
-          ? _value.id
-          : id // ignore: cast_nullable_to_non_nullable
-              as String,
-      title: null == title
-          ? _value.title
-          : title // ignore: cast_nullable_to_non_nullable
-              as String,
-      date: null == date
-          ? _value.date
-          : date // ignore: cast_nullable_to_non_nullable
-              as String,
-      price: null == price
-          ? _value.price
-          : price // ignore: cast_nullable_to_non_nullable
-              as double,
-      car: null == car
-          ? _value.car
-          : car // ignore: cast_nullable_to_non_nullable
-              as CarModel,
-      serviceCenter: null == serviceCenter
-          ? _value.serviceCenter
-          : serviceCenter // ignore: cast_nullable_to_non_nullable
-              as ServiceCenterModel,
-    ) as $Val);
-  }
-
-  /// Create a copy of TicketModel
-  /// with the given fields replaced by the non-null parameter values.
-  @override
-  @pragma('vm:prefer-inline')
-  $CarModelCopyWith<$Res> get car {
-    return $CarModelCopyWith<$Res>(_value.car, (value) {
-      return _then(_value.copyWith(car: value) as $Val);
-    });
-  }
-
-  /// Create a copy of TicketModel
-  /// with the given fields replaced by the non-null parameter values.
-  @override
-  @pragma('vm:prefer-inline')
-  $ServiceCenterModelCopyWith<$Res> get serviceCenter {
-    return $ServiceCenterModelCopyWith<$Res>(_value.serviceCenter, (value) {
-      return _then(_value.copyWith(serviceCenter: value) as $Val);
-    });
-  }
+/// Create a copy of TicketModel
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? title = null,Object? date = null,Object? price = null,Object? car = null,Object? serviceCenter = null,}) {
+  return _then(TicketModel(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
+as String,date: null == date ? _self.date : date // ignore: cast_nullable_to_non_nullable
+as String,price: null == price ? _self.price : price // ignore: cast_nullable_to_non_nullable
+as double,car: null == car ? _self.car : car // ignore: cast_nullable_to_non_nullable
+as CarModel,serviceCenter: null == serviceCenter ? _self.serviceCenter : serviceCenter // ignore: cast_nullable_to_non_nullable
+as ServiceCenterModel,
+  ));
+}
+/// Create a copy of TicketModel
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$CarModelCopyWith<$Res> get car {
+  
+  return $CarModelCopyWith<$Res>(_self.car, (value) {
+    return _then(_self.copyWith(car: value));
+  });
+}/// Create a copy of TicketModel
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$ServiceCenterModelCopyWith<$Res> get serviceCenter {
+  
+  return $ServiceCenterModelCopyWith<$Res>(_self.serviceCenter, (value) {
+    return _then(_self.copyWith(serviceCenter: value));
+  });
+}
 }
 
-/// @nodoc
-abstract class _$$TicketModelImplCopyWith<$Res>
-    implements $TicketModelCopyWith<$Res> {
-  factory _$$TicketModelImplCopyWith(
-          _$TicketModelImpl value, $Res Function(_$TicketModelImpl) then) =
-      __$$TicketModelImplCopyWithImpl<$Res>;
-  @override
-  @useResult
-  $Res call(
-      {String id,
-      String title,
-      String date,
-      double price,
-      CarModel car,
-      ServiceCenterModel serviceCenter});
 
-  @override
-  $CarModelCopyWith<$Res> get car;
-  @override
-  $ServiceCenterModelCopyWith<$Res> get serviceCenter;
+/// Adds pattern-matching-related methods to [TicketModel].
+extension TicketModelPatterns on TicketModel {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _TicketModel value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _TicketModel() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _TicketModel value)  $default,){
+final _that = this;
+switch (_that) {
+case _TicketModel():
+return $default(_that);}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _TicketModel value)?  $default,){
+final _that = this;
+switch (_that) {
+case _TicketModel() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String title,  String date,  double price,  CarModel car,  ServiceCenterModel serviceCenter)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _TicketModel() when $default != null:
+return $default(_that.id,_that.title,_that.date,_that.price,_that.car,_that.serviceCenter);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String title,  String date,  double price,  CarModel car,  ServiceCenterModel serviceCenter)  $default,) {final _that = this;
+switch (_that) {
+case _TicketModel():
+return $default(_that.id,_that.title,_that.date,_that.price,_that.car,_that.serviceCenter);}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String title,  String date,  double price,  CarModel car,  ServiceCenterModel serviceCenter)?  $default,) {final _that = this;
+switch (_that) {
+case _TicketModel() when $default != null:
+return $default(_that.id,_that.title,_that.date,_that.price,_that.car,_that.serviceCenter);case _:
+  return null;
+
+}
 }
 
-/// @nodoc
-class __$$TicketModelImplCopyWithImpl<$Res>
-    extends _$TicketModelCopyWithImpl<$Res, _$TicketModelImpl>
-    implements _$$TicketModelImplCopyWith<$Res> {
-  __$$TicketModelImplCopyWithImpl(
-      _$TicketModelImpl _value, $Res Function(_$TicketModelImpl) _then)
-      : super(_value, _then);
-
-  /// Create a copy of TicketModel
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? id = null,
-    Object? title = null,
-    Object? date = null,
-    Object? price = null,
-    Object? car = null,
-    Object? serviceCenter = null,
-  }) {
-    return _then(_$TicketModelImpl(
-      id: null == id
-          ? _value.id
-          : id // ignore: cast_nullable_to_non_nullable
-              as String,
-      title: null == title
-          ? _value.title
-          : title // ignore: cast_nullable_to_non_nullable
-              as String,
-      date: null == date
-          ? _value.date
-          : date // ignore: cast_nullable_to_non_nullable
-              as String,
-      price: null == price
-          ? _value.price
-          : price // ignore: cast_nullable_to_non_nullable
-              as double,
-      car: null == car
-          ? _value.car
-          : car // ignore: cast_nullable_to_non_nullable
-              as CarModel,
-      serviceCenter: null == serviceCenter
-          ? _value.serviceCenter
-          : serviceCenter // ignore: cast_nullable_to_non_nullable
-              as ServiceCenterModel,
-    ));
-  }
 }
 
 /// @nodoc
 @JsonSerializable()
-class _$TicketModelImpl implements _TicketModel {
-  const _$TicketModelImpl(
-      {required this.id,
-      required this.title,
-      required this.date,
-      required this.price,
-      required this.car,
-      required this.serviceCenter});
 
-  factory _$TicketModelImpl.fromJson(Map<String, dynamic> json) =>
-      _$$TicketModelImplFromJson(json);
+class _TicketModel implements TicketModel {
+  const _TicketModel({required this.id, required this.title, required this.date, required this.price, required this.car, required this.serviceCenter});
+  factory _TicketModel.fromJson(Map<String, dynamic> json) => _$TicketModelFromJson(json);
 
-  @override
-  final String id;
-  @override
-  final String title;
-  @override
-  final String date;
-  @override
-  final double price;
-  @override
-  final CarModel car;
-  @override
-  final ServiceCenterModel serviceCenter;
+@override final  String id;
+@override final  String title;
+@override final  String date;
+@override final  double price;
+@override final  CarModel car;
+@override final  ServiceCenterModel serviceCenter;
 
-  @override
-  String toString() {
+/// Create a copy of TicketModel
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$TicketModelCopyWith<_TicketModel> get copyWith => __$TicketModelCopyWithImpl<_TicketModel>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$TicketModelToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TicketModel&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.date, date) || other.date == date)&&(identical(other.price, price) || other.price == price)&&(identical(other.car, car) || other.car == car)&&(identical(other.serviceCenter, serviceCenter) || other.serviceCenter == serviceCenter));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,id,title,date,price,car,serviceCenter);
+}
+
+@override
+String toString() {
     return 'TicketModel(id: $id, title: $title, date: $date, price: $price, car: $car, serviceCenter: $serviceCenter)';
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType &&
-            other is _$TicketModelImpl &&
-            (identical(other.id, id) || other.id == id) &&
-            (identical(other.title, title) || other.title == title) &&
-            (identical(other.date, date) || other.date == date) &&
-            (identical(other.price, price) || other.price == price) &&
-            (identical(other.car, car) || other.car == car) &&
-            (identical(other.serviceCenter, serviceCenter) ||
-                other.serviceCenter == serviceCenter));
-  }
-
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @override
-  int get hashCode =>
-      Object.hash(runtimeType, id, title, date, price, car, serviceCenter);
-
-  /// Create a copy of TicketModel
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$TicketModelImplCopyWith<_$TicketModelImpl> get copyWith =>
-      __$$TicketModelImplCopyWithImpl<_$TicketModelImpl>(this, _$identity);
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$$TicketModelImplToJson(
-      this,
-    );
-  }
 }
 
-abstract class _TicketModel implements TicketModel {
-  const factory _TicketModel(
-      {required final String id,
-      required final String title,
-      required final String date,
-      required final double price,
-      required final CarModel car,
-      required final ServiceCenterModel serviceCenter}) = _$TicketModelImpl;
 
-  factory _TicketModel.fromJson(Map<String, dynamic> json) =
-      _$TicketModelImpl.fromJson;
-
-  @override
-  String get id;
-  @override
-  String get title;
-  @override
-  String get date;
-  @override
-  double get price;
-  @override
-  CarModel get car;
-  @override
-  ServiceCenterModel get serviceCenter;
-
-  /// Create a copy of TicketModel
-  /// with the given fields replaced by the non-null parameter values.
-  @override
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  _$$TicketModelImplCopyWith<_$TicketModelImpl> get copyWith =>
-      throw _privateConstructorUsedError;
 }
+
+/// @nodoc
+abstract mixin class _$TicketModelCopyWith<$Res> implements $TicketModelCopyWith<$Res> {
+  factory _$TicketModelCopyWith(_TicketModel value, $Res Function(_TicketModel) _then) = __$TicketModelCopyWithImpl;
+@override @useResult
+$Res call({
+ String id, String title, String date, double price, CarModel car, ServiceCenterModel serviceCenter
+});
+
+
+@override $CarModelCopyWith<$Res> get car;@override $ServiceCenterModelCopyWith<$Res> get serviceCenter;
+
+}
+/// @nodoc
+class __$TicketModelCopyWithImpl<$Res>
+    implements _$TicketModelCopyWith<$Res> {
+  __$TicketModelCopyWithImpl(this._self, this._then);
+
+  final _TicketModel _self;
+  final $Res Function(_TicketModel) _then;
+
+/// Create a copy of TicketModel
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? title = null,Object? date = null,Object? price = null,Object? car = null,Object? serviceCenter = null,}) {
+  return _then(_TicketModel(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
+as String,date: null == date ? _self.date : date // ignore: cast_nullable_to_non_nullable
+as String,price: null == price ? _self.price : price // ignore: cast_nullable_to_non_nullable
+as double,car: null == car ? _self.car : car // ignore: cast_nullable_to_non_nullable
+as CarModel,serviceCenter: null == serviceCenter ? _self.serviceCenter : serviceCenter // ignore: cast_nullable_to_non_nullable
+as ServiceCenterModel,
+  ));
+}
+
+/// Create a copy of TicketModel
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$CarModelCopyWith<$Res> get car {
+  
+  return $CarModelCopyWith<$Res>(_self.car, (value) {
+    return _then(_self.copyWith(car: value));
+  });
+}/// Create a copy of TicketModel
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$ServiceCenterModelCopyWith<$Res> get serviceCenter {
+  
+  return $ServiceCenterModelCopyWith<$Res>(_self.serviceCenter, (value) {
+    return _then(_self.copyWith(serviceCenter: value));
+  });
+}
+}
+
+// dart format on

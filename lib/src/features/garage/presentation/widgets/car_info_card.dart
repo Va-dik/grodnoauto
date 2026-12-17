@@ -1,21 +1,29 @@
 import 'package:flutter/material.dart';
-import 'package:grodno_sto/src/core/data/models/car_model/car_model.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:grodno_sto/src/core/components/constants/api_urls/api_urls_constant.dart';
+import 'package:grodno_sto/src/core/presentation/widgets/fullscreen_image_viewer/fullscreen_image_viewer.dart';
+import 'package:grodno_sto/src/features/garage/domain/entities/garage_car.dart';
+import 'package:grodno_sto/src/features/garage/presentation/bloc/garage_bloc.dart';
+import 'package:grodno_sto/src/features/garage/presentation/bloc/garage_car_details_bloc.dart';
 import 'package:grodno_sto/src/features/garage/presentation/pages/details_about_car_page.dart';
+import 'package:grodno_sto/src/features/garage/presentation/utils/garage_date_formatter.dart';
+import 'package:grodno_sto/src/features/services/presentation/pages/service_appointment_page.dart';
 
 class CarInfoCard extends StatelessWidget {
-  const CarInfoCard({super.key});
+  const CarInfoCard({super.key, required this.car});
 
-  // final CarModel car;
+  final GarageCar car;
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    const dateFormatter = GarageDateFormatter();
+    final engineDetails = car.engineDetails;
+    final imageUrl = car.media.isEmpty ? null : _mediaUrl(car.media.first);
     return Card(
       elevation: 4,
       color: const Color(0xFFF4F4F4),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(10.0),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -25,11 +33,22 @@ class CarInfoCard extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Image.asset(
-                  'assets/images/haval.png',
+                SizedBox(
                   width: 95,
                   height: 60,
-                  fit: BoxFit.cover,
+                  child: imageUrl == null
+                      ? Image.asset('assets/images/garage_cover.png')
+                      : FullscreenImageTap(
+                          imageProvider: NetworkImage(imageUrl),
+                          child: Image.network(
+                            imageUrl,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, _, _) => Image.asset(
+                              'assets/images/garage_cover.png',
+                              fit: BoxFit.contain,
+                            ),
+                          ),
+                        ),
                 ),
                 const SizedBox(width: 16),
                 Expanded(
@@ -37,27 +56,26 @@ class CarInfoCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'HAVAL JOLION 1.5T 4WD',
-                        style: textTheme.headlineSmall
-                            ?.copyWith(fontWeight: FontWeight.w700),
+                        car.displayName.isEmpty
+                            ? 'Автомобиль'
+                            : car.displayName,
+                        style: textTheme.headlineSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
-                      Text(
-                        '1499 см.куб. бензин, 150 л.с. GW4B15D, 2024',
-                        style: textTheme.bodySmall,
-                      ),
+                      if (engineDetails.isNotEmpty)
+                        Text(engineDetails, style: textTheme.bodySmall),
                       Padding(
                         padding: const EdgeInsets.only(top: 10),
                         child: Wrap(
                           spacing: 12,
                           children: [
+                            Text('VIN-номер:', style: textTheme.bodySmall),
                             Text(
-                              'VIN-номер:',
-                              style: textTheme.bodySmall,
-                            ),
-                            Text(
-                              '1HGCM82633A1236',
-                              style: textTheme.bodyMedium
-                                  ?.copyWith(fontWeight: FontWeight.w700),
+                              car.vin ?? 'Не указан',
+                              style: textTheme.bodyMedium?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                           ],
                         ),
@@ -67,7 +85,7 @@ class CarInfoCard extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 16.0),
+            const SizedBox(height: 16),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -76,53 +94,69 @@ class CarInfoCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Пробег на 00.00.0000:',
-                      style: textTheme.bodyMedium
-                          ?.copyWith(fontWeight: FontWeight.w700),
+                      'Пробег:',
+                      style: textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                     Text(
-                      '00 000 км',
+                      car.mileage == null ? 'Не указан' : '${car.mileage} км',
                       style: textTheme.bodySmall,
                     ),
                   ],
                 ),
-                // Last visit
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Последний визит на СТО:',
-                      style: textTheme.bodyMedium
-                          ?.copyWith(fontWeight: FontWeight.w700),
+                      'Последний осмотр:',
+                      style: textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                     Text(
-                      '00.00.0000',
+                      dateFormatter.format(car.lastInspectionDate) ??
+                          'Не указан',
                       style: textTheme.bodySmall,
                     ),
                   ],
                 ),
               ],
             ),
-            const SizedBox(height: 16.0),
+            const SizedBox(height: 16),
             Row(
               spacing: 8,
               children: [
                 Expanded(
                   child: ElevatedButton(
-                    onPressed: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => const DetailsAboutCarPage(),
-                      ),
-                    ),
+                    onPressed: () {
+                      final repository = context.read<GarageBloc>().repository;
+                      Navigator.push<bool>(
+                        context,
+                        MaterialPageRoute<bool>(
+                          builder: (_) => BlocProvider(
+                            create: (_) =>
+                                GarageCarDetailsBloc(repository: repository)
+                                  ..add(GarageCarDetailsEvent.loadCar(car.id)),
+                            child: const DetailsAboutCarPage(),
+                          ),
+                        ),
+                      ).then((wasChanged) {
+                        if (wasChanged == true && context.mounted) {
+                          context.read<GarageBloc>().add(
+                            const GarageEvent.loadGarage(),
+                          );
+                        }
+                      });
+                    },
                     style: ElevatedButton.styleFrom(
                       padding: EdgeInsets.zero,
                       fixedSize: const Size(150, 40),
                       side: BorderSide.none,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8.0),
+                        borderRadius: BorderRadius.circular(8),
                       ),
-                      backgroundColor: const Color(0xFFFFFFFF),
+                      backgroundColor: Colors.white,
                     ),
                     child: Text(
                       'Подробности',
@@ -132,19 +166,25 @@ class CarInfoCard extends StatelessWidget {
                 ),
                 Expanded(
                   child: ElevatedButton(
-                    onPressed: () {},
+                    onPressed: () => Navigator.push<void>(
+                      context,
+                      MaterialPageRoute<void>(
+                        builder: (_) =>
+                            ServiceAppointmentPage(selectedCar: car),
+                      ),
+                    ),
                     style: ElevatedButton.styleFrom(
                       padding: EdgeInsets.zero,
                       fixedSize: const Size(200, 40),
                       side: BorderSide.none,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8.0),
+                        borderRadius: BorderRadius.circular(8),
                       ),
                     ),
                     child: Text(
                       'Записаться на СТО',
                       style: textTheme.bodyLarge?.copyWith(
-                        color: const Color(0xFFFFFFFF),
+                        color: Colors.white,
                         letterSpacing: 0,
                         fontWeight: FontWeight.w700,
                       ),
@@ -157,5 +197,11 @@ class CarInfoCard extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  String _mediaUrl(String path) {
+    final uri = Uri.tryParse(path);
+    if (uri == null || uri.hasScheme) return path;
+    return Uri.parse(ApiUrlsConstant.baseApiUrl).resolveUri(uri).toString();
   }
 }

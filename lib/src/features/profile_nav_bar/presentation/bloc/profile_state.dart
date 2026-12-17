@@ -1,8 +1,8 @@
 part of 'profile_bloc.dart';
 
 @freezed
-class ProfileState with _$ProfileState {
-  const factory ProfileState.main({required UserModel user}) = _MainState;
+sealed class ProfileState with _$ProfileState {
+  const factory ProfileState.main({required UserEntity user}) = _MainState;
   const factory ProfileState.loading() = _LoadingState;
   const factory ProfileState.showDialog({
     required MessageDialogModel messageDialogModel,

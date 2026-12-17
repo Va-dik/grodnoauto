@@ -1,0 +1,74 @@
+import 'package:flutter/material.dart';
+import 'package:grodno_sto/src/features/product/domain/entities/product_details.dart';
+
+class ProductDetailsBadges extends StatelessWidget {
+  const ProductDetailsBadges({required this.product, super.key});
+
+  final ProductDetails product;
+
+  @override
+  Widget build(BuildContext context) {
+    final badges = <Widget>[
+      if (product.isAvailable)
+        const _ProductBadge(text: 'в наличии', color: Color(0xFF00B56A)),
+      if (product.isPriceReduced)
+        const _ProductBadge(text: 'цена снижена', color: Color(0xFFF04840)),
+      ...product.metkas
+          .where(
+            (metka) =>
+                !(product.isPriceReduced &&
+                    metka.name.toLowerCase().contains('снижен')),
+          )
+          .map(
+        (metka) => _ProductBadge(
+          text: metka.name,
+          color: _colorFromApi(
+            metka.colorBackground,
+            fallback: const Color(0xFF333333),
+          ),
+          textColor: _colorFromApi(metka.colorText, fallback: Colors.white),
+        ),
+      ),
+    ];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (var index = 0; index < badges.length; index++) ...[
+          if (index > 0) const SizedBox(height: 4),
+          badges[index],
+        ],
+      ],
+    );
+  }
+}
+
+class _ProductBadge extends StatelessWidget {
+  const _ProductBadge({
+    required this.text,
+    required this.color,
+    this.textColor = Colors.white,
+  });
+
+  final String text;
+  final Color color;
+  final Color textColor;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+    decoration: BoxDecoration(
+      color: color,
+      borderRadius: BorderRadius.circular(4),
+    ),
+    child: Text(text, style: TextStyle(color: textColor, fontSize: 12)),
+  );
+}
+
+Color _colorFromApi(String? value, {required Color fallback}) {
+  final hex = value?.trim().replaceFirst(RegExp(r'^#'), '');
+  if (hex == null || hex.length != 6) return fallback;
+
+  final rgb = int.tryParse(hex, radix: 16);
+  return rgb == null ? fallback : Color(0xFF000000 | rgb);
+}

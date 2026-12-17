@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:grodno_sto/src/core/presentation/widgets/custom_app_bar/custom_app_bar.dart';
+import 'package:grodno_sto/src/core/presentation/widgets/fullscreen_image_viewer/fullscreen_image_viewer.dart';
 import 'package:grodno_sto/src/features/main/data/models/news_model.dart';
 
 class DetailsPromotionPage extends StatelessWidget {
@@ -19,8 +20,10 @@ class DetailsPromotionPage extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (newsModel.imageUrl != null)
-                GestureDetector(
-                  onTap: () => _openImage(context),
+                FullscreenImageTap(
+                  imageProvider: CachedNetworkImageProvider(
+                    newsModel.imageUrl!,
+                  ),
                   child: ClipRRect(
                     borderRadius: const BorderRadius.vertical(
                       bottom: Radius.circular(16),
@@ -67,31 +70,4 @@ class DetailsPromotionPage extends StatelessWidget {
     );
   }
 
-  void _openImage(BuildContext context) {
-    showDialog(
-      barrierColor: Colors.black.withValues(alpha: 0.8),
-      useSafeArea: false,
-      barrierDismissible: true,
-      context: context,
-      builder: (context) => Stack(
-        children: [
-          InteractiveViewer(
-            minScale: 0.5,
-            maxScale: 4.0,
-            child: Center(
-              child: CachedNetworkImage(
-                imageUrl: newsModel.imageUrl!,
-                fit: BoxFit.contain,
-              ),
-            ),
-          ),
-          const Positioned(
-            top: 60,
-            left: 10,
-            child: CloseButton(color: Colors.white),
-          ),
-        ],
-      ),
-    );
-  }
 }

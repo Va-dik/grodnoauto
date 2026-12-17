@@ -7,10 +7,14 @@ class AppLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: SvgPicture.asset(
-        LogoPathConstant.lineAppLogoColor,
+    // AspectRatio задаёт конечную высоту там, где родитель её не ограничивает
+    // (колонка в SingleChildScrollView на экранах входа/регистрации). В шапке
+    // главной высота задана родителем, и логотип заполняет её как раньше.
+    return AspectRatio(
+      aspectRatio: 390 / 160,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: SvgPicture.asset(LogoPathConstant.lineAppLogoColor),
       ),
     );
   }

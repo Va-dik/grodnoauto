@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "612933944388",
+    "project_id": "gardi-mediakit",
+    "storage_bucket": "gardi-mediakit.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:612933944388:android:da213df92bb0ff74c76811",
+        "android_client_info": {
+          "package_name": "by.perfume.gardi"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB0CdlunZnb4xKoukpePFqaw5_bSfvOq5Q"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:612933944388:android:460a5530759326fcc76811",
+        "android_client_info": {
+          "package_name": "com.example.grodno_sto"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB0CdlunZnb4xKoukpePFqaw5_bSfvOq5Q"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
