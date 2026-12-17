@@ -22,6 +22,11 @@ class DetailsAboutCarPage extends StatelessWidget {
     return Scaffold(
       appBar: const CustomAppBar(title: null),
       body: BlocConsumer<GarageCarDetailsBloc, GarageCarDetailsState>(
+        // Эффекты только при изменении message/isDeleted: повторный
+        // loaded (например, toggle isBusy) не должен повторно показывать
+        // snackbar и повторно делать Navigator.pop.
+        listenWhen: (previous, current) =>
+            _effectOf(previous) != _effectOf(current),
         listener: (context, state) {
           state.maybeWhen(
             loaded: (_, message, _, isDeleted, _, _, _, _, _) {
@@ -48,6 +53,13 @@ class DetailsAboutCarPage extends StatelessWidget {
       ),
     );
   }
+
+  static (String?, bool) _effectOf(GarageCarDetailsState state) =>
+      state.maybeWhen(
+        loaded: (_, message, _, isDeleted, _, _, _, _, _) =>
+            (message, isDeleted),
+        orElse: () => (null, false),
+      );
 
   Future<void> _editCar(BuildContext context, GarageCar car) async {
     final input = await showDialog<GarageCarUpdateInput>(

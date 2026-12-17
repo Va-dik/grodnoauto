@@ -18,6 +18,12 @@ class SmsAuthBloc extends Bloc<SmsAuthEvent, SmsAuthState> {
   StreamSubscription<void>? _sessionExpiredSubscription;
   bool _handlingSessionExpiry = false;
 
+  // События обрабатываются конкурентно: без этих флагов двойной тап
+  // даёт два verify/logout/resend параллельно.
+  bool _verifyInFlight = false;
+  bool _logoutInFlight = false;
+  bool _resendInFlight = false;
+
   SmsAuthBloc({required this._authRepository})
     : super(const SmsAuthState.loading()) {
     // Интерцептор сообщил, что сессия мертва окончательно (401 и refresh
@@ -132,34 +138,56 @@ class SmsAuthBloc extends Bloc<SmsAuthEvent, SmsAuthState> {
     required Future<Result<AuthSession>> Function() verify,
     required Emitter<SmsAuthState> emit,
   }) async {
-    emit(const SmsAuthState.loading());
-    final result = await verify();
-    result.when(
-      success: (session) =>
-          emit(SmsAuthState.authenticated(user: session.user)),
-      failure: (message) => emit(SmsAuthState.failure(message: message)),
-    );
+    if (_verifyInFlight) return;
+    _verifyInFlight = true;
+    try {
+      emit(const SmsAuthState.loading());
+      final result = await verify();
+      result.when(
+        success: (session) =>
+            emit(SmsAuthState.authenticated(user: session.user)),
+        failure: (message) => emit(SmsAuthState.failure(message: message)),
+      );
+    } finally {
+      _verifyInFlight = false;
+    }
   }
 
   Future<void> _resendCode(
     ResendCodeRequestDto request,
     Emitter<SmsAuthState> emit,
   ) async {
-    final result = await _authRepository.resendCode(request);
-    result.when(
-      success: (_) => emit(
-        SmsAuthState.codeSent(
-          phone: request.phone,
-          isRegistration: request.type == 'registration',
+    if (_resendInFlight) return;
+    _resendInFlight = true;
+    try {
+      // Loading нужен и как индикатор запроса, и чтобы последующий
+      // codeSent не совпал с текущим состоянием: равное состояние bloc
+      // не эмитит, и страница не узнала бы об успешной повторной отправке.
+      emit(const SmsAuthState.loading());
+      final result = await _authRepository.resendCode(request);
+      result.when(
+        success: (_) => emit(
+          SmsAuthState.codeSent(
+            phone: request.phone,
+            isRegistration: request.type == 'registration',
+          ),
         ),
-      ),
-      failure: (message) => emit(SmsAuthState.failure(message: message)),
-    );
+        failure: (message) => emit(SmsAuthState.failure(message: message)),
+      );
+    } finally {
+      _resendInFlight = false;
+    }
   }
 
   Future<void> _logout(Emitter<SmsAuthState> emit) async {
-    emit(const SmsAuthState.loading());
-    await _authRepository.logout();
-    emit(const SmsAuthState.unauthenticated());
+    if (_logoutInFlight) return;
+    _logoutInFlight = true;
+    try {
+      emit(const SmsAuthState.loading());
+      await _authRepository.logout();
+      emit(const SmsAuthState.unauthenticated());
+    } finally {
+      _logoutInFlight = false;
+    }
   }
 }

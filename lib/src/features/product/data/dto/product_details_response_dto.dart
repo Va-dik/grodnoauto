@@ -16,6 +16,13 @@ bool _boolFromJson(Object? value) =>
     value == '1' ||
     (value is String && value.toLowerCase() == 'true');
 
+/// Единый толерантный парсинг bool из ответа сайта (true/1/'1'/'true'
+/// в любом регистре). Используется и DTO (fromJson), и ручным чтением
+/// `test_drive_available` в data source: generated .g.dart/.freezed.dart
+/// DTO в дереве нет, поле в DTO добавить без build_runner нельзя —
+/// после генерации флаг переедет в DTO с этим же парсером.
+bool parseProductBool(Object? value) => _boolFromJson(value);
+
 bool? _nullableBoolFromJson(Object? value) => switch (value) {
   bool flag => flag,
   num number => number != 0,

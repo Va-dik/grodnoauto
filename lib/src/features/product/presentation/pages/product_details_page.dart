@@ -104,6 +104,22 @@ class _ProductContent extends StatelessWidget {
               product: product,
               usdExchangeRate: usdExchangeRate,
             ),
+            // promo_url: как в каталоге, открывается во встроенном
+            // WebView; в карточке раньше ссылка вообще не показывалась.
+            if (product.promoUrl?.trim().isNotEmpty == true) ...[
+              const SizedBox(height: 16),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: () => const AppLinkHandler().open(
+                    context,
+                    product.promoUrl!.trim(),
+                  ),
+                  icon: const Icon(Icons.local_offer_outlined),
+                  label: const Text('Специальное предложение'),
+                ),
+              ),
+            ],
             if (product.specifications.isNotEmpty) ...[
               const SizedBox(height: 24),
               _ProductSpecsGrid(specifications: product.specifications),
@@ -215,27 +231,34 @@ class _ProductHeading extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 12),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            Text(
-              product.price == null
-                  ? 'Цена по запросу'
-                  : '${product.price!.toStringAsFixed(0)} руб.',
-              style: priceStyle?.copyWith(
-                color: product.isPriceReduced ? const Color(0xFFFF493F) : null,
-              ),
-              textAlign: TextAlign.end,
-            ),
-            if (product.originalPrice != null)
+        Flexible(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
               Text(
-                '${product.originalPrice!.toStringAsFixed(0)} руб.',
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Colors.grey,
-                  decoration: TextDecoration.lineThrough,
+                product.price == null
+                    ? 'Цена по запросу'
+                    : '${product.price!.toStringAsFixed(0)} руб.',
+                style: priceStyle?.copyWith(
+                  color: product.isPriceReduced
+                      ? const Color(0xFFFF493F)
+                      : null,
                 ),
+                textAlign: TextAlign.end,
+                maxLines: 2,
               ),
-          ],
+              if (product.originalPrice != null)
+                Text(
+                  '${product.originalPrice!.toStringAsFixed(0)} руб.',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Colors.grey,
+                    decoration: TextDecoration.lineThrough,
+                  ),
+                ),
+            ],
+          ),
         ),
       ],
     );
@@ -504,7 +527,14 @@ class _AvailabilityPriceBannerState extends State<_AvailabilityPriceBanner> {
             ),
           ),
           if (chips.isNotEmpty)
-            Wrap(spacing: 8, runSpacing: 8, children: chips),
+            Flexible(
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                alignment: WrapAlignment.end,
+                children: chips,
+              ),
+            ),
         ],
       ),
     );

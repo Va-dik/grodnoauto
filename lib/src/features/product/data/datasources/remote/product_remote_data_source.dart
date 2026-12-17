@@ -25,16 +25,17 @@ final class ProductRemoteDataSourceImpl implements ProductRemoteDataSource {
       endpoint: '${ApiUrlsConstant.product}${Uri.encodeComponent(slug)}',
       method: HttpMethodsEnum.get,
     );
-    final json = response.data as Map<String, dynamic>;
-    final data = json['data'];
-    final product = data is Map<String, dynamic> ? data['product'] : null;
-    final flag = product is Map<String, dynamic>
-        ? product['test_drive_available']
-        : null;
+    final raw = response.data;
+    if (raw is! Map<String, dynamic>) {
+      throw const FormatException('Некорректный ответ карточки товара.');
+    }
+    final data = raw['data'];
+    final product = data is Map ? data['product'] : null;
+    final flag = product is Map ? product['test_drive_available'] : null;
     return (
-      dto: ProductDetailsResponseDto.fromJson(json),
-      testDriveAvailable:
-          flag == true || flag == 1 || flag == '1' || flag == 'true',
+      dto: ProductDetailsResponseDto.fromJson(raw),
+      // Тот же толерантный парсер, что и в DTO (регистронезависимый).
+      testDriveAvailable: parseProductBool(flag),
     );
   }
 }

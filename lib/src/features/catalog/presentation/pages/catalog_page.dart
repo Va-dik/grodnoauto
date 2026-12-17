@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:grodno_sto/src/core/data/services/api_client/api_client.dart';
@@ -137,11 +139,27 @@ class _CatalogView extends StatelessWidget {
     final bloc = context.read<CatalogBloc>();
     bool isLoading(CatalogState state) =>
         state.maybeWhen(loading: () => true, orElse: () => false);
-    final loading = bloc.stream.firstWhere(isLoading);
-    final loaded = bloc.stream.firstWhere((state) => !isLoading(state));
+    final stateBefore = bloc.state;
+    var sawLoading = false;
+    final done = Completer<void>();
+    void finish() {
+      if (!done.isCompleted) done.complete();
+    }
+
+    final subscription = bloc.stream.listen((state) {
+      if (isLoading(state)) {
+        sawLoading = true;
+      } else if (sawLoading || state != stateBefore) {
+        finish();
+      }
+    });
+    // Если блок не эмитит ни loading, ни новое состояние (например,
+    // состояние совпало по равенству), спиннер не должен висеть вечно.
+    final timer = Timer(const Duration(seconds: 15), finish);
     bloc.add(const CatalogEvent.refresh());
-    await loading;
-    await loaded;
+    await done.future;
+    timer.cancel();
+    await subscription.cancel();
   }
 }
 

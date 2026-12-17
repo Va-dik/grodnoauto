@@ -23,6 +23,9 @@ final GlobalKey<NavigatorState> appNavigatorKey =
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Фоновый обработчик push регистрируем первым делом, до остальной
+  // инициализации, чтобы холодный старт по пушу его не опередил.
+  PushNotificationService.registerBackgroundHandler();
   // Push не блокирует старт: сбой Firebase обрабатывается внутри сервиса.
   unawaited(
     PushNotificationService.instance.initialize(

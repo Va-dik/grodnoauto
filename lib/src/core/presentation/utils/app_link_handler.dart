@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:grodno_sto/src/core/components/constants/api_urls/api_urls_constant.dart';
 import 'package:grodno_sto/src/core/presentation/pages/app_web_view_page.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -16,6 +15,7 @@ class AppLinkHandler {
     }
 
     if (uri.scheme == 'http' || uri.scheme == 'https') {
+      if (!context.mounted) return false;
       await Navigator.of(context).push<void>(
         MaterialPageRoute<void>(
           builder: (_) => AppWebViewPage(
@@ -52,8 +52,9 @@ class AppLinkHandler {
     final link = value.trim();
     if (link.isEmpty || link == '#') return null;
 
-    final siteRoot = Uri.parse(ApiUrlsConstant.baseApiUrl)
-        .replace(path: '/', query: null, fragment: null);
+    // Относительные веб-ссылки блоков ведут на публичный сайт,
+    // а не на API-домен (landing): страниц вида /contact-us там нет.
+    final siteRoot = Uri.parse('https://grodnoauto.by/');
     final hostPattern = RegExp(
       r'^(?:[\w-]+\.)+[a-zA-Z]{2,}(?::\d+)?(?:[/?#].*)?$',
     );
@@ -82,6 +83,7 @@ class AppLinkHandler {
   }
 
   void _showError(BuildContext context) {
+    if (!context.mounted) return;
     ScaffoldMessenger.of(
       context,
     ).showSnackBar(const SnackBar(content: Text('Не удалось открыть ссылку.')));

@@ -112,8 +112,9 @@ class SitePageBlockRenderer extends StatelessWidget {
       case 'map_block':
         return _map(context, data);
       case 'banner':
-      case 'promo':
         return _callToAction(context, data);
+      case 'promo':
+        return _promo(context, data);
       // Фактические типы блоков конструктора сайта (landing):
       // рендерим теми же виджетами, что и близкие по смыслу типы,
       // чтобы блок не терял заголовок/элементы в fallback.
@@ -199,7 +200,11 @@ class SitePageBlockRenderer extends StatelessWidget {
       child: Container(
         width: double.infinity,
         decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surfaceContainerHighest,
+          // Если фоновая картинка не загрузится, под белым текстом
+          // останется тёмный фон, а не светлый surface.
+          color: image == null
+              ? Theme.of(context).colorScheme.surfaceContainerHighest
+              : const Color(0xFF333333),
           borderRadius: BorderRadius.circular(16),
           image: image == null
               ? null
@@ -447,6 +452,7 @@ class SitePageBlockRenderer extends StatelessWidget {
                       const SitePageUrlResolver().resolveImage(item) ?? item,
                   width: 120,
                   fit: BoxFit.contain,
+                  errorWidget: (_, _, _) => const SizedBox(width: 120),
                 ),
               )
             else if (item is Map<String, dynamic>)
@@ -581,80 +587,102 @@ class SitePageBlockRenderer extends StatelessWidget {
     );
   }
 
+  Widget _linkTile(BuildContext context, Map<String, dynamic> item) {
+    final label = _firstString(item, const ['text', 'title', 'name']);
+    final link = _firstString(item, const ['link', 'url', 'href']);
+    final download = _firstString(item, const ['download']);
+    if (label == null && link == null) return const SizedBox.shrink();
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      title: renderHtml(context, label ?? link ?? ''),
+      subtitle: download == null || download == label
+          ? null
+          : Text(download),
+      trailing: link == null ? null : const Icon(Icons.chevron_right),
+      onTap: link == null
+          ? null
+          : () => const AppLinkHandler().open(context, link),
+    );
+  }
+
   Widget _linksList(BuildContext context, Map<String, dynamic> data) {
     final title = _firstString(data, const ['title', 'heading']);
-    final items = _rawItems(data, const ['items', 'links']);
+    final items = _rawItems(data, const ['items', 'links'])
+        .whereType<Map<String, dynamic>>()
+        .where(
+          (item) =>
+              _firstString(item, const ['text', 'title', 'name']) != null ||
+              _firstString(item, const ['link', 'url', 'href']) != null,
+        )
+        .toList();
+    if (title == null && items.isEmpty) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (title != null) renderHtml(context, title),
-          for (final item in items)
-            if (item is Map<String, dynamic>)
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                title: renderHtml(
-                  context,
-                  _firstString(item, const ['text', 'title', 'name']) ?? '',
-                ),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: _firstString(item, const ['link', 'url', 'href']) == null
-                    ? null
-                    : () => const AppLinkHandler().open(
-                        context,
-                        _firstString(item, const ['link', 'url', 'href'])!,
-                      ),
-              ),
+          for (final item in items) _linkTile(context, item),
         ],
       ),
     );
   }
 
   Widget _linksAccordion(BuildContext context, Map<String, dynamic> data) {
-    final groups = _rawItems(data, const ['groups']);
+    final title = _firstString(data, const ['title', 'heading', 'name']);
+    final groups = _rawItems(data, const ['groups'])
+        .whereType<Map<String, dynamic>>()
+        .toList();
+    if (title == null && groups.isEmpty) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (title != null) renderHtml(context, title),
           for (final group in groups)
-            if (group is Map<String, dynamic>)
-              ExpansionTile(
-                title: renderHtml(
-                  context,
-                  _firstString(group, const ['title', 'name', 'text']) ?? '',
-                ),
-                children: [
-                  for (final link in [
-                    ..._rawItems(group, const ['items', 'links']),
-                    for (final subgroup in _rawItems(group, const [
-                      'subgroups',
-                    ]))
-                      if (subgroup is Map<String, dynamic>)
-                        ..._rawItems(subgroup, const ['items', 'links']),
-                  ])
-                    if (link is Map<String, dynamic>)
-                      ListTile(
-                        title: renderHtml(
-                          context,
-                          _firstString(link, const ['text', 'title', 'name']) ??
-                              '',
-                        ),
-                        onTap:
-                            _firstString(link, const ['link', 'url', 'href']) ==
-                                null
-                            ? null
-                            : () => const AppLinkHandler().open(
-                                context,
-                                _firstString(link, const [
-                                  'link',
-                                  'url',
-                                  'href',
-                                ])!,
-                              ),
-                      ),
-                ],
+            ExpansionTile(
+              title: renderHtml(
+                context,
+                _firstString(group, const ['title', 'name', 'text']) ?? '',
               ),
+              children: [
+                for (final link in _rawItems(group, const ['items', 'links']))
+                  if (link is Map<String, dynamic>) _linkTile(context, link),
+                for (final subgroup in _rawItems(group, const ['subgroups']))
+                  if (subgroup is Map<String, dynamic>) ...[
+                    if (_firstString(subgroup, const [
+                          'title',
+                          'name',
+                          'text',
+                        ]) !=
+                        null)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: renderHtml(
+                            context,
+                            _firstString(subgroup, const [
+                              'title',
+                              'name',
+                              'text',
+                            ])!,
+                          ),
+                        ),
+                      ),
+                    for (final link in _rawItems(subgroup, const [
+                      'items',
+                      'links',
+                    ]))
+                      if (link is Map<String, dynamic>)
+                        Padding(
+                          padding: const EdgeInsets.only(left: 16),
+                          child: _linkTile(context, link),
+                        ),
+                  ],
+              ],
+            ),
         ],
       ),
     );
@@ -689,7 +717,7 @@ class SitePageBlockRenderer extends StatelessWidget {
             runSpacing: 12,
             children: [
               for (final item in items)
-                if (item is Map<String, dynamic>)
+                if (item is Map<String, dynamic> && !_isEmptyItem(item))
                   SizedBox(
                     width: 160,
                     child: Card(
@@ -847,26 +875,46 @@ class SitePageBlockRenderer extends StatelessWidget {
     String type,
   ) {
     final title = _firstString(data, ['title', 'heading', 'name']);
+    // Вводный текст блока (services/tiles/steps_new): раньше терялся.
+    final introText = _firstString(data, const ['text']);
+    final showPhotos = _boolValue(data['show_photos']) != false;
+    // tiles: нумерация только при show_numbers; steps_new — всегда.
+    final numbered =
+        type == 'steps_new' || _boolValue(data['show_numbers']) == true;
     final items = _rawItems(data, const [
-      'items',
-      'cards',
-      'features',
-      'services',
-      'advantages',
-      'steps',
-      'numbers',
-      'statistics',
-      'counters',
-      'benefits',
-      'contacts',
-      'list',
-    ]);
-    if (items.isEmpty && _firstString(data, ['text', 'content']) != null) {
+          'items',
+          'cards',
+          'features',
+          'services',
+          'advantages',
+          'steps',
+          'numbers',
+          'statistics',
+          'counters',
+          'benefits',
+          'contacts',
+          'list',
+        ])
+        .where((item) => !_isEmptyItem(item, showImage: showPhotos))
+        .toList();
+    if (items.isEmpty && introText != null && title == null) {
       return _text(context, data);
     }
     final promoTitle = _firstString(data, const ['promo_title']);
     final promoText = _firstString(data, const ['promo_text']);
     final finalText = _firstString(data, const ['final_text']);
+    // steps_new: картинка самого блока, если задана.
+    final blockImage = type == 'steps_new' ? _imageFrom(data) : null;
+
+    if (items.isEmpty &&
+        title == null &&
+        introText == null &&
+        promoTitle == null &&
+        promoText == null &&
+        finalText == null &&
+        blockImage == null) {
+      return const SizedBox.shrink();
+    }
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -877,8 +925,19 @@ class SitePageBlockRenderer extends StatelessWidget {
             renderHtml(context, title),
             const SizedBox(height: 8),
           ],
-          for (final item in items)
-            _itemCard(context, item, compact: type == 'numbers'),
+          if (introText != null) ...[
+            renderHtml(context, introText),
+            const SizedBox(height: 8),
+          ],
+          if (blockImage != null) _image(context, {'image': blockImage}),
+          for (var index = 0; index < items.length; index++)
+            _itemCard(
+              context,
+              items[index],
+              compact: type == 'numbers',
+              showImage: showPhotos,
+              number: numbered ? index + 1 : null,
+            ),
           if (promoTitle != null) renderHtml(context, promoTitle),
           if (promoText != null) renderHtml(context, promoText),
           if (finalText != null) renderHtml(context, finalText),
@@ -887,10 +946,36 @@ class SitePageBlockRenderer extends StatelessWidget {
     );
   }
 
+  bool _isEmptyItem(Object? rawItem, {bool showImage = true}) {
+    if (rawItem is String) return rawItem.trim().isEmpty;
+    if (rawItem is! Map<String, dynamic>) return rawItem == null;
+    return _firstString(rawItem, const [
+              'title',
+              'name',
+              'heading',
+              'question',
+              'color_name',
+            ]) ==
+            null &&
+        _firstString(rawItem, const [
+              'text',
+              'description',
+              'content',
+              'answer',
+              'value',
+              'caption',
+            ]) ==
+            null &&
+        (!showImage || _imageFrom(rawItem) == null) &&
+        _firstString(rawItem, const ['url', 'link', 'href']) == null;
+  }
+
   Widget _itemCard(
     BuildContext context,
     Object? rawItem, {
     bool compact = false,
+    bool showImage = true,
+    int? number,
   }) {
     final item = rawItem is Map<String, dynamic>
         ? rawItem
@@ -910,8 +995,13 @@ class SitePageBlockRenderer extends StatelessWidget {
       'value',
       'caption',
     ]);
-    final image = const SitePageUrlResolver().resolveImage(_imageFrom(item));
+    final image = showImage
+        ? const SitePageUrlResolver().resolveImage(_imageFrom(item))
+        : null;
     final link = _firstString(item, ['url', 'link', 'href']);
+    if (title == null && text == null && image == null && link == null) {
+      return const SizedBox.shrink();
+    }
 
     final child = Card(
       margin: const EdgeInsets.only(bottom: 8),
@@ -927,6 +1017,22 @@ class SitePageBlockRenderer extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              if (number != null) ...[
+                Container(
+                  width: 28,
+                  height: 28,
+                  alignment: Alignment.center,
+                  decoration: const BoxDecoration(
+                    color: Color(0xFFE5E9FF),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Text(
+                    '$number',
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                ),
+                const SizedBox(width: 12),
+              ],
               if (!compact && image != null) ...[
                 FullscreenImageTap(
                   imageProvider: CachedNetworkImageProvider(image),
@@ -1002,7 +1108,8 @@ class SitePageBlockRenderer extends StatelessWidget {
       'faqs',
       'accordion',
       'rows',
-    ]);
+    ]).where((item) => !_isEmptyItem(item)).toList();
+    if (items.isEmpty && title == null) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: Column(
@@ -1094,13 +1201,113 @@ class SitePageBlockRenderer extends StatelessWidget {
     );
   }
 
+  /// promo: title + text + image/images + links кнопками.
+  /// Живые поля блока: text, image, images[],
+  /// links[{name, link_type, link_target}] — раньше рендерился
+  /// только заголовок.
+  Widget _promo(BuildContext context, Map<String, dynamic> data) {
+    final title = _firstString(data, const ['title', 'heading', 'name']);
+    final text = _firstString(data, const ['text', 'description']);
+    final images = <String>[
+      if (_imageFrom(data) != null) _imageFrom(data)!,
+      for (final item in _rawItems(data, const ['images']))
+        if (item is String && item.trim().isNotEmpty)
+          item
+        else if (item is Map<String, dynamic> && _imageFrom(item) != null)
+          _imageFrom(item)!,
+    ];
+    final links = _rawItems(data, const ['links', 'buttons'])
+        .whereType<Map<String, dynamic>>()
+        .toList();
+    if (title == null && text == null && images.isEmpty && links.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (title != null) renderHtml(context, title),
+          if (text != null) ...[
+            const SizedBox(height: 8),
+            renderHtml(context, text),
+          ],
+          if (images.length == 1)
+            _image(context, {'image': images.first})
+          else if (images.length > 1)
+            _gallery(context, {'images': images}),
+          if (links.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 12,
+              runSpacing: 12,
+              children: [
+                for (final link in links) _promoLinkButton(context, link),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _promoLinkButton(
+    BuildContext context,
+    Map<String, dynamic> link,
+  ) {
+    final label = _firstString(link, const ['name', 'text', 'title', 'label']);
+    final target = _firstString(link, const [
+      'link_target',
+      'link',
+      'url',
+      'href',
+    ]);
+    final linkType = _firstString(link, const ['link_type', 'type'])
+        ?.toLowerCase();
+    if (label == null && target == null) return const SizedBox.shrink();
+    final isModal =
+        linkType != null &&
+        (linkType.contains('modal') ||
+            linkType.contains('form') ||
+            linkType.contains('ticket'));
+    final resolvedTarget = target == null
+        ? null
+        : linkType != null &&
+                (linkType.contains('phone') || linkType.contains('tel')) &&
+                !target.startsWith('tel:')
+            ? 'tel:$target'
+            : linkType != null &&
+                    (linkType.contains('mail') ||
+                        linkType.contains('email')) &&
+                    !target.startsWith('mailto:')
+                ? 'mailto:$target'
+                : target;
+    return FilledButton(
+      style: DialogActionButtonStyle.primaryFilled,
+      onPressed: isModal
+          ? () => Navigator.of(context).push<void>(
+              MaterialPageRoute<void>(
+                builder: (_) => const ServiceAppointmentPage(),
+              ),
+            )
+          : resolvedTarget == null
+              ? null
+              : () => const AppLinkHandler().open(context, resolvedTarget),
+      child: Text(label ?? 'Подробнее'),
+    );
+  }
+
   Widget _contacts(BuildContext context, Map<String, dynamic> data) {
     final title = _firstString(data, const ['title', 'heading', 'name']);
     final subtitle = _firstString(data, const ['subtitle']);
     final text = _firstString(data, const ['text', 'note']);
     final image = const SitePageUrlResolver().resolveImage(
-      _firstString(data, const ['photo', 'image', 'logo']),
+      _firstString(data, const ['photo', 'image']),
     );
+    final logo = const SitePageUrlResolver().resolveImage(
+      _firstString(data, const ['logo']),
+    );
+    final mapLink = _mapFrameSrc(data['map_frame']);
 
     String? phoneLink(String value) {
       final match = RegExp(r'\+?\d[\d\s()\-]{2,}\d').firstMatch(value);
@@ -1132,20 +1339,33 @@ class SitePageBlockRenderer extends StatelessWidget {
     }
 
     addRow('Адрес', _firstString(data, const ['address']));
-    for (final phone in _rawItems(data, const ['phones'])) {
-      final value = phone?.toString().trim();
-      if (value != null && value.isNotEmpty) {
-        addRow('Телефон', value, link: phoneLink(value));
-      }
+    final phoneValues = <String>[
+      for (final phone in _rawItems(data, const ['phones']))
+        if (phone?.toString().trim().isNotEmpty == true)
+          phone.toString().trim(),
+    ];
+    for (final value in phoneValues) {
+      addRow('Телефон', value, link: phoneLink(value));
     }
     final contact = _firstString(data, const ['contact', 'phone']);
     addRow('Контакты', contact, link: contact == null ? null : phoneLink(contact));
     final shortNumber = _firstString(data, const ['short_number']);
-    addRow(
-      'Короткий номер',
-      shortNumber,
-      link: shortNumber == null ? null : phoneLink(shortNumber),
-    );
+    // Не дублируем короткий номер, если он уже есть среди phones
+    // (например, строкой «Короткий номер: 7791»).
+    final shortDigits = shortNumber?.replaceAll(RegExp(r'\D'), '');
+    final shortAlreadyListed =
+        shortDigits != null &&
+        shortDigits.isNotEmpty &&
+        phoneValues.any(
+          (value) => value.replaceAll(RegExp(r'\D'), '').contains(shortDigits),
+        );
+    if (!shortAlreadyListed) {
+      addRow(
+        'Короткий номер',
+        shortNumber,
+        link: shortNumber == null ? null : phoneLink(shortNumber),
+      );
+    }
     for (final email in _rawItems(data, const ['emails'])) {
       final value = email?.toString().trim();
       if (value != null && value.isNotEmpty) {
@@ -1159,7 +1379,13 @@ class SitePageBlockRenderer extends StatelessWidget {
       _firstString(data, const ['work_time', 'working_hours']),
     );
 
-    if (title == null && subtitle == null && text == null && rows.isEmpty) {
+    if (title == null &&
+        subtitle == null &&
+        text == null &&
+        rows.isEmpty &&
+        image == null &&
+        logo == null &&
+        mapLink == null) {
       return const SizedBox.shrink();
     }
     return Padding(
@@ -1171,6 +1397,16 @@ class SitePageBlockRenderer extends StatelessWidget {
             Text(title, style: Theme.of(context).textTheme.titleLarge),
           if (subtitle != null)
             Text(subtitle, style: Theme.of(context).textTheme.titleMedium),
+          if (logo != null) ...[
+            const SizedBox(height: 12),
+            CachedNetworkImage(
+              imageUrl: logo,
+              height: 72,
+              fit: BoxFit.contain,
+              alignment: Alignment.centerLeft,
+              errorWidget: (_, _, _) => const SizedBox.shrink(),
+            ),
+          ],
           if (image != null) ...[
             const SizedBox(height: 12),
             ClipRRect(
@@ -1189,6 +1425,14 @@ class SitePageBlockRenderer extends StatelessWidget {
             renderHtml(context, text),
           ],
           ...rows,
+          if (mapLink != null)
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.map_outlined),
+              title: const Text('Открыть карту'),
+              trailing: const Icon(Icons.open_in_new),
+              onTap: () => const AppLinkHandler().open(context, mapLink),
+            ),
         ],
       ),
     );
@@ -1229,7 +1473,9 @@ class SitePageBlockRenderer extends StatelessWidget {
       'text',
       'description',
     ]);
-    final link = _firstString(data, ['url', 'map_url', 'link', 'href']);
+    final link =
+        _firstString(data, ['url', 'map_url', 'link', 'href']) ??
+        _mapFrameSrc(data['map_frame']);
     return Padding(
       padding: const EdgeInsets.all(16),
       child: Card(
@@ -1364,6 +1610,40 @@ class SitePageBlockRenderer extends StatelessWidget {
       return _expandableItems(context, data);
     }
     return const SizedBox.shrink();
+  }
+
+  /// Толерантный bool из данных блока: true/1/'1'/'true' (любой
+  /// регистр) -> true, false/0/'0'/'false' -> false, иначе null.
+  bool? _boolValue(Object? value) => switch (value) {
+    bool flag => flag,
+    num number => number != 0,
+    String text => switch (text.trim().toLowerCase()) {
+      'true' || '1' => true,
+      'false' || '0' => false,
+      _ => null,
+    },
+    _ => null,
+  };
+
+  /// Ссылка карты из map_frame: поле может быть голым URL или
+  /// iframe-разметкой вида <iframe src="...">. Достаём src аккуратно,
+  /// без исполнения разметки; открываем во встроенном WebView.
+  String? _mapFrameSrc(Object? raw) {
+    if (raw is! String) return null;
+    final value = raw.trim();
+    if (value.isEmpty) return null;
+    String? src;
+    if (!value.contains('<')) {
+      src = value;
+    } else {
+      src =
+          RegExp(r'''src\s*=\s*"([^"]+)"''').firstMatch(value)?.group(1) ??
+          RegExp(r"src\s*=\s*'([^']+)'").firstMatch(value)?.group(1);
+    }
+    if (src == null || src.trim().isEmpty) return null;
+    var link = src.trim().replaceAll('&amp;', '&');
+    if (link.startsWith('//')) link = 'https:$link';
+    return link;
   }
 
   String _normalizeType(String type) =>

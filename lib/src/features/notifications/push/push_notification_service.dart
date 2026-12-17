@@ -12,6 +12,7 @@ import 'package:grodno_sto/src/core/components/constants/api_urls/api_urls_const
 import 'package:grodno_sto/src/core/data/models/result_model/result.dart';
 import 'package:grodno_sto/src/core/data/services/api_client/api_client.dart';
 import 'package:grodno_sto/src/core/data/services/api_client/enum/http_method_enum.dart';
+import 'package:grodno_sto/src/features/auth/data/datasources/local_datasource/user_jwt_token_storage_impl.dart';
 import 'package:grodno_sto/src/features/auth/presentation/bloc/sms_auth_bloc.dart';
 import 'package:grodno_sto/src/features/notifications/data/datasources/remote/notification_remote_data_source.dart';
 import 'package:grodno_sto/src/features/notifications/data/repositories/notification_repository_impl.dart';
@@ -57,16 +58,63 @@ final class PushNotificationService {
 
   GlobalKey<NavigatorState>? _navigatorKey;
   Future<void>? _initializing;
+  bool _initializingInProgress = false;
   bool _firebaseReady = false;
   bool _hasAuthenticatedSession = false;
   String? _currentToken;
   String? _lastSentToken;
+  StreamSubscription<void>? _sessionExpiredSubscription;
+
+  /// Регистрировать как можно раньше в main(), до runApp и до остальной
+  /// инициализации: при холодном старте по пушу обработчик должен уже
+  /// стоять. Firebase внутри обработчика инициализируется сам.
+  static void registerBackgroundHandler() {
+    try {
+      FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
+    } catch (error, stackTrace) {
+      log(
+        'Push: background handler registration failed',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+  }
 
   /// Инициализация при старте приложения. Не блокирует старт и не падает
-  /// при сбое Firebase: пуши просто не будут работать до следующего запуска.
+  /// при сбое Firebase. Если Firebase не поднялся, следующий вызов
+  /// (например, syncToken при входе) повторяет инициализацию, а не
+  /// возвращает навсегда завершённый future первой попытки.
   Future<void> initialize({required GlobalKey<NavigatorState> navigatorKey}) {
     _navigatorKey = navigatorKey;
-    return _initializing ??= _initialize();
+    _ensureSessionExpiryListener();
+    final existing = _initializing;
+    if (existing != null && (_initializingInProgress || _firebaseReady)) {
+      return existing;
+    }
+    _initializingInProgress = true;
+    return _initializing = _initialize().whenComplete(
+      () => _initializingInProgress = false,
+    );
+  }
+
+  /// Сессия истекла через интерцептор (refresh 401/403): push-токен больше
+  /// не привязан к пользователю, onTokenRefresh не должен слать его без JWT,
+  /// а следующий вход должен перепривязать токен заново.
+  void _ensureSessionExpiryListener() {
+    if (_sessionExpiredSubscription != null) return;
+    try {
+      _sessionExpiredSubscription = UserJwtTokenStorageImpl().sessionExpired
+          .listen((_) {
+            _hasAuthenticatedSession = false;
+            _lastSentToken = null;
+          });
+    } catch (error, stackTrace) {
+      log(
+        'Push: session expiry listener failed',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
   }
 
   Future<void> _initialize() async {
@@ -159,6 +207,13 @@ final class PushNotificationService {
   /// Вызывать после успешного входа/регистрации и при checkAuth=authenticated:
   /// запрашивает разрешение и отправляет актуальный токен на сервер.
   Future<void> syncToken() async {
+    _ensureSessionExpiryListener();
+    if (!_hasAuthenticatedSession) {
+      // Новая сессия (вход после выхода/истечения): токен надо привязать
+      // к текущему пользователю заново, даже если FCM-токен тот же и
+      // unregister у предыдущего пользователя не удался.
+      _lastSentToken = null;
+    }
     _hasAuthenticatedSession = true;
     try {
       final navigatorKey = _navigatorKey;
@@ -191,7 +246,7 @@ final class PushNotificationService {
       final token =
           _currentToken ?? await FirebaseMessaging.instance.getToken();
       if (token == null || token.isEmpty) return;
-      await ApiClient()
+      final response = await ApiClient()
           .request(
             endpoint: ApiUrlsConstant.pushToken,
             method: HttpMethodsEnum.delete,
@@ -199,7 +254,7 @@ final class PushNotificationService {
             requiresAuth: true,
           )
           .timeout(const Duration(seconds: 5));
-      _lastSentToken = null;
+      _ensureSuccess(response.data);
     } catch (error, stackTrace) {
       // Эндпоинта на бэке пока нет (404) — выход из аккаунта не блокируем.
       log(
@@ -207,23 +262,35 @@ final class PushNotificationService {
         error: error,
         stackTrace: stackTrace,
       );
+    } finally {
+      // И при неудаче тоже: иначе тот же FCM-токен не перепривяжется
+      // к следующему пользователю на этом устройстве.
+      _lastSentToken = null;
     }
   }
 
   Future<void> _sendToken(String token) async {
     if (token == _lastSentToken) return;
     try {
-      await ApiClient().request(
+      final response = await ApiClient().request(
         endpoint: ApiUrlsConstant.pushToken,
         method: HttpMethodsEnum.post,
         body: {'push_token': token, 'platform': _platformName},
         requiresAuth: true,
       );
+      _ensureSuccess(response.data);
       _lastSentToken = token;
     } catch (error, stackTrace) {
       // Эндпоинта на бэке пока нет (404): токен отправим при следующем
       // входе/обновлении, когда серверная часть появится.
       log('Push: token send failed', error: error, stackTrace: stackTrace);
+    }
+  }
+
+  /// HTTP 200 с `success: false` — отказ бэка, а не успешная привязка.
+  void _ensureSuccess(Object? data) {
+    if (data is Map && data['success'] == false) {
+      throw StateError('Push token request rejected: success=false');
     }
   }
 

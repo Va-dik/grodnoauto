@@ -41,18 +41,24 @@ class MyPointsPage extends StatelessWidget {
               Row(
                 spacing: 8,
                 children: [
-                  Text(
-                    bonusBalance ?? '—',
-                    style: textTheme.displayMedium?.copyWith(
-                      color: const Color(0xFF295EFF),
-                      fontWeight: FontWeight.w800,
+                  Flexible(
+                    child: Text(
+                      bonusBalance ?? '—',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: textTheme.displayMedium?.copyWith(
+                        color: const Color(0xFF295EFF),
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
                   ),
-                  Text(
-                    'баллов доступно\nдля списания',
-                    style: textTheme.titleMedium?.copyWith(
-                      height: 1.25,
-                      fontWeight: FontWeight.w400,
+                  Flexible(
+                    child: Text(
+                      'баллов доступно\nдля списания',
+                      style: textTheme.titleMedium?.copyWith(
+                        height: 1.25,
+                        fontWeight: FontWeight.w400,
+                      ),
                     ),
                   ),
                 ],

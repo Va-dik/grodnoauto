@@ -20,6 +20,9 @@ class AppWebViewPage extends StatefulWidget {
 class _AppWebViewPageState extends State<AppWebViewPage> {
   late final WebViewController _controller;
   int _progress = 0;
+  // Системный «назад» сначала шагает по истории WebView; страницу
+  // закрываем только когда истории нет (см. _goBack).
+  bool _allowPop = false;
   String? _errorMessage;
 
   @override
@@ -69,12 +72,18 @@ class _AppWebViewPageState extends State<AppWebViewPage> {
     if (await _controller.canGoBack()) {
       await _controller.goBack();
     } else if (mounted) {
+      setState(() => _allowPop = true);
       Navigator.of(context).pop();
     }
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => PopScope(
+    canPop: _allowPop,
+    onPopInvokedWithResult: (didPop, result) {
+      if (!didPop) unawaited(_goBack());
+    },
+    child: Scaffold(
     appBar: AppBar(
       leading: IconButton(
         tooltip: 'Назад',
@@ -125,6 +134,7 @@ class _AppWebViewPageState extends State<AppWebViewPage> {
                 ),
         ),
       ],
+    ),
     ),
   );
 }

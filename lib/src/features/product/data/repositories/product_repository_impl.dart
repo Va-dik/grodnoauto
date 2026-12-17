@@ -32,9 +32,12 @@ final class ProductRepositoryImpl implements ProductRepository {
         ),
       );
     } on DioException catch (error, stackTrace) {
+      // Тело ответа целиком не логируем: там могут быть персональные
+      // данные. Достаточно статуса и сообщения.
       log(
-        'Failed to load product details',
-        error: error.response?.data,
+        'Failed to load product details '
+        '(status: ${error.response?.statusCode})',
+        error: error.message,
         stackTrace: stackTrace,
       );
       return const Result.failure(message: 'Не удалось загрузить товар.');
@@ -56,8 +59,9 @@ final class ProductRepositoryImpl implements ProductRepository {
       );
     } on DioException catch (error, stackTrace) {
       log(
-        'Failed to load NBRB USD exchange rate',
-        error: error.response?.data ?? error.message,
+        'Failed to load NBRB USD exchange rate '
+        '(status: ${error.response?.statusCode})',
+        error: error.message,
         stackTrace: stackTrace,
       );
       return const Result.failure(

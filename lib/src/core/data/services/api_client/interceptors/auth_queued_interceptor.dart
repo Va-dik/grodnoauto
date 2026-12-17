@@ -12,7 +12,10 @@ final class AuthQueuedInterceptor extends QueuedInterceptor {
   final UserJwtTokenStorageImpl _userJwtTokenStorage;
 
   /// Один refresh на все параллельные запросы, а не по одному на каждый 401.
-  Future<JwtTokenModel?>? _refreshFuture;
+  /// Второе значение результата: сессия мертва окончательно (refresh ответил
+  /// 401/403, токен удалён). При сетевой/серверной ошибке или ошибке
+  /// парсинга оно false: токен сохраняется, сессия не убивается.
+  Future<(JwtTokenModel?, bool)>? _refreshFuture;
 
   AuthQueuedInterceptor() : _userJwtTokenStorage = UserJwtTokenStorageImpl() {
     // if (kDebugMode) {
@@ -56,7 +59,9 @@ final class AuthQueuedInterceptor extends QueuedInterceptor {
     );
     log('Refreshing access token');
 
-    final refreshedJwtToken = await _refreshOnce(jwtToken.accessToken);
+    final (refreshedJwtToken, sessionDead) = await _refreshOnce(
+      jwtToken.accessToken,
+    );
 
     if (refreshedJwtToken != null) {
       // Добавление access token в заголовок запроса.
@@ -66,14 +71,25 @@ final class AuthQueuedInterceptor extends QueuedInterceptor {
       log('Auth with refresh token');
 
       return handler.next(options);
-    } else {
-      // Refresh не помог, токен уже удалён в _getRefreshedJwtToken:
+    } else if (sessionDead) {
+      // Refresh ответил 401/403, токен уже удалён в _getRefreshedJwtToken:
       // приложение должно уйти в гостевое состояние, а не остаться
       // «авторизованным» без токена.
       _userJwtTokenStorage.notifySessionExpired();
       // Создание кастомной ошибки dio.
       options.extra['tokenErrorType'] = 'ERR_UPDATE_ACCESS_TOKEN_FAILED';
       final error = DioException(requestOptions: options);
+      return handler.reject(error);
+    } else {
+      // Сеть/таймаут/5xx/ошибка парсинга при refresh: токен сохранён,
+      // сессию не убиваем, исходный запрос получает ошибку и может быть
+      // повторён позже, когда связь вернётся.
+      options.extra['tokenErrorType'] = 'ERR_TOKEN_REFRESH_UNAVAILABLE';
+      final error = DioException(
+        requestOptions: options,
+        type: DioExceptionType.connectionError,
+        error: 'ERR_TOKEN_REFRESH_UNAVAILABLE',
+      );
       return handler.reject(error);
     }
   }
@@ -108,20 +124,34 @@ final class AuthQueuedInterceptor extends QueuedInterceptor {
     // Параллельный запрос мог уже обновить токен, пока этот ждал очереди:
     // тогда просто повторяем с актуальным токеном, без второго refresh.
     final storedToken = await _userJwtTokenStorage.getJwtToken();
-    final JwtTokenModel? tokenForRetry;
+    JwtTokenModel? tokenForRetry;
+    var refreshSessionDead = false;
     if (storedToken != null &&
         storedToken.accessToken != oldAccessToken &&
         !storedToken.hasExpired) {
       tokenForRetry = storedToken;
     } else {
-      tokenForRetry = await _refreshOnce(oldAccessToken);
+      final (refreshedToken, sessionDead) = await _refreshOnce(
+        oldAccessToken,
+      );
+      tokenForRetry = refreshedToken;
+      refreshSessionDead = sessionDead;
     }
 
     if (tokenForRetry == null) {
-      // Refresh не удался, токен уже удалён: уходим в гостя.
-      log('statusCode: $statusCode, refresh failed, session expired');
-      options.extra['tokenErrorType'] = 'ERR_INVALID_ACCESS_TOKEN';
-      _userJwtTokenStorage.notifySessionExpired();
+      if (refreshSessionDead) {
+        // Refresh ответил 401/403, токен уже удалён: уходим в гостя.
+        log('statusCode: $statusCode, refresh failed, session expired');
+        options.extra['tokenErrorType'] = 'ERR_INVALID_ACCESS_TOKEN';
+        _userJwtTokenStorage.notifySessionExpired();
+      } else {
+        // Refresh не прошёл из-за сети/5xx/парсинга: токен сохранён,
+        // сессию не убиваем, запросу возвращаем исходную ошибку.
+        log(
+          'statusCode: $statusCode, refresh unavailable, session kept',
+        );
+        options.extra['tokenErrorType'] = 'ERR_TOKEN_REFRESH_UNAVAILABLE';
+      }
       return handler.next(err);
     }
 
@@ -139,7 +169,15 @@ final class AuthQueuedInterceptor extends QueuedInterceptor {
     }
   }
 
-  Future<JwtTokenModel?> _getRefreshedJwtToken(String oldAccessToken) async {
+  /// Возвращает (новый токен, сессия мертва окончательно).
+  ///
+  /// Токен удаляется только при 401/403 от refresh: сервер прямо сказал,
+  /// что сессия мертва. Сеть, таймаут, 5xx и ошибка парсинга ответа токен
+  /// не трогают — сессия на сервере может быть жива, refresh повторится
+  /// при следующем запросе.
+  Future<(JwtTokenModel?, bool)> _getRefreshedJwtToken(
+    String oldAccessToken,
+  ) async {
     final refreshUri =
         ApiUrlsConstant.baseApiUrl +
         ApiUrlsConstant.auth +
@@ -174,41 +212,74 @@ final class AuthQueuedInterceptor extends QueuedInterceptor {
       );
 
       if (response.statusCode == 200 && response.data != null) {
-        final JwtTokenModel newJwtToken = JwtTokenModel.fromJson(response.data);
+        try {
+          final JwtTokenModel newJwtToken = JwtTokenModel.fromJson(
+            response.data,
+          );
+          if (newJwtToken.accessToken.isEmpty) {
+            throw const FormatException('Refresh response has no token');
+          }
 
-        await _userJwtTokenStorage.setJwtToken(newJwtToken);
+          await _userJwtTokenStorage.setJwtToken(newJwtToken);
 
-        return newJwtToken;
+          return (newJwtToken, false);
+        } catch (error, stackTrace) {
+          // Ответ не распарсился или токен не записался: это не приговор
+          // сессии, старый токен сохраняем.
+          log(
+            'JWT refresh response could not be applied; local token kept',
+            error: error,
+            stackTrace: stackTrace,
+          );
+          return (null, false);
+        }
       }
 
-      await _performLogout();
-      return null;
+      final statusCode = response.statusCode;
+      if (statusCode == 401 || statusCode == 403) {
+        await _performLogout();
+        log(
+          'JWT refresh rejected (status: $statusCode); local token removed',
+        );
+        return (null, true);
+      }
+
+      log(
+        'JWT refresh unexpected response (status: $statusCode); '
+        'local token kept',
+      );
+      return (null, false);
     } on DioException catch (dioError) {
       final statusCode = dioError.response?.statusCode;
       final redirectLocation = dioError.response?.headers.value('location');
-      await _performLogout();
+      final sessionDead = statusCode == 401 || statusCode == 403;
+      if (sessionDead) {
+        await _performLogout();
+      }
       log(
         'JWT refresh failed '
-        '(status: $statusCode, location: ${redirectLocation ?? 'none'}, '
+        '(status: $statusCode, type: ${dioError.type}, '
+        'location: ${redirectLocation ?? 'none'}, '
         'content-type: ${dioError.response?.headers.value('content-type') ?? 'none'}, '
         'header names: ${dioError.response?.headers.map.keys.toList() ?? const []}, '
         'body: ${AuthResponseDiagnostics.summarize(dioError.response?.data)}); '
-        'local token removed',
+        '${sessionDead ? 'local token removed' : 'local token kept'}',
       );
-      return null;
+      return (null, sessionDead);
     } catch (error, stackTrace) {
-      await _performLogout();
+      // Ошибка парсинга/хранилища, а не ответ сервера о смерти сессии:
+      // токен сохраняем.
       log(
-        'Unexpected JWT refresh failure',
+        'Unexpected JWT refresh failure; local token kept',
         error: error,
         stackTrace: stackTrace,
       );
-      return null;
+      return (null, false);
     }
   }
 
   /// Refresh с дедупликацией: параллельные 401 ждут один и тот же Future.
-  Future<JwtTokenModel?> _refreshOnce(String oldAccessToken) {
+  Future<(JwtTokenModel?, bool)> _refreshOnce(String oldAccessToken) {
     return _refreshFuture ??= _getRefreshedJwtToken(oldAccessToken)
         .whenComplete(() => _refreshFuture = null);
   }

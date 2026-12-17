@@ -81,24 +81,29 @@ class ProfileNavBarPage extends StatelessWidget {
                     spacing: 16,
                     children: [
                       _ProfileAvatar(imageUrl: avatarUrl),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            profileName ??
-                                (errorMessage == null
-                                    ? 'Загрузка...'
-                                    : 'Не удалось загрузить'),
-                            style: textTheme.headlineSmall?.copyWith(
-                              fontWeight: FontWeight.w700,
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              profileName ??
+                                  (errorMessage == null
+                                      ? 'Загрузка...'
+                                      : 'Не удалось загрузить'),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: textTheme.headlineSmall?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
-                          ),
                           // Реальный баланс из профиля пользователя
                           // (bonus_balance), тот же источник, что и
                           // экран «Мои баллы». Нет данных — строку не
                           // показываем, значение не выдумываем.
                           if (bonusBalance != null)
                             RichText(
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               text: TextSpan(
                                 children: [
                                   TextSpan(
@@ -124,7 +129,8 @@ class ProfileNavBarPage extends StatelessWidget {
                                 ],
                               ),
                             ),
-                        ],
+                          ],
+                        ),
                       ),
                     ],
                   ),

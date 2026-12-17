@@ -36,9 +36,15 @@ final class CatalogCarCard extends StatelessWidget {
                   height: 200,
                   child: product.imageUrls.isEmpty
                       ? Image.asset(
-                          'assets/images/',
+                          'assets/images/car_direction_left_4x.png',
                           fit: BoxFit.contain,
                           width: double.infinity,
+                          errorBuilder: (_, _, _) => const Center(
+                            child: Icon(
+                              Icons.image_not_supported_outlined,
+                              size: 40,
+                            ),
+                          ),
                         )
                       : PhotoCarouselWidget(images: product.imageUrls),
                 ),
@@ -48,45 +54,13 @@ final class CatalogCarCard extends StatelessWidget {
                   Positioned(
                     top: 8,
                     left: 8,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        if (product.isAvailable)
-                          const _StatusBadge(
-                            text: 'в наличии',
-                            backgroundColor: Color(0xFF00B56A),
-                          ),
-                        if (product.isPriceReduced) const SizedBox(height: 4),
-                        if (product.isPriceReduced)
-                          const _StatusBadge(
-                            text: 'цена снижена',
-                            backgroundColor: Color(0xFFF04840),
-                          ),
-                        ...product.metkas
-                            .where(
-                              (metka) =>
-                                  !(product.isPriceReduced &&
-                                      metka.name.toLowerCase().contains(
-                                        'снижен',
-                                      )),
-                            )
-                            .map(
-                          (metka) => Padding(
-                            padding: const EdgeInsets.only(top: 4),
-                            child: _StatusBadge(
-                              text: metka.name,
-                              backgroundColor: _colorFromApi(
-                                metka.colorBackground,
-                                fallback: const Color(0xFF333333),
-                              ),
-                              textColor: _colorFromApi(
-                                metka.colorText,
-                                fallback: Colors.white,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
+                    right: 8,
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: _badges().take(5).toList(),
+                      ),
                     ),
                   ),
               ],
@@ -114,7 +88,7 @@ final class CatalogCarCard extends StatelessWidget {
                               ?.copyWith(height: 1.2),
                         ),
                       ),
-                      _ProductPrice(product: product),
+                      Flexible(child: _ProductPrice(product: product)),
                     ],
                   ),
                 ],
@@ -125,6 +99,44 @@ final class CatalogCarCard extends StatelessWidget {
       ),
     );
   }
+
+  /// Бейджи поверх фото: не больше пяти (см. take в build), ширина
+  /// ограничена Positioned справа — длинное имя метки перенесётся,
+  /// а не уедет за карточку.
+  List<Widget> _badges() => [
+    if (product.isAvailable)
+      const _StatusBadge(
+        text: 'в наличии',
+        backgroundColor: Color(0xFF00B56A),
+      ),
+    if (product.isPriceReduced)
+      const Padding(
+        padding: EdgeInsets.only(top: 4),
+        child: _StatusBadge(
+          text: 'цена снижена',
+          backgroundColor: Color(0xFFF04840),
+        ),
+      ),
+    for (final metka in product.metkas.where(
+      (metka) =>
+          !(product.isPriceReduced &&
+              metka.name.toLowerCase().contains('снижен')),
+    ))
+      Padding(
+        padding: const EdgeInsets.only(top: 4),
+        child: _StatusBadge(
+          text: metka.name,
+          backgroundColor: _colorFromApi(
+            metka.colorBackground,
+            fallback: const Color(0xFF333333),
+          ),
+          textColor: _colorFromApi(
+            metka.colorText,
+            fallback: Colors.white,
+          ),
+        ),
+      ),
+  ];
 
   Future<void> _openProduct(BuildContext context) async {
     final promoUrl = product.promoUrl?.trim();
@@ -163,7 +175,12 @@ class _ProductPrice extends StatelessWidget {
         : '${product.price!.toStringAsFixed(0)} руб.';
 
     if (!product.isPriceReduced || product.originalPrice == null) {
-      return Text(currentPrice, style: baseStyle);
+      return Text(
+        currentPrice,
+        style: baseStyle,
+        maxLines: 2,
+        textAlign: TextAlign.end,
+      );
     }
 
     return Column(
@@ -173,9 +190,13 @@ class _ProductPrice extends StatelessWidget {
         Text(
           currentPrice,
           style: baseStyle?.copyWith(color: const Color(0xFFFF493F)),
+          maxLines: 2,
+          textAlign: TextAlign.end,
         ),
         Text(
           '${product.originalPrice!.toStringAsFixed(0)} руб.',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
           style: Theme.of(context).textTheme.titleSmall?.copyWith(
             color: Colors.grey,
             decoration: TextDecoration.lineThrough,

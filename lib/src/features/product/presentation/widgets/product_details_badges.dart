@@ -31,14 +31,20 @@ class ProductDetailsBadges extends StatelessWidget {
       ),
     ];
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        for (var index = 0; index < badges.length; index++) ...[
-          if (index > 0) const SizedBox(height: 4),
-          badges[index],
+    // Не больше пяти бейджей и ограниченная ширина: при многих метках
+    // колонка не должна вылезать за фото, длинное имя — с ellipsis.
+    final visible = badges.take(5).toList();
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 240),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (var index = 0; index < visible.length; index++) ...[
+            if (index > 0) const SizedBox(height: 4),
+            visible[index],
+          ],
         ],
-      ],
+      ),
     );
   }
 }
@@ -61,7 +67,12 @@ class _ProductBadge extends StatelessWidget {
       color: color,
       borderRadius: BorderRadius.circular(4),
     ),
-    child: Text(text, style: TextStyle(color: textColor, fontSize: 12)),
+    child: Text(
+      text,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(color: textColor, fontSize: 12),
+    ),
   );
 }
 

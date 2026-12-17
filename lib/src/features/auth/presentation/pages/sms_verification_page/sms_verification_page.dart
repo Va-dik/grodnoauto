@@ -32,6 +32,8 @@ class _SmsVerificationPageState extends State<SmsVerificationPage> {
   Timer? _resendTimer;
   int _secondsUntilResend = _resendCooldown.inSeconds;
   bool _hasAcceptedConsent = false;
+  bool _isVerifying = false;
+  bool _isResending = false;
 
   @override
   void initState() {
@@ -47,12 +49,17 @@ class _SmsVerificationPageState extends State<SmsVerificationPage> {
 
   void _startResendCooldown() {
     _resendTimer?.cancel();
+    if (!mounted) return;
     setState(() => _secondsUntilResend = _resendCooldown.inSeconds);
     _scheduleResendTimer();
   }
 
   void _scheduleResendTimer() {
     _resendTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted) {
+        timer.cancel();
+        return;
+      }
       if (_secondsUntilResend <= 1) {
         timer.cancel();
         setState(() => _secondsUntilResend = 0);
@@ -62,9 +69,51 @@ class _SmsVerificationPageState extends State<SmsVerificationPage> {
     });
   }
 
+  String? _validateCode(String? value) {
+    final emptyError = _validator.validateEmptyText('Код', value);
+    if (emptyError != null) return emptyError;
+    final code = value?.trim() ?? '';
+    if (code.isEmpty) return 'Введите код';
+    if (!RegExp(r'^\d+$').hasMatch(code)) {
+      return 'Код должен состоять только из цифр';
+    }
+    // Точная длина кода в приложении нигде не задана, поэтому диапазон,
+    // а не одно число: верный код не отрежем, мусор не отправим.
+    if (code.length < 4 || code.length > 8) {
+      return 'Проверьте код из SMS';
+    }
+    return null;
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return BlocListener<SmsAuthBloc, SmsAuthState>(
+      listenWhen: (previous, current) => current.maybeWhen(
+        codeSent: (_, _) => true,
+        failure: (_, _) => true,
+        orElse: () => false,
+      ),
+      listener: (context, state) {
+        state.maybeWhen(
+          codeSent: (_, _) {
+            if (!_isResending) return;
+            _isResending = false;
+            // Cooldown перезапускаем только после успешной повторной
+            // отправки, а не в момент нажатия кнопки.
+            _startResendCooldown();
+          },
+          failure: (_, _) {
+            if (!mounted) return;
+            // Запрос упал: cooldown не трогаем, кнопки снова доступны.
+            setState(() {
+              _isResending = false;
+              _isVerifying = false;
+            });
+          },
+          orElse: () {},
+        );
+      },
+      child: Scaffold(
       appBar: AppBar(
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
@@ -99,8 +148,7 @@ class _SmsVerificationPageState extends State<SmsVerificationPage> {
                     prefixIcon: const Icon(Iconsax.code),
 
                     onChanged: (value) => _code = value ?? '',
-                    validator: (value) =>
-                        _validator.validateEmptyText('Код', value),
+                    validator: _validateCode,
                     useDebounce: false,
                   ),
                   Container(
@@ -129,28 +177,37 @@ class _SmsVerificationPageState extends State<SmsVerificationPage> {
                     ),
                   ),
                   Opacity(
-                    opacity: _hasAcceptedConsent ? 1 : 0.5,
+                    opacity:
+                        _hasAcceptedConsent && !_isVerifying && !_isResending
+                        ? 1
+                        : 0.5,
                     child: IgnorePointer(
-                      ignoring: !_hasAcceptedConsent,
+                      ignoring:
+                          !_hasAcceptedConsent || _isVerifying || _isResending,
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
                           padding: const EdgeInsets.symmetric(vertical: 16),
                         ),
-                        onPressed: () {
-                          if (_formKey.currentState!.validate()) {
-                            final request = VerifyCodeRequestDto(
-                              phone: widget.phone,
-                              code: _code,
-                            );
-                            context.read<SmsAuthBloc>().add(
-                              widget.isRegistration
-                                  ? SmsAuthEvent.verifyRegistration(
-                                      request: request,
-                                    )
-                                  : SmsAuthEvent.verifyLogin(request: request),
-                            );
-                          }
-                        },
+                        onPressed: _isVerifying || _isResending
+                            ? null
+                            : () {
+                                if (_formKey.currentState!.validate()) {
+                                  setState(() => _isVerifying = true);
+                                  final request = VerifyCodeRequestDto(
+                                    phone: widget.phone,
+                                    code: _code.trim(),
+                                  );
+                                  context.read<SmsAuthBloc>().add(
+                                    widget.isRegistration
+                                        ? SmsAuthEvent.verifyRegistration(
+                                            request: request,
+                                          )
+                                        : SmsAuthEvent.verifyLogin(
+                                            request: request,
+                                          ),
+                                  );
+                                }
+                              },
                         child: const Text('Продолжить'),
                       ),
                     ),
@@ -160,19 +217,24 @@ class _SmsVerificationPageState extends State<SmsVerificationPage> {
                       style: OutlinedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: 16),
                       ),
-                      onPressed: () {
-                        _startResendCooldown();
-                        context.read<SmsAuthBloc>().add(
-                          SmsAuthEvent.resendCode(
-                            request: ResendCodeRequestDto(
-                              type: widget.isRegistration
-                                  ? 'registration'
-                                  : 'login',
-                              phone: widget.phone,
-                            ),
-                          ),
-                        );
-                      },
+                      onPressed: _isResending || _isVerifying
+                          ? null
+                          : () {
+                              // Cooldown стартует в BlocListener после
+                              // успешного codeSent; при failure кнопка
+                              // останется доступной.
+                              setState(() => _isResending = true);
+                              context.read<SmsAuthBloc>().add(
+                                SmsAuthEvent.resendCode(
+                                  request: ResendCodeRequestDto(
+                                    type: widget.isRegistration
+                                        ? 'registration'
+                                        : 'login',
+                                    phone: widget.phone,
+                                  ),
+                                ),
+                              );
+                            },
                       child: const Text('Отправить код повторно'),
                     )
                   else
@@ -187,6 +249,7 @@ class _SmsVerificationPageState extends State<SmsVerificationPage> {
             ),
           ),
         ),
+      ),
       ),
     );
   }

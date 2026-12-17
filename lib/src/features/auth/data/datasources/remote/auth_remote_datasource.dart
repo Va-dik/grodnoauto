@@ -1,5 +1,6 @@
 import 'dart:developer';
 
+import 'package:dio/dio.dart';
 import 'package:grodno_sto/src/core/components/constants/api_urls/api_urls_constant.dart';
 import 'package:grodno_sto/src/core/data/services/api_client/api_client.dart';
 import 'package:grodno_sto/src/core/data/services/api_client/enum/http_method_enum.dart';
@@ -31,20 +32,22 @@ final class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
 
   @override
   Future<void> requestLoginCode(LoginRequestDto request) async {
-    await _apiClient.request(
+    final response = await _apiClient.request(
       endpoint: ApiUrlsConstant.auth + ApiUrlsConstant.signIn,
       method: HttpMethodsEnum.post,
       body: request.toJson(),
     );
+    _ensureSuccess(response);
   }
 
   @override
   Future<void> requestRegistrationCode(RegisterRequestDto request) async {
-    await _apiClient.request(
+    final response = await _apiClient.request(
       endpoint: ApiUrlsConstant.auth + ApiUrlsConstant.signUp,
       method: HttpMethodsEnum.post,
       body: request.toJson(),
     );
+    _ensureSuccess(response);
   }
 
   @override
@@ -59,7 +62,7 @@ final class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       '(status: ${response.statusCode}): '
       '${AuthResponseDiagnostics.summarize(response.data)}',
     );
-    return AuthResponseDto.fromJson(response.data as Map<String, dynamic>);
+    return AuthResponseDto.fromJson(_responseMap(response.data));
   }
 
   @override
@@ -76,16 +79,17 @@ final class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       '(status: ${response.statusCode}): '
       '${AuthResponseDiagnostics.summarize(response.data)}',
     );
-    return AuthResponseDto.fromJson(response.data as Map<String, dynamic>);
+    return AuthResponseDto.fromJson(_responseMap(response.data));
   }
 
   @override
   Future<void> resendCode(ResendCodeRequestDto request) async {
-    await _apiClient.request(
+    final response = await _apiClient.request(
       endpoint: ApiUrlsConstant.auth + ApiUrlsConstant.resendCode,
       method: HttpMethodsEnum.post,
       body: request.toJson(),
     );
+    _ensureSuccess(response);
   }
 
   @override
@@ -105,5 +109,26 @@ final class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       method: HttpMethodsEnum.post,
       requiresAuth: true,
     );
+  }
+
+  /// HTTP 200 с `success: false` — это отказ бэка (например, код не
+  /// отправлен), а не успех. Бросаем DioException с исходным ответом,
+  /// чтобы репозиторий достал из него status/message как из обычной
+  /// ошибки. Ответ без поля success считаем успехом, как раньше.
+  void _ensureSuccess(Response response) {
+    final data = response.data;
+    if (data is Map && data['success'] == false) {
+      throw DioException(
+        requestOptions: response.requestOptions,
+        response: response,
+        type: DioExceptionType.badResponse,
+      );
+    }
+  }
+
+  Map<String, dynamic> _responseMap(Object? data) {
+    if (data is Map<String, dynamic>) return data;
+    if (data is Map) return Map<String, dynamic>.from(data);
+    throw const FormatException('Auth response is not a JSON object');
   }
 }

@@ -58,12 +58,12 @@ final class ApiClient {
   }
 
   void _handleError(DioException error) {
-    if (error.response != null) {
-      log('Request failed with status code: ${error.response?.statusCode}');
-      log('Response data: ${error.response?.data}');
-      log('Failed to make request: ${error.message}');
-    } else {
-      log('Failed to make request: ${error.message}');
-    }
+    // Тело ответа не логируем: там могут быть персональные данные.
+    // Для диагностики хватает метода, пути, статуса и типа ошибки.
+    log(
+      'Request failed (method: ${error.requestOptions.method}, '
+      'path: ${error.requestOptions.path}, '
+      'status: ${error.response?.statusCode}, type: ${error.type})',
+    );
   }
 }

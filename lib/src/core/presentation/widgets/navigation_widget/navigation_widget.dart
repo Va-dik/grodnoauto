@@ -246,68 +246,6 @@ class NavigationWidget extends StatelessWidget {
                             ],
                           ),
                         ),
-                        // floatingActionButton: ExpandableFab(
-                        //   closeButtonBuilder: FloatingActionButtonBuilder(
-                        //     size: 70,
-                        //     builder: (context, onPressed, progress) =>
-                        //         FloatingActionButton(
-                        //           heroTag: null,
-                        //           backgroundColor: Colors.black,
-                        //           onPressed: onPressed,
-                        //           child: const Icon(Icons.menu, color: Colors.white),
-                        //         ),
-                        //   ),
-                        //   openButtonBuilder: FloatingActionButtonBuilder(
-                        //     size: 70,
-                        //     builder: (context, onPressed, progress) =>
-                        //         FloatingActionButton(
-                        //           heroTag: null,
-                        //           backgroundColor: Colors.black,
-                        //           onPressed: onPressed,
-                        //           child: const Icon(Icons.menu, color: Colors.white),
-                        //         ),
-                        //   ),
-                        //   distance: 70,
-                        //   type: ExpandableFabType.fan,
-                        //   children: [
-                        //     FloatingActionButton.small(
-                        //       heroTag: null,
-                        //       backgroundColor: Colors.white,
-                        //       onPressed: () {
-                        //         Navigator.push(
-                        //           context,
-                        //           MaterialPageRoute(
-                        //             builder: (context) => const FlutterLogo(),
-                        //           ),
-                        //         );
-                        //       },
-                        //       child: const Icon(
-                        //         Icons.garage_rounded,
-                        //         size: 30,
-                        //         color: Colors.black,
-                        //       ),
-                        //     ),
-                        //     FloatingActionButton.small(
-                        //       heroTag: null,
-                        //       backgroundColor: Colors.white,
-                        //       onPressed: () {
-                        //         Navigator.push(
-                        //           context,
-                        //           MaterialPageRoute(
-                        //             builder: (context) => const FlutterLogo(),
-                        //           ),
-                        //         );
-                        //       },
-                        //       child: const Icon(
-                        //         Icons.call,
-                        //         size: 30,
-                        //         color: Colors.black,
-                        //       ),
-                        //     ),
-                        //   ],
-                        // ),
-                        // floatingActionButtonLocation:
-                        //     FloatingActionButtonLocation.endFloat,
                       ),
                     ),
                   ),

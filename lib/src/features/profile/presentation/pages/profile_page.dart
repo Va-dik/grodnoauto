@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -16,7 +18,9 @@ import 'package:grodno_sto/src/features/profile/domain/entities/profile.dart';
 import 'package:grodno_sto/src/features/profile/domain/entities/profile_change_input.dart';
 import 'package:grodno_sto/src/features/profile/domain/entities/profile_consent.dart';
 import 'package:grodno_sto/src/features/profile/presentation/bloc/profile_bloc.dart';
+import 'package:grodno_sto/src/features/auth/data/datasources/local_datasource/user_jwt_token_storage_impl.dart';
 import 'package:grodno_sto/src/features/auth/presentation/bloc/sms_auth_bloc.dart';
+import 'package:grodno_sto/src/features/notifications/push/push_notification_service.dart';
 
 part '../widgets/_custom_checkbox_row.dart';
 part '../widgets/_laveled_value_row.dart';
@@ -395,8 +399,14 @@ class _ProfileViewState extends State<_ProfileView> {
     );
     if (shouldDelete != true || !context.mounted) return;
 
+    // Bloc захватываем до await: выход после удаления должен выполниться,
+    // даже если виджет к тому моменту размонтируется.
+    final authBloc = context.read<SmsAuthBloc>();
     setState(() => _isDeletingProfile = true);
     try {
+      // Push-токен отвязываем, пока аккаунт и JWT ещё живы: после
+      // удаления профиля сделать это уже нельзя.
+      await PushNotificationService.instance.unregisterToken();
       final response = await ApiClient().request(
         endpoint:
             '${ApiUrlsConstant.auth}${ApiUrlsConstant.deleteProfile}',
@@ -409,14 +419,35 @@ class _ProfileViewState extends State<_ProfileView> {
         final message = data is Map ? data['message']?.toString() : null;
         throw Exception(message ?? 'Сервер не подтвердил удаление профиля.');
       }
-      if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        AppSnackBar.custom(message: 'Профиль успешно удалён.'),
-      );
-      // Выход по существующей логике приложения: сессия очищается,
-      // UI уходит в гостевой режим.
-      context.read<SmsAuthBloc>().add(const SmsAuthEvent.logout());
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          AppSnackBar.custom(message: 'Профиль успешно удалён.'),
+        );
+      }
+      // Серверный logout уже удалённого пользователя не делаем: он ушёл
+      // бы в 401/refresh и держал UI в loading. Локальной очистки в API
+      // репозитория нет, поэтому удаляем токен напрямую и гарантированно
+      // уводим состояние из authenticated, даже если виджет размонтирован.
+      try {
+        await UserJwtTokenStorageImpl().deleteJwtToken();
+      } catch (_) {
+        // Состояние всё равно уводим в гостя ниже; мёртвый токен добьёт
+        // ближайший 401/refresh при следующем checkAuth.
+      } finally {
+        // checkAuth без токена гарантированно уходит в guest и не мигает
+        // loading поверх авторизованного UI.
+        authBloc.add(const SmsAuthEvent.checkAuth());
+      }
     } catch (error) {
+      // Удаление не состоялось, пользователь остаётся в аккаунте:
+      // возвращаем привязку push-токена, снятую перед запросом.
+      // При 401/403 сессия мертва — перепривязывать некого.
+      final statusCode = error is DioException
+          ? error.response?.statusCode
+          : null;
+      if (statusCode != 401 && statusCode != 403) {
+        unawaited(PushNotificationService.instance.syncToken());
+      }
       if (!context.mounted) return;
       String? serverMessage;
       if (error is DioException) {
