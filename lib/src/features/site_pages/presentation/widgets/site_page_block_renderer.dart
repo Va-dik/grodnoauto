@@ -170,6 +170,30 @@ class SitePageBlockRenderer extends StatelessWidget {
         color: color,
         onTapUrl: (url) => const AppLinkHandler().open(context, url),
       );
+
+  /// Тип нативной заявки из данных блока. На сайте поле называется
+  /// `ticket_type_id`; принимаем также camelCase-вариант и строковое
+  /// число. Пустое/невалидное значение означает «тип блоком не задан»:
+  /// форма тогда работает как раньше (тип по умолчанию в самой форме).
+  int? _ticketTypeId(Map<String, dynamic> data) {
+    final value = data['ticket_type_id'] ?? data['ticketTypeId'];
+    final parsed = switch (value) {
+      int value => value,
+      num value => value.toInt(),
+      String value => int.tryParse(value.trim()),
+      _ => null,
+    };
+    return parsed != null && parsed > 0 ? parsed : null;
+  }
+
+  void _openNativeForm(BuildContext context, {int? ticketTypeId}) {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => ServiceAppointmentPage(ticketTypeId: ticketTypeId),
+      ),
+    );
+  }
+
   Widget _hero(BuildContext context, Map<String, dynamic> data) {
     final image = const SitePageUrlResolver().resolveImage(_imageFrom(data));
     final title = _firstString(data, ['title', 'heading', 'name']);
@@ -181,7 +205,7 @@ class SitePageBlockRenderer extends StatelessWidget {
     final buttons = _rawItems(data, const ['buttons']);
     final hasButtonText = _firstString(data, ['button_text']) != null;
     final hasTicketButton =
-        modalText == null && !hasButtonText && data['ticket_type_id'] != null;
+        modalText == null && !hasButtonText && _ticketTypeId(data) != null;
     if (image == null &&
         title == null &&
         subtitle == null &&
@@ -273,10 +297,9 @@ class SitePageBlockRenderer extends StatelessWidget {
                 padding: const EdgeInsets.only(top: 16),
                 child: FilledButton(
                   style: DialogActionButtonStyle.primaryFilled,
-                  onPressed: () => Navigator.of(context).push<void>(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const ServiceAppointmentPage(),
-                    ),
+                  onPressed: () => _openNativeForm(
+                    context,
+                    ticketTypeId: _ticketTypeId(data),
                   ),
                   child: Text(modalText ?? 'Записаться'),
                 ),
@@ -380,10 +403,9 @@ class SitePageBlockRenderer extends StatelessWidget {
                       ctaLink == null ||
                           ctaLink.isEmpty ||
                           ctaKind?.contains('modal') == true
-                      ? () => Navigator.of(context).push<void>(
-                          MaterialPageRoute<void>(
-                            builder: (_) => const ServiceAppointmentPage(),
-                          ),
+                      ? () => _openNativeForm(
+                          context,
+                          ticketTypeId: _ticketTypeId(data),
                         )
                       : () => const AppLinkHandler().open(context, ctaLink),
                   child: Text(ctaText),
@@ -1242,7 +1264,12 @@ class SitePageBlockRenderer extends StatelessWidget {
               spacing: 12,
               runSpacing: 12,
               children: [
-                for (final link in links) _promoLinkButton(context, link),
+                for (final link in links)
+                  _promoLinkButton(
+                    context,
+                    link,
+                    fallbackTicketTypeId: _ticketTypeId(data),
+                  ),
               ],
             ),
           ],
@@ -1253,8 +1280,9 @@ class SitePageBlockRenderer extends StatelessWidget {
 
   Widget _promoLinkButton(
     BuildContext context,
-    Map<String, dynamic> link,
-  ) {
+    Map<String, dynamic> link, {
+    int? fallbackTicketTypeId,
+  }) {
     final label = _firstString(link, const ['name', 'text', 'title', 'label']);
     final target = _firstString(link, const [
       'link_target',
@@ -1285,10 +1313,9 @@ class SitePageBlockRenderer extends StatelessWidget {
     return FilledButton(
       style: DialogActionButtonStyle.primaryFilled,
       onPressed: isModal
-          ? () => Navigator.of(context).push<void>(
-              MaterialPageRoute<void>(
-                builder: (_) => const ServiceAppointmentPage(),
-              ),
+          ? () => _openNativeForm(
+              context,
+              ticketTypeId: _ticketTypeId(link) ?? fallbackTicketTypeId,
             )
           : resolvedTarget == null
               ? null
@@ -1308,6 +1335,7 @@ class SitePageBlockRenderer extends StatelessWidget {
       _firstString(data, const ['logo']),
     );
     final mapLink = _mapFrameSrc(data['map_frame']);
+    final ticketTypeId = _ticketTypeId(data);
 
     String? phoneLink(String value) {
       final match = RegExp(r'\+?\d[\d\s()\-]{2,}\d').firstMatch(value);
@@ -1385,7 +1413,8 @@ class SitePageBlockRenderer extends StatelessWidget {
         rows.isEmpty &&
         image == null &&
         logo == null &&
-        mapLink == null) {
+        mapLink == null &&
+        ticketTypeId == null) {
       return const SizedBox.shrink();
     }
     return Padding(
@@ -1425,6 +1454,15 @@ class SitePageBlockRenderer extends StatelessWidget {
             renderHtml(context, text),
           ],
           ...rows,
+          if (ticketTypeId != null) ...[
+            const SizedBox(height: 12),
+            FilledButton(
+              style: DialogActionButtonStyle.primaryFilled,
+              onPressed: () =>
+                  _openNativeForm(context, ticketTypeId: ticketTypeId),
+              child: const Text('Оставить заявку'),
+            ),
+          ],
           if (mapLink != null)
             ListTile(
               contentPadding: EdgeInsets.zero,
@@ -1533,9 +1571,10 @@ class SitePageBlockRenderer extends StatelessWidget {
     );
   }
 
-  /// form: нативная форма приложения (запись на СТО), как кнопка
-  /// формы на сайте. Тип заявки из блока API не передаёт в форму —
-  /// открываем существующий экран записи.
+  /// form: нативная форма приложения, как кнопка формы на сайте.
+  /// `ticket_type_id` блока пробрасываем в форму: при отправке он
+  /// уйдёт в API полем `type` создания заявки. Если типа в блоке нет,
+  /// форма сохраняет прежнее поведение (тип по умолчанию).
   Widget _formBlock(BuildContext context, Map<String, dynamic> data) {
     final title = _firstString(data, const ['title', 'heading']);
     return Padding(
@@ -1547,10 +1586,9 @@ class SitePageBlockRenderer extends StatelessWidget {
           const SizedBox(height: 12),
           FilledButton(
             style: DialogActionButtonStyle.primaryFilled,
-            onPressed: () => Navigator.of(context).push<void>(
-              MaterialPageRoute<void>(
-                builder: (_) => const ServiceAppointmentPage(),
-              ),
+            onPressed: () => _openNativeForm(
+              context,
+              ticketTypeId: _ticketTypeId(data),
             ),
             child: const Text('Оставить заявку'),
           ),

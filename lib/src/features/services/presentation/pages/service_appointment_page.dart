@@ -22,9 +22,18 @@ import 'package:grodno_sto/src/features/services/presentation/bloc/services_bloc
 import 'package:grodno_sto/src/features/site_settings/presentation/widgets/site_settings_call_button.dart';
 
 class ServiceAppointmentPage extends StatelessWidget {
-  const ServiceAppointmentPage({super.key, this.selectedCar});
+  const ServiceAppointmentPage({
+    super.key,
+    this.selectedCar,
+    this.ticketTypeId,
+  });
 
   final GarageCar? selectedCar;
+
+  /// Тип нативной заявки из блока конструктора (`ticket_type_id`).
+  /// Если блок тип не задал, сохраняется прежнее поведение экрана:
+  /// запись на СТО (тип 6 в API).
+  final int? ticketTypeId;
 
   @override
   Widget build(BuildContext context) {
@@ -66,15 +75,22 @@ class ServiceAppointmentPage extends StatelessWidget {
           )..add(const ProfileEvent.load()),
         ),
       ],
-      child: _ServiceAppointmentForm(selectedCar: selectedCar),
+      child: _ServiceAppointmentForm(
+        selectedCar: selectedCar,
+        ticketTypeId: ticketTypeId,
+      ),
     );
   }
 }
 
 class _ServiceAppointmentForm extends StatefulWidget {
-  const _ServiceAppointmentForm({required this.selectedCar});
+  const _ServiceAppointmentForm({
+    required this.selectedCar,
+    required this.ticketTypeId,
+  });
 
   final GarageCar? selectedCar;
+  final int? ticketTypeId;
 
   @override
   State<_ServiceAppointmentForm> createState() =>
@@ -121,7 +137,7 @@ class _ServiceAppointmentFormState extends State<_ServiceAppointmentForm> {
     context.read<OrdersBloc>().add(
       OrdersEvent.createOrder(
         CreateOrderInput(
-          type: 6,
+          type: widget.ticketTypeId ?? 6,
           shopId: shop.id,
           carId: widget.selectedCar?.id,
           name: _nameController.text.trim(),
