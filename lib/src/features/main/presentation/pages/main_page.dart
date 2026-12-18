@@ -57,7 +57,7 @@ class MainPage extends StatelessWidget {
                           apiClient: ApiClient(),
                         ),
                       ),
-                      onPressed: (GarageCar car) => Navigator.push<void>(
+                      onPressed: (GarageCar? car) => Navigator.push<void>(
                         context,
                         MaterialPageRoute<void>(
                           builder: (_) =>

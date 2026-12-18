@@ -13,7 +13,7 @@ class ServiceRequestBanner extends StatelessWidget {
   });
 
   final GarageRepository garageRepository;
-  final ValueChanged<GarageCar> onPressed;
+  final ValueChanged<GarageCar?> onPressed;
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +29,7 @@ class ServiceRequestBanner extends StatelessWidget {
 class _ServiceRequestBannerView extends StatefulWidget {
   const _ServiceRequestBannerView({required this.onPressed});
 
-  final ValueChanged<GarageCar> onPressed;
+  final ValueChanged<GarageCar?> onPressed;
 
   @override
   State<_ServiceRequestBannerView> createState() =>
@@ -67,6 +67,12 @@ class _ServiceRequestBannerViewState extends State<_ServiceRequestBannerView> {
           error: (message) => message,
           orElse: () => null,
         );
+        // Гараж загрузился и пуст: одна кнопка записи на всю ширину,
+        // форма открывается без автомобиля. Во время загрузки и при
+        // ошибке вид прежний (спиннер / повтор), кнопка не мелькает.
+        final isLoadedEmpty =
+            state.maybeWhen(loaded: (_) => true, orElse: () => false) &&
+            cars.isEmpty;
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -75,87 +81,116 @@ class _ServiceRequestBannerViewState extends State<_ServiceRequestBannerView> {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  CupertinoButton(
-                    sizeStyle: CupertinoButtonSize.large,
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    borderRadius: const BorderRadius.horizontal(
-                      left: Radius.circular(16),
-                    ),
-                    onPressed: carToBook == null
-                        ? null
-                        : () => widget.onPressed(carToBook),
-                    color: const Color(0xFF295EFF),
-                    child: Text(
-                      'Записаться\nна СТО',
-                      style: Theme.of(context).textTheme.headlineMedium
-                          ?.copyWith(
-                            color: cars.isEmpty
-                                ? const Color.fromARGB(255, 193, 192, 192)
-                                : const Color.fromARGB(255, 255, 255, 255),
-                            fontWeight: FontWeight.w700,
-                          ),
-                    ),
-                  ),
-                  Expanded(
-                    child: Container(
-                      decoration: const BoxDecoration(
-                        color: Color(0xFF1E1E1E),
-                        borderRadius: BorderRadius.horizontal(
-                          right: Radius.circular(16),
+                  if (isLoadedEmpty)
+                    Expanded(
+                      child: CupertinoButton(
+                        sizeStyle: CupertinoButtonSize.large,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 24,
+                        ),
+                        borderRadius: BorderRadius.circular(16),
+                        onPressed: () => widget.onPressed(null),
+                        color: const Color(0xFF295EFF),
+                        child: Text(
+                          'Записаться на СТО',
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.headlineMedium
+                              ?.copyWith(
+                                color: const Color.fromARGB(
+                                  255,
+                                  255,
+                                  255,
+                                  255,
+                                ),
+                                fontWeight: FontWeight.w700,
+                              ),
                         ),
                       ),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 12,
+                    )
+                  else ...[
+                    CupertinoButton(
+                      sizeStyle: CupertinoButtonSize.large,
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      borderRadius: const BorderRadius.horizontal(
+                        left: Radius.circular(16),
                       ),
-                      child: isLoading
-                          ? const Center(
-                              child: SizedBox(
-                                width: 20,
-                                height: 20,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
+                      onPressed: carToBook == null
+                          ? null
+                          : () => widget.onPressed(carToBook),
+                      color: const Color(0xFF295EFF),
+                      child: Text(
+                        'Записаться\nна СТО',
+                        style: Theme.of(context).textTheme.headlineMedium
+                            ?.copyWith(
+                              color: cars.isEmpty
+                                  ? const Color.fromARGB(255, 193, 192, 192)
+                                  : const Color.fromARGB(255, 255, 255, 255),
+                              fontWeight: FontWeight.w700,
+                            ),
+                      ),
+                    ),
+                    Expanded(
+                      child: Container(
+                        decoration: const BoxDecoration(
+                          color: Color(0xFF1E1E1E),
+                          borderRadius: BorderRadius.horizontal(
+                            right: Radius.circular(16),
+                          ),
+                        ),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 12,
+                        ),
+                        child: isLoading
+                            ? const Center(
+                                child: SizedBox(
+                                  width: 20,
+                                  height: 20,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              )
+                            : selectedCar == null
+                            ? Align(
+                                alignment: Alignment.centerLeft,
+                                child: Text(
+                                  'Нет автомобилей в гараже',
+                                  style: Theme.of(context).textTheme.bodyLarge
+                                      ?.copyWith(color: Colors.white),
+                                ),
+                              )
+                            : DropdownButton<GarageCar>(
+                                value: selectedCar,
+                                isExpanded: true,
+                                underline: const SizedBox(),
+                                dropdownColor: const Color(0xFF1E1E1E),
+                                icon: const Icon(
+                                  Icons.keyboard_arrow_down_rounded,
                                   color: Colors.white,
                                 ),
+                                selectedItemBuilder: (context) => cars
+                                    .map((car) => _SelectedCarLabel(car: car))
+                                    .toList(),
+                                items: cars
+                                    .map(
+                                      (car) => DropdownMenuItem<GarageCar>(
+                                        value: car,
+                                        child: _CarMenuItem(car: car),
+                                      ),
+                                    )
+                                    .toList(),
+                                onChanged: (car) {
+                                  if (car != null) {
+                                    setState(() => _selectedCarId = car.id);
+                                  }
+                                },
                               ),
-                            )
-                          : selectedCar == null
-                          ? Align(
-                              alignment: Alignment.centerLeft,
-                              child: Text(
-                                'Нет автомобилей в гараже',
-                                style: Theme.of(context).textTheme.bodyLarge
-                                    ?.copyWith(color: Colors.white),
-                              ),
-                            )
-                          : DropdownButton<GarageCar>(
-                              value: selectedCar,
-                              isExpanded: true,
-                              underline: const SizedBox(),
-                              dropdownColor: const Color(0xFF1E1E1E),
-                              icon: const Icon(
-                                Icons.keyboard_arrow_down_rounded,
-                                color: Colors.white,
-                              ),
-                              selectedItemBuilder: (context) => cars
-                                  .map((car) => _SelectedCarLabel(car: car))
-                                  .toList(),
-                              items: cars
-                                  .map(
-                                    (car) => DropdownMenuItem<GarageCar>(
-                                      value: car,
-                                      child: _CarMenuItem(car: car),
-                                    ),
-                                  )
-                                  .toList(),
-                              onChanged: (car) {
-                                if (car != null) {
-                                  setState(() => _selectedCarId = car.id);
-                                }
-                              },
-                            ),
+                      ),
                     ),
-                  ),
+                  ],
                 ],
               ),
             ),
