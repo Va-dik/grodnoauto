@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:developer';
+import 'dart:ui';
 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -22,13 +23,130 @@ import 'package:grodno_sto/src/features/notifications/presentation/pages/notific
 /// изоляте, когда приложение свёрнуто или закрыто. Уведомление с
 /// notification-payload система показывает сама, здесь только инициализация
 /// Firebase, чтобы плагин мог обработать сообщение.
+const String _expectedIosBundleId = 'by.grodnoauto.app';
+const String _pushChannelId = 'grodno_notifications';
+const String _pushChannelName = 'Уведомления';
+const String _pushChannelDescription =
+    'Уведомления Гродноавтосервиса: заявки, акции и бонусы';
+
+/// Инициализация Firebase с защитой от чужих/неполных конфигов.
+///
+/// Пока клиент не дал настоящие google-services.json и
+/// GoogleService-Info.plist, push просто выключен: приложение обязано
+/// собираться, запускаться и работать без него. На Android плагин
+/// google-services применяется в Gradle только при совпадении package
+/// name, поэтому здесь initializeApp() честно упадёт и будет пойман.
+/// На iOS дополнительно сверяем bundle id из plist: чужой конфиг мог
+/// успешно поднять Firebase чужого проекта.
+Future<bool> _initializeFirebase() async {
+  try {
+    final app = Firebase.apps.isEmpty
+        ? await Firebase.initializeApp()
+        : Firebase.app();
+    final iosBundleId = app.options.iosBundleId;
+    if (defaultTargetPlatform == TargetPlatform.iOS &&
+        iosBundleId != null &&
+        iosBundleId.isNotEmpty &&
+        iosBundleId != _expectedIosBundleId) {
+      log(
+        'Push: Firebase config bundle id mismatch '
+        '($iosBundleId != $_expectedIosBundleId), push disabled',
+      );
+      await app.delete();
+      return false;
+    }
+    return true;
+  } catch (error, stackTrace) {
+    log('Push: Firebase init failed', error: error, stackTrace: stackTrace);
+    return false;
+  }
+}
+
+NotificationDetails _pushNotificationDetails() {
+  return const NotificationDetails(
+    android: AndroidNotificationDetails(
+      _pushChannelId,
+      _pushChannelName,
+      channelDescription: _pushChannelDescription,
+      importance: Importance.high,
+      priority: Priority.high,
+      icon: '@mipmap/ic_launcher',
+    ),
+    iOS: DarwinNotificationDetails(
+      presentAlert: true,
+      presentBadge: true,
+      presentSound: true,
+    ),
+  );
+}
+
+String _pushPayload(Map<String, dynamic> data) {
+  return jsonEncode(
+    data.map((key, value) => MapEntry(key, value.toString())),
+  );
+}
+
+Future<void> _showLocalPush(
+  FlutterLocalNotificationsPlugin plugin,
+  RemoteMessage message,
+) async {
+  final title =
+      message.notification?.title ?? message.data['title']?.toString();
+  final body =
+      message.notification?.body ??
+      message.data['body']?.toString() ??
+      message.data['message']?.toString();
+  if ((title == null || title.isEmpty) && (body == null || body.isEmpty)) {
+    return;
+  }
+  final idSource = message.messageId ?? '$title|$body|${message.sentTime}';
+  final id = idSource.hashCode & 0x7fffffff;
+  await plugin.show(
+    id == 0 ? 1 : id,
+    title,
+    body,
+    _pushNotificationDetails(),
+    payload: _pushPayload(message.data),
+  );
+}
+
 @pragma('vm:entry-point')
 Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   try {
-    await Firebase.initializeApp();
+    DartPluginRegistrant.ensureInitialized();
+    if (!await _initializeFirebase()) return;
+
+    // Сообщение с notification-payload система показывает сама.
+    // Data-only сообщение в фоне/закрытом состоянии иначе потеряется,
+    // поэтому показываем его локальным уведомлением.
+    if (message.notification != null) return;
+    final plugin = FlutterLocalNotificationsPlugin();
+    await plugin.initialize(
+      const InitializationSettings(
+        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+        iOS: DarwinInitializationSettings(
+          requestAlertPermission: false,
+          requestBadgePermission: false,
+          requestSoundPermission: false,
+        ),
+      ),
+    );
+    await plugin
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >()
+        ?.createNotificationChannel(
+          const AndroidNotificationChannel(
+            _pushChannelId,
+            _pushChannelName,
+            description: _pushChannelDescription,
+            importance: Importance.high,
+          ),
+        );
+    await _showLocalPush(plugin, message);
   } catch (error, stackTrace) {
     log(
-      'Push: background Firebase init failed',
+      'Push: background handler failed',
       error: error,
       stackTrace: stackTrace,
     );
@@ -48,10 +166,9 @@ final class PushNotificationService {
 
   static final PushNotificationService instance = PushNotificationService._();
 
-  static const String _channelId = 'grodno_notifications';
-  static const String _channelName = 'Уведомления';
-  static const String _channelDescription =
-      'Уведомления Гродноавтосервиса: заявки, акции и бонусы';
+  static const String _channelId = _pushChannelId;
+  static const String _channelName = _pushChannelName;
+  static const String _channelDescription = _pushChannelDescription;
 
   final FlutterLocalNotificationsPlugin _localNotifications =
       FlutterLocalNotificationsPlugin();
@@ -64,6 +181,11 @@ final class PushNotificationService {
   String? _currentToken;
   String? _lastSentToken;
   StreamSubscription<void>? _sessionExpiredSubscription;
+  bool _fcmListenersRegistered = false;
+  bool _launchDetailsHandled = false;
+  Future<void>? _syncTokenFuture;
+  Future<void>? _sendTokenFuture;
+  String? _sendingToken;
 
   /// Регистрировать как можно раньше в main(), до runApp и до остальной
   /// инициализации: при холодном старте по пушу обработчик должен уже
@@ -118,12 +240,7 @@ final class PushNotificationService {
   }
 
   Future<void> _initialize() async {
-    try {
-      await Firebase.initializeApp();
-      _firebaseReady = true;
-    } catch (error, stackTrace) {
-      log('Push: Firebase init failed', error: error, stackTrace: stackTrace);
-    }
+    _firebaseReady = await _initializeFirebase();
 
     try {
       await _initializeLocalNotifications();
@@ -138,6 +255,7 @@ final class PushNotificationService {
     if (!_firebaseReady) return;
 
     try {
+      await FirebaseMessaging.instance.setAutoInitEnabled(true);
       FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
       // Foreground показываем сами локальным уведомлением, поэтому
       // системный показ на iOS отключаем, чтобы не было дублей.
@@ -147,16 +265,38 @@ final class PushNotificationService {
             badge: false,
             sound: false,
           );
-      FirebaseMessaging.onMessage.listen(_showForegroundNotification);
-      FirebaseMessaging.onMessageOpenedApp.listen(
-        (message) => unawaited(_openFromData(message.data)),
-      );
-      FirebaseMessaging.instance.onTokenRefresh.listen((token) {
-        _currentToken = token;
-        if (_hasAuthenticatedSession) {
-          unawaited(_sendToken(token));
-        }
-      });
+      if (!_fcmListenersRegistered) {
+        _fcmListenersRegistered = true;
+        FirebaseMessaging.onMessage.listen(
+          _showForegroundNotification,
+          onError: (Object error, StackTrace stackTrace) => log(
+            'Push: foreground stream failed',
+            error: error,
+            stackTrace: stackTrace,
+          ),
+        );
+        FirebaseMessaging.onMessageOpenedApp.listen(
+          (message) => unawaited(_openFromData(message.data)),
+          onError: (Object error, StackTrace stackTrace) => log(
+            'Push: opened-app stream failed',
+            error: error,
+            stackTrace: stackTrace,
+          ),
+        );
+        FirebaseMessaging.instance.onTokenRefresh.listen(
+          (token) {
+            _currentToken = token;
+            if (_hasAuthenticatedSession) {
+              unawaited(_sendToken(token));
+            }
+          },
+          onError: (Object error, StackTrace stackTrace) => log(
+            'Push: token refresh stream failed',
+            error: error,
+            stackTrace: stackTrace,
+          ),
+        );
+      }
 
       final initialMessage = await FirebaseMessaging.instance
           .getInitialMessage();
@@ -202,11 +342,34 @@ final class PushNotificationService {
             importance: Importance.high,
           ),
         );
+
+    // Холодный старт тапом по локальному уведомлению (foreground-push,
+    // показанный нами самими): FCM getInitialMessage его не отдаёт.
+    if (!_launchDetailsHandled) {
+      _launchDetailsHandled = true;
+      final launchDetails = await _localNotifications
+          .getNotificationAppLaunchDetails();
+      final response = launchDetails?.notificationResponse;
+      if (launchDetails?.didNotificationLaunchApp == true &&
+          response != null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          unawaited(_openFromPayload(response.payload));
+        });
+      }
+    }
   }
 
   /// Вызывать после успешного входа/регистрации и при checkAuth=authenticated:
   /// запрашивает разрешение и отправляет актуальный токен на сервер.
-  Future<void> syncToken() async {
+  Future<void> syncToken() {
+    final existing = _syncTokenFuture;
+    if (existing != null) return existing;
+    return _syncTokenFuture = _syncTokenOnce().whenComplete(
+      () => _syncTokenFuture = null,
+    );
+  }
+
+  Future<void> _syncTokenOnce() async {
     _ensureSessionExpiryListener();
     if (!_hasAuthenticatedSession) {
       // Новая сессия (вход после выхода/истечения): токен надо привязать
@@ -220,14 +383,42 @@ final class PushNotificationService {
       if (navigatorKey != null) {
         await initialize(navigatorKey: navigatorKey);
       }
-      if (!_firebaseReady) return;
+      if (!_firebaseReady || !_hasAuthenticatedSession) return;
 
-      await FirebaseMessaging.instance.requestPermission(
+      final settings = await FirebaseMessaging.instance.requestPermission(
         alert: true,
         badge: true,
         sound: true,
       );
-      final token = await FirebaseMessaging.instance.getToken();
+      // Android 13+: разрешение на показ локальных уведомлений.
+      await _localNotifications
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >()
+          ?.requestNotificationsPermission();
+      if (settings.authorizationStatus == AuthorizationStatus.denied) {
+        log('Push: notification permission denied');
+      }
+
+      // iOS: FCM-токен нельзя получить, пока APNs не выдал свой токен.
+      // После вставки клиентских данных (APNs-ключ в Firebase) это
+      // обычно мгновенно, но на первом запуске возможна задержка.
+      if (defaultTargetPlatform == TargetPlatform.iOS) {
+        String? apnsToken;
+        for (var attempt = 0; attempt < 10; attempt++) {
+          apnsToken = await FirebaseMessaging.instance.getAPNSToken();
+          if (apnsToken != null && apnsToken.isNotEmpty) break;
+          await Future<void>.delayed(const Duration(milliseconds: 500));
+        }
+        if (apnsToken == null || apnsToken.isEmpty) {
+          log('Push: APNs token is not available yet');
+          return;
+        }
+      }
+
+      final token = await FirebaseMessaging.instance.getToken().timeout(
+        const Duration(seconds: 10),
+      );
       if (token == null || token.isEmpty) return;
       _currentToken = token;
       await _sendToken(token);
@@ -242,9 +433,17 @@ final class PushNotificationService {
   Future<void> unregisterToken() async {
     _hasAuthenticatedSession = false;
     try {
-      if (!_firebaseReady) return;
+      // Если привязка токена ещё летит на сервер, DELETE должен уйти
+      // после неё, иначе POST может приземлиться позже и снова
+      // привязать устройство к вышедшему пользователю.
+      await _sendTokenFuture?.timeout(const Duration(seconds: 2));
       final token =
-          _currentToken ?? await FirebaseMessaging.instance.getToken();
+          _currentToken ??
+          (_firebaseReady
+              ? await FirebaseMessaging.instance.getToken().timeout(
+                  const Duration(seconds: 5),
+                )
+              : null);
       if (token == null || token.isEmpty) return;
       final response = await ApiClient()
           .request(
@@ -269,17 +468,35 @@ final class PushNotificationService {
     }
   }
 
-  Future<void> _sendToken(String token) async {
-    if (token == _lastSentToken) return;
+  Future<void> _sendToken(String token) {
+    if (token == _lastSentToken) return Future<void>.value();
+    final existing = _sendTokenFuture;
+    if (existing != null && _sendingToken == token) return existing;
+    _sendingToken = token;
+    return _sendTokenFuture = _sendTokenOnce(token).whenComplete(() {
+      if (_sendingToken == token) {
+        _sendingToken = null;
+        _sendTokenFuture = null;
+      }
+    });
+  }
+
+  Future<void> _sendTokenOnce(String token) async {
     try {
-      final response = await ApiClient().request(
-        endpoint: ApiUrlsConstant.pushToken,
-        method: HttpMethodsEnum.post,
-        body: {'push_token': token, 'platform': _platformName},
-        requiresAuth: true,
-      );
+      final response = await ApiClient()
+          .request(
+            endpoint: ApiUrlsConstant.pushToken,
+            method: HttpMethodsEnum.post,
+            body: {'push_token': token, 'platform': _platformName},
+            requiresAuth: true,
+          )
+          .timeout(const Duration(seconds: 10));
       _ensureSuccess(response.data);
-      _lastSentToken = token;
+      // Сессия могла смениться, пока запрос летел: не помечаем токен
+      // привязанным, если пользователь уже вышел.
+      if (_hasAuthenticatedSession) {
+        _lastSentToken = token;
+      }
     } catch (error, stackTrace) {
       // Эндпоинта на бэке пока нет (404): токен отправим при следующем
       // входе/обновлении, когда серверная часть появится.
@@ -302,39 +519,7 @@ final class PushNotificationService {
 
   Future<void> _showForegroundNotification(RemoteMessage message) async {
     try {
-      final title =
-          message.notification?.title ?? message.data['title']?.toString();
-      final body =
-          message.notification?.body ??
-          message.data['body']?.toString() ??
-          message.data['message']?.toString();
-      if ((title == null || title.isEmpty) && (body == null || body.isEmpty)) {
-        return;
-      }
-      final id = message.hashCode & 0x7fffffff;
-      await _localNotifications.show(
-        id == 0 ? 1 : id,
-        title,
-        body,
-        const NotificationDetails(
-          android: AndroidNotificationDetails(
-            _channelId,
-            _channelName,
-            channelDescription: _channelDescription,
-            importance: Importance.high,
-            priority: Priority.high,
-            icon: '@mipmap/ic_launcher',
-          ),
-          iOS: DarwinNotificationDetails(
-            presentAlert: true,
-            presentBadge: true,
-            presentSound: true,
-          ),
-        ),
-        payload: jsonEncode(
-          message.data.map((key, value) => MapEntry(key, value.toString())),
-        ),
-      );
+      await _showLocalPush(_localNotifications, message);
     } catch (error, stackTrace) {
       log(
         'Push: foreground notification failed',

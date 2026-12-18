@@ -1,10 +1,42 @@
 plugins {
     id "com.android.application"
     // START: FlutterFire Configuration
-    id 'com.google.gms.google-services'
+    // Плагин только объявляем: применим ниже условно. Пока клиент не дал
+    // настоящий google-services.json для by.grodnoauto.app, в репозитории
+    // лежит чужой конфиг, и безусловное применение плагина роняет сборку.
+    id 'com.google.gms.google-services' apply false
     // END: FlutterFire Configuration
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id "dev.flutter.flutter-gradle-plugin"
+}
+
+// Push включается сам, как только клиентский google-services.json с
+// package_name by.grodnoauto.app ляжет в android/app/: тогда плагин
+// применится и Firebase инициализируется из него без правок кода.
+// До этого приложение собирается и работает без push (инициализация
+// Firebase в Dart-коде честно падает в catch и отключает push).
+def googleServicesFile = file('google-services.json')
+def hasMatchingGoogleServices = false
+if (googleServicesFile.exists()) {
+    try {
+        def googleServicesConfig =
+            new groovy.json.JsonSlurper().parse(googleServicesFile)
+        hasMatchingGoogleServices = googleServicesConfig.client?.any { client ->
+            client.client_info?.android_client_info?.package_name ==
+                'by.grodnoauto.app'
+        } ?: false
+    } catch (Exception e) {
+        logger.warn("Push disabled: cannot parse google-services.json: ${e.message}")
+    }
+}
+if (hasMatchingGoogleServices) {
+    apply plugin: 'com.google.gms.google-services'
+} else {
+    logger.warn(
+        'Push disabled: google-services.json has no client for ' +
+        'by.grodnoauto.app; replace it with the client Firebase config ' +
+        'to enable push.'
+    )
 }
 
 // Релизная подпись: android/key.properties (не коммитится, см. key.properties.example).
