@@ -156,63 +156,69 @@ class NavigationWidget extends StatelessWidget {
                                             page.unreadCount,
                                         orElse: () => 0,
                                       );
-                                return BottomBar(
-                                  onTap: (value) =>
-                                      context.read<NavigationBloc>().add(
-                                        NavigationEvent.changePage(
-                                          pageIndex: value,
-                                        ),
-                                      ),
-                                  selectedIndex: navigation.currentPage,
-                                  itemPadding: const EdgeInsets.symmetric(
-                                    vertical: 10,
-                                    horizontal: 4,
+                                return Padding(
+                                  // Боковые отступы: крайние иконки и подписи не впритык к краям.
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 16,
                                   ),
-                                  items: [
-                                    const BottomBarItem(
-                                      icon: Icon(Icons.home),
-                                      title: Text('Главная'),
-                                      activeColor: Colors.black,
-                                      backgroundColorOpacity: 1,
-                                      activeIconColor: Colors.white,
-                                      activeTitleColor: Colors.white,
+                                  child: BottomBar(
+                                    onTap: (value) =>
+                                        context.read<NavigationBloc>().add(
+                                          NavigationEvent.changePage(
+                                            pageIndex: value,
+                                          ),
+                                        ),
+                                    selectedIndex: navigation.currentPage,
+                                    itemPadding: const EdgeInsets.symmetric(
+                                      vertical: 10,
+                                      horizontal: 4,
                                     ),
-                                    const BottomBarItem(
-                                      icon: Icon(Icons.list),
-                                      title: Text('Каталог'),
-                                      activeColor: Colors.black,
-                                      backgroundColorOpacity: 1,
-                                      activeIconColor: Colors.white,
-                                      activeTitleColor: Colors.white,
-                                    ),
-                                    const BottomBarItem(
-                                      icon: Icon(Icons.assignment_outlined),
-                                      title: Text('Заявки'),
-                                      activeColor: Colors.black,
-                                      backgroundColorOpacity: 1,
-                                      activeIconColor: Colors.white,
-                                      activeTitleColor: Colors.white,
-                                    ),
-                                    BottomBarItem(
-                                      icon: _iconWithCount(
-                                        Icons.notifications_outlined,
-                                        unreadCount,
+                                    items: [
+                                      const BottomBarItem(
+                                        icon: Icon(Icons.home),
+                                        title: Text('Главная'),
+                                        activeColor: Colors.black,
+                                        backgroundColorOpacity: 1,
+                                        activeIconColor: Colors.white,
+                                        activeTitleColor: Colors.white,
                                       ),
-                                      title: const Text('Уведомления'),
-                                      activeColor: Colors.black,
-                                      backgroundColorOpacity: 1,
-                                      activeIconColor: Colors.white,
-                                      activeTitleColor: Colors.white,
-                                    ),
-                                    const BottomBarItem(
-                                      icon: Icon(Icons.person),
-                                      title: Text('Профиль'),
-                                      activeColor: Colors.black,
-                                      backgroundColorOpacity: 1,
-                                      activeIconColor: Colors.white,
-                                      activeTitleColor: Colors.white,
-                                    ),
-                                  ],
+                                      const BottomBarItem(
+                                        icon: Icon(Icons.list),
+                                        title: Text('Каталог'),
+                                        activeColor: Colors.black,
+                                        backgroundColorOpacity: 1,
+                                        activeIconColor: Colors.white,
+                                        activeTitleColor: Colors.white,
+                                      ),
+                                      const BottomBarItem(
+                                        icon: Icon(Icons.assignment_outlined),
+                                        title: Text('Заявки'),
+                                        activeColor: Colors.black,
+                                        backgroundColorOpacity: 1,
+                                        activeIconColor: Colors.white,
+                                        activeTitleColor: Colors.white,
+                                      ),
+                                      BottomBarItem(
+                                        icon: _iconWithCount(
+                                          Icons.notifications_outlined,
+                                          unreadCount,
+                                        ),
+                                        title: const Text('Уведомления'),
+                                        activeColor: Colors.black,
+                                        backgroundColorOpacity: 1,
+                                        activeIconColor: Colors.white,
+                                        activeTitleColor: Colors.white,
+                                      ),
+                                      const BottomBarItem(
+                                        icon: Icon(Icons.person),
+                                        title: Text('Профиль'),
+                                        activeColor: Colors.black,
+                                        backgroundColorOpacity: 1,
+                                        activeIconColor: Colors.white,
+                                        activeTitleColor: Colors.white,
+                                      ),
+                                    ],
+                                  ),
                                 );
                               },
                             ),

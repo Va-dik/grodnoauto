@@ -128,6 +128,8 @@ class _CatalogFilterFormState extends State<_CatalogFilterForm> {
                 title: 'Метка',
                 options: widget.options.metkas,
                 selectedIds: _metkaIds,
+                // Метки — чипсами в ряд с переносом, не столбиком.
+                useChips: true,
                 onChanged: (ids) => setState(() => _metkaIds = ids),
               ),
               fieldSpacing,
@@ -272,12 +274,16 @@ class CatalogMultiSelectField extends StatelessWidget {
     required this.options,
     required this.selectedIds,
     required this.onChanged,
+    this.useChips = false,
   });
 
   final String title;
   final List<CatalogFilterOption> options;
   final Set<int> selectedIds;
   final ValueChanged<Set<int>> onChanged;
+
+  /// Варианты чипсами в ряд с переносом (метки) вместо списка столбиком.
+  final bool useChips;
 
   @override
   Widget build(BuildContext context) {
@@ -328,6 +334,7 @@ class CatalogMultiSelectField extends StatelessWidget {
         title: title,
         options: options,
         initialSelectedIds: selectedIds,
+        useChips: useChips,
       ),
     );
     if (selected != null) onChanged(selected);
@@ -339,11 +346,13 @@ class _MultiSelectDialog extends StatefulWidget {
     required this.title,
     required this.options,
     required this.initialSelectedIds,
+    this.useChips = false,
   });
 
   final String title;
   final List<CatalogFilterOption> options;
   final Set<int> initialSelectedIds;
+  final bool useChips;
 
   @override
   State<_MultiSelectDialog> createState() => _MultiSelectDialogState();
@@ -387,7 +396,35 @@ class _MultiSelectDialogState extends State<_MultiSelectDialog> {
             ),
             const SizedBox(height: 8),
             Expanded(
-              child: ListView.builder(
+              child: widget.useChips
+                  ? SingleChildScrollView(
+                      child: Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          for (final option in options)
+                            FilterChip(
+                              label: Text(option.name),
+                              selected: _selectedIds.contains(option.id),
+                              showCheckmark: false,
+                              selectedColor: Colors.black,
+                              labelStyle: TextStyle(
+                                color: _selectedIds.contains(option.id)
+                                    ? Colors.white
+                                    : Colors.black,
+                              ),
+                              onSelected: (selected) => setState(() {
+                                if (selected) {
+                                  _selectedIds.add(option.id);
+                                } else {
+                                  _selectedIds.remove(option.id);
+                                }
+                              }),
+                            ),
+                        ],
+                      ),
+                    )
+                  : ListView.builder(
                 itemCount: options.length,
                 itemBuilder: (context, index) {
                   final option = options[index];
@@ -413,12 +450,28 @@ class _MultiSelectDialogState extends State<_MultiSelectDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          style: DialogActionButtonStyle.secondaryText,
+          style: DialogActionButtonStyle.secondaryText.copyWith(
+            minimumSize: const WidgetStatePropertyAll(Size(120, 52)),
+            padding: const WidgetStatePropertyAll(
+              EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+            ),
+            textStyle: const WidgetStatePropertyAll(
+              TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+            ),
+          ),
           child: const Text('Отмена'),
         ),
         FilledButton(
           onPressed: () => Navigator.pop(context, _selectedIds),
-          style: DialogActionButtonStyle.primaryFilled,
+          style: DialogActionButtonStyle.primaryFilled.copyWith(
+            minimumSize: const WidgetStatePropertyAll(Size(120, 52)),
+            padding: const WidgetStatePropertyAll(
+              EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+            ),
+            textStyle: const WidgetStatePropertyAll(
+              TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+            ),
+          ),
           child: const Text('Готово'),
         ),
       ],
