@@ -10,9 +10,17 @@ import 'package:grodno_sto/src/features/site_pages/presentation/pages/site_page_
 import 'package:grodno_sto/src/features/site_pages/presentation/widgets/site_page_utils.dart';
 
 class SitePagesListSection extends StatelessWidget {
-  const SitePagesListSection({super.key, required this.showInServicesOnly});
+  const SitePagesListSection({
+    super.key,
+    required this.showInServicesOnly,
+    this.excludeShowInServices = false,
+  });
 
   final bool showInServicesOnly;
+
+  /// Не показывать страницы сервисных центров (они уже карточками
+  /// выше) в общем списке страниц конструктора.
+  final bool excludeShowInServices;
 
   @override
   Widget build(BuildContext context) => BlocProvider(
@@ -21,14 +29,21 @@ class SitePagesListSection extends StatelessWidget {
         remoteDataSource: SitePagesRemoteDataSourceImpl(apiClient: ApiClient()),
       ),
     )..add(SitePagesEvent.loadPages(showInServicesOnly: showInServicesOnly)),
-    child: _SitePagesListView(showInServicesOnly: showInServicesOnly),
+    child: _SitePagesListView(
+      showInServicesOnly: showInServicesOnly,
+      excludeShowInServices: excludeShowInServices,
+    ),
   );
 }
 
 class _SitePagesListView extends StatelessWidget {
-  const _SitePagesListView({required this.showInServicesOnly});
+  const _SitePagesListView({
+    required this.showInServicesOnly,
+    required this.excludeShowInServices,
+  });
 
   final bool showInServicesOnly;
+  final bool excludeShowInServices;
 
   @override
   Widget build(BuildContext context) =>
@@ -43,7 +58,10 @@ class _SitePagesListView extends StatelessWidget {
             ),
           ),
           pageLoaded: (_) => const SizedBox.shrink(),
-          listLoaded: (pages) {
+          listLoaded: (loadedPages) {
+            final pages = excludeShowInServices
+                ? loadedPages.where((page) => !page.showInServices).toList()
+                : loadedPages;
             if (pages.isEmpty) return const SizedBox.shrink();
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,

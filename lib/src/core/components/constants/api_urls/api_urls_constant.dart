@@ -25,6 +25,9 @@ abstract final class ApiUrlsConstant {
   static const String pushToken = 'devices/push-token';
   static const String info = 'info';
   static const String settings = 'settings';
+  static const String forms = 'forms';
+  static const String home = 'home';
+  static const String rubric = 'rubric/';
   static const String pages = 'pages';
   static const String page = 'page/';
   static const String catalog = 'catalog';

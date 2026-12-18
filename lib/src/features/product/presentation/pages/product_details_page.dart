@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:expansion_tile_list/expansion_tile_list.dart';
 import 'package:grodno_sto/src/core/data/services/api_client/api_client.dart';
+import 'package:grodno_sto/src/core/data/services/form_placements/form_placement_service.dart';
 import 'package:grodno_sto/src/core/presentation/widgets/custom_app_bar/custom_app_bar.dart';
 import 'package:grodno_sto/src/core/presentation/utils/app_link_handler.dart';
 import 'package:grodno_sto/src/features/catalog/presentation/widgets/photo_carousel/photo_carousel.dart';
@@ -130,7 +131,10 @@ class _ProductContent extends StatelessWidget {
             // баннера записи в приложении нет.
             if (product.testDriveAvailable) ...[
               const SizedBox(height: 16),
-              _TestDriveBanner(product: product),
+              FormPlacementVisibility(
+                placementKey: 'test_drive',
+                child: _TestDriveBanner(product: product),
+              ),
             ],
             if (product.description?.trim().isNotEmpty == true) ...[
               const SizedBox(height: 24),
@@ -495,13 +499,12 @@ class _TestDriveBanner extends StatelessWidget {
     height: 120,
     child: CupertinoButton(
       padding: EdgeInsets.zero,
-      onPressed: () => Navigator.push<void>(
+      onPressed: () => openFormPlacement(
         context,
-        MaterialPageRoute<void>(
-          builder: (_) => ProductActionPage(
-            product: product,
-            actionType: ProductActionType.testDrive,
-          ),
+        key: 'test_drive',
+        nativeBuilder: (_) => ProductActionPage(
+          product: product,
+          actionType: ProductActionType.testDrive,
         ),
       ),
       child: Image.asset('assets/images/test_drive_banner.png'),
@@ -632,32 +635,36 @@ class _ProductActions extends StatelessWidget {
     child: Row(
       children: [
         Expanded(
-          child: ElevatedButton(
-            onPressed: () => Navigator.push<void>(
-              context,
-              MaterialPageRoute<void>(
-                builder: (_) => ProductActionPage(
+          child: FormPlacementVisibility(
+            placementKey: 'reserve',
+            child: ElevatedButton(
+              onPressed: () => openFormPlacement(
+                context,
+                key: 'reserve',
+                nativeBuilder: (_) => ProductActionPage(
                   product: product,
                   actionType: ProductActionType.reservation,
                 ),
               ),
+              child: const Text('Зарезервировать'),
             ),
-            child: const Text('Зарезервировать'),
           ),
         ),
         const SizedBox(width: 12),
         Expanded(
-          child: OutlinedButton(
-            onPressed: () => Navigator.push<void>(
-              context,
-              MaterialPageRoute<void>(
-                builder: (_) => ProductActionPage(
+          child: FormPlacementVisibility(
+            placementKey: 'consultation',
+            child: OutlinedButton(
+              onPressed: () => openFormPlacement(
+                context,
+                key: 'consultation',
+                nativeBuilder: (_) => ProductActionPage(
                   product: product,
                   actionType: ProductActionType.consultation,
                 ),
               ),
+              child: const Text('Консультация'),
             ),
-            child: const Text('Консультация'),
           ),
         ),
       ],

@@ -8,6 +8,7 @@ import 'package:grodno_sto/src/features/catalog/data/repositories/catalog_reposi
 import 'package:grodno_sto/src/features/catalog/presentation/bloc/catalog_bloc.dart';
 import 'package:grodno_sto/src/features/catalog/presentation/widgets/catalog_car_card/catalog_car_card.dart';
 import 'package:grodno_sto/src/features/catalog/presentation/widgets/catalog_app_bar.dart';
+import 'package:grodno_sto/src/features/site_pages/presentation/widgets/constructor_blocks_section.dart';
 
 final class CatalogPage extends StatelessWidget {
   const CatalogPage({
@@ -34,6 +35,7 @@ final class CatalogPage extends StatelessWidget {
       )..add(const CatalogEvent.loadCatalog()),
       child: _StandaloneCatalogPage(
         title: categoryName ?? brandName ?? 'Каталог',
+        categorySlug: categorySlug,
       ),
     );
   }
@@ -47,21 +49,24 @@ class CatalogTab extends StatelessWidget {
 }
 
 class _StandaloneCatalogPage extends StatelessWidget {
-  const _StandaloneCatalogPage({required this.title});
+  const _StandaloneCatalogPage({required this.title, this.categorySlug});
 
   final String title;
+  final String? categorySlug;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: CatalogAppBar(title: title),
-      body: const _CatalogView(),
+      body: _CatalogView(categorySlug: categorySlug),
     );
   }
 }
 
 class _CatalogView extends StatelessWidget {
-  const _CatalogView();
+  const _CatalogView({this.categorySlug});
+
+  final String? categorySlug;
 
   @override
   Widget build(BuildContext context) {
@@ -106,10 +111,18 @@ class _CatalogView extends StatelessWidget {
               onRefresh: () => _refresh(context),
               child: ListView.builder(
                 physics: const AlwaysScrollableScrollPhysics(),
-                itemCount: page.products.length + 1,
+                itemCount: page.products.length + 2,
                 itemBuilder: (context, index) {
                   if (index < page.products.length) {
                     return CatalogCarCard(product: page.products[index]);
+                  }
+                  // Блоки конструктора категории — после товаров,
+                  // как на сайте после основного контента.
+                  if (index == page.products.length) {
+                    final slug = categorySlug;
+                    return slug == null
+                        ? const SizedBox.shrink()
+                        : CategoryConstructorBlocksSection(slug: slug);
                   }
                   if (isLoadingMore) {
                     return const Padding(

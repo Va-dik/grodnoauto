@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:grodno_sto/src/core/data/services/form_placements/form_placement_service.dart';
 import 'package:grodno_sto/src/core/presentation/utils/app_link_handler.dart';
 import 'package:grodno_sto/src/core/presentation/widgets/fullscreen_image_viewer/fullscreen_image_viewer.dart';
 import 'package:grodno_sto/src/core/components/style/buttons_style/dialog_action_button_style.dart';
@@ -193,6 +194,15 @@ class SitePageBlockRenderer extends StatelessWidget {
         builder: (_) => ServiceAppointmentPage(ticketTypeId: ticketTypeId),
       ),
     );
+  }
+
+  /// Ключ размещения формы, если блок его несёт
+  /// (`form_placement` / `placement_key`). Живые блоки ключа пока
+  /// не несут — тогда форма нативная, как раньше.
+  String? _placementKey(Map<String, dynamic> data) {
+    final value = data['form_placement'] ?? data['placement_key'];
+    final key = value?.toString().trim();
+    return key == null || key.isEmpty ? null : key;
   }
 
   Widget _hero(BuildContext context, Map<String, dynamic> data) {
@@ -1652,14 +1662,31 @@ class SitePageBlockRenderer extends StatelessWidget {
             renderHtml(context, text),
           ],
           const SizedBox(height: 12),
-          FilledButton(
-            style: DialogActionButtonStyle.primaryFilled,
-            onPressed: () => _openNativeForm(
-              context,
-              ticketTypeId: _ticketTypeId(data),
+          if (_placementKey(data) case final placementKey?)
+            FormPlacementVisibility(
+              placementKey: placementKey,
+              child: FilledButton(
+                style: DialogActionButtonStyle.primaryFilled,
+                onPressed: () => openFormPlacement(
+                  context,
+                  key: placementKey,
+                  nativeBuilder: (_) => ServiceAppointmentPage(
+                    ticketTypeId: _ticketTypeId(data),
+                    placementKey: placementKey,
+                  ),
+                ),
+                child: Text(label),
+              ),
+            )
+          else
+            FilledButton(
+              style: DialogActionButtonStyle.primaryFilled,
+              onPressed: () => _openNativeForm(
+                context,
+                ticketTypeId: _ticketTypeId(data),
+              ),
+              child: Text(label),
             ),
-            child: Text(label),
-          ),
         ],
       ),
     );

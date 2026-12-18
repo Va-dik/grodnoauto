@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:grodno_sto/src/core/data/services/api_client/api_client.dart';
+import 'package:grodno_sto/src/core/data/services/form_placements/form_placement_service.dart';
 import 'package:grodno_sto/src/core/presentation/widgets/app_snack_bar/app_snack_bar.dart';
 import 'package:grodno_sto/src/core/presentation/widgets/fullscreen_image_viewer/fullscreen_image_viewer.dart';
 import 'package:grodno_sto/src/features/auth/presentation/widgets/guest_access_page.dart';
@@ -31,6 +32,13 @@ enum ProductActionType {
   final String buttonLabel;
 
   bool get isReservation => this == ProductActionType.reservation;
+
+  /// Ключ размещения формы в админке сайта.
+  String get placementKey => switch (this) {
+    ProductActionType.testDrive => 'test_drive',
+    ProductActionType.consultation => 'consultation',
+    ProductActionType.reservation => 'reserve',
+  };
 }
 
 class ProductActionPage extends StatelessWidget {
@@ -45,6 +53,32 @@ class ProductActionPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Настройка формы из админки: Bitrix открывается и гостю,
+    // выключенное размещение форму не показывает, native и
+    // недоступная конфигурация — прежняя нативная форма.
+    return FutureBuilder<FormPlacementConfig?>(
+      future: FormPlacementService.instance.config(actionType.placementKey),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          return const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
+          );
+        }
+        final config = snapshot.data;
+        if (config != null && !config.isActive) {
+          return const Scaffold(
+            body: Center(child: Text('Форма временно недоступна.')),
+          );
+        }
+        if (config != null && config.opensBitrix) {
+          return BitrixFormPage(formUrl: config.formUrl!.trim());
+        }
+        return _buildNative(context);
+      },
+    );
+  }
+
+  Widget _buildNative(BuildContext context) {
     if (!isAuthenticated(context)) {
       return const GuestAccessPage(
         title: 'Заявка на автомобиль',

@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:grodno_sto/src/core/components/constants/api_urls/api_urls_constant.dart';
 import 'package:grodno_sto/src/core/data/models/service_center/service_center_model.dart';
 import 'package:grodno_sto/src/core/data/services/api_client/api_client.dart';
+import 'package:grodno_sto/src/core/data/services/form_placements/form_placement_service.dart';
 import 'package:grodno_sto/src/core/presentation/widgets/app_snack_bar/app_snack_bar.dart';
 import 'package:grodno_sto/src/core/presentation/widgets/fullscreen_image_viewer/fullscreen_image_viewer.dart';
 import 'package:grodno_sto/src/features/auth/presentation/widgets/guest_access_page.dart';
@@ -26,6 +27,7 @@ class ServiceAppointmentPage extends StatelessWidget {
     super.key,
     this.selectedCar,
     this.ticketTypeId,
+    this.placementKey,
   });
 
   final GarageCar? selectedCar;
@@ -35,8 +37,41 @@ class ServiceAppointmentPage extends StatelessWidget {
   /// запись на СТО (тип 6 в API).
   final int? ticketTypeId;
 
+  /// Ключ размещения формы в админке сайта (`service_booking` для
+  /// записи на СТО). Null — обычная нативная форма без настройки
+  /// размещения (например, форма из блока конструктора).
+  final String? placementKey;
+
   @override
   Widget build(BuildContext context) {
+    final key = placementKey;
+    if (key == null) return _buildNative(context);
+    // Bitrix-форма размещения открывается и гостю; выключенное
+    // размещение форму не показывает; native/нет конфигурации —
+    // прежняя нативная запись.
+    return FutureBuilder<FormPlacementConfig?>(
+      future: FormPlacementService.instance.config(key),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          return const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
+          );
+        }
+        final config = snapshot.data;
+        if (config != null && !config.isActive) {
+          return const Scaffold(
+            body: Center(child: Text('Форма временно недоступна.')),
+          );
+        }
+        if (config != null && config.opensBitrix) {
+          return BitrixFormPage(formUrl: config.formUrl!.trim());
+        }
+        return _buildNative(context);
+      },
+    );
+  }
+
+  Widget _buildNative(BuildContext context) {
     if (!isAuthenticated(context)) {
       return const GuestAccessPage(
         title: 'Запись на СТО',

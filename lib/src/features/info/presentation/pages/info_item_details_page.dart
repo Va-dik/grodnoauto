@@ -8,6 +8,7 @@ import 'package:grodno_sto/src/core/presentation/widgets/custom_app_bar/custom_a
 import 'package:grodno_sto/src/core/presentation/widgets/fullscreen_image_viewer/fullscreen_image_viewer.dart';
 import 'package:grodno_sto/src/features/info/domain/entities/info_item.dart';
 import 'package:grodno_sto/src/features/info/presentation/bloc/info_bloc.dart';
+import 'package:grodno_sto/src/features/site_pages/presentation/widgets/constructor_blocks_section.dart';
 
 class InfoItemDetailsPage extends StatelessWidget {
   const InfoItemDetailsPage({super.key, required this.slug});
@@ -43,7 +44,16 @@ class InfoItemDetailsPage extends StatelessWidget {
         listLoaded: (_) => const Center(child: CircularProgressIndicator()),
         itemLoaded: (item) {
           final imageUrl = _imageUrl(item.image);
-          return SingleChildScrollView(
+          // Блоки конструктора статьи: на сайте они выводятся
+          // вместо description, блоки рубрики — после статьи.
+          return FutureBuilder(
+            future: loadArticleConstructorBlocks(slug),
+            builder: (context, blocksSnapshot) {
+              final articleBlocks =
+                  blocksSnapshot.data?.blocks ?? const [];
+              final rubricBlocks =
+                  blocksSnapshot.data?.rubricBlocks ?? const [];
+              return SingleChildScrollView(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -89,7 +99,8 @@ class InfoItemDetailsPage extends StatelessWidget {
                               ?.copyWith(color: Colors.grey),
                         ),
                       ],
-                      if (item.description?.isNotEmpty == true) ...[
+                      if (articleBlocks.isEmpty &&
+                          item.description?.isNotEmpty == true) ...[
                         const SizedBox(height: 16),
                         HtmlWidget(
                           _normalizeHtml(item.description!),
@@ -132,8 +143,14 @@ class InfoItemDetailsPage extends StatelessWidget {
                     ],
                   ),
                 ),
+                if (articleBlocks.isNotEmpty)
+                  ConstructorBlocksView(blocks: articleBlocks),
+                if (rubricBlocks.isNotEmpty)
+                  ConstructorBlocksView(blocks: rubricBlocks),
               ],
             ),
+              );
+            },
           );
         },
       ),

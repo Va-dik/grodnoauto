@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:grodno_sto/src/core/presentation/widgets/app_snack_bar/app_snack_bar.dart';
 import 'package:grodno_sto/src/core/data/services/api_client/api_client.dart';
+import 'package:grodno_sto/src/core/data/services/form_placements/form_placement_service.dart';
 import 'package:grodno_sto/src/core/presentation/widgets/custom_app_bar/custom_app_bar.dart';
 import 'package:grodno_sto/src/features/appeal_history/presentation/pages/appeal_history_page.dart';
 import 'package:grodno_sto/src/features/auth/presentation/widgets/guest_access_page.dart';
@@ -95,14 +96,35 @@ class _MyApplicationsScaffold extends StatelessWidget {
           ),
         ),
       ),
-      floatingActionButton: FloatingActionButton(
-        backgroundColor: Color.fromARGB(255, 0, 0, 0),
-        foregroundColor: const Color.fromRGBO(255, 255, 255, 1),
-        tooltip: 'Создать заявку',
-        onPressed: () => _showCreateOptions(context),
-        child: const Icon(Icons.add),
+      floatingActionButton: FormPlacementVisibility(
+        placementKey: 'new_ticket',
+        child: FloatingActionButton(
+          backgroundColor: Color.fromARGB(255, 0, 0, 0),
+          foregroundColor: const Color.fromRGBO(255, 255, 255, 1),
+          tooltip: 'Создать заявку',
+          onPressed: () => _openCreate(context),
+          child: const Icon(Icons.add),
+        ),
       ),
     );
+  }
+
+  /// Размещение «Новая заявка (ЛК)» из админки: Bitrix-форма
+  /// открывается во встроенном браузере, native — прежние варианты
+  /// создания заявки в приложении.
+  Future<void> _openCreate(BuildContext context) async {
+    final config = await FormPlacementService.instance.config('new_ticket');
+    if (!context.mounted) return;
+    if (config != null && !config.isActive) return;
+    if (config != null && config.opensBitrix) {
+      await openFormPlacement(
+        context,
+        key: 'new_ticket',
+        nativeBuilder: (_) => const SizedBox.shrink(),
+      );
+      return;
+    }
+    await _showCreateOptions(context);
   }
 
   Future<void> _showCreateOptions(BuildContext context) async {
