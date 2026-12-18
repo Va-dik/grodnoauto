@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_widget_from_html_core/flutter_widget_from_html_core.dart';
 import 'package:grodno_sto/src/core/presentation/widgets/fullscreen_image_viewer/fullscreen_image_viewer.dart';
 import 'package:grodno_sto/src/features/site_pages/presentation/widgets/site_page_utils.dart';
@@ -47,12 +48,29 @@ class SitePageHtml extends StatelessWidget {
         final imageUrl = const SitePageUrlResolver().resolveImage(
           metadata.sources.first.url,
         );
-        if (imageUrl != null) {
+        if (imageUrl != null &&
+            !(Uri.tryParse(imageUrl)?.path.toLowerCase().endsWith('.svg') ??
+                false)) {
           FullscreenImageTap.show(
             context,
             CachedNetworkImageProvider(imageUrl),
           );
         }
+      },
+      customWidgetBuilder: (element) {
+        if (element.localName != 'img') return null;
+        final src = element.attributes['src'];
+        final imageUrl = const SitePageUrlResolver().resolveImage(src);
+        if (imageUrl == null ||
+            !(Uri.tryParse(imageUrl)?.path.toLowerCase().endsWith('.svg') ??
+                false)) {
+          return null;
+        }
+        return SvgPicture.network(
+          imageUrl,
+          fit: BoxFit.contain,
+          errorBuilder: (_, _, _) => const SizedBox.shrink(),
+        );
       },
       customStylesBuilder: (element) {
         if (RegExp(r'^h[1-6]$').hasMatch(element.localName ?? '')) {

@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:grodno_sto/src/core/presentation/utils/app_link_handler.dart';
 import 'package:grodno_sto/src/core/presentation/widgets/fullscreen_image_viewer/fullscreen_image_viewer.dart';
 import 'package:grodno_sto/src/core/components/style/buttons_style/dialog_action_button_style.dart';
@@ -230,7 +231,7 @@ class SitePageBlockRenderer extends StatelessWidget {
               ? Theme.of(context).colorScheme.surfaceContainerHighest
               : const Color(0xFF333333),
           borderRadius: BorderRadius.circular(16),
-          image: image == null
+          image: image == null || _isSvgUrl(image)
               ? null
               : DecorationImage(
                   image: CachedNetworkImageProvider(image),
@@ -386,7 +387,7 @@ class SitePageBlockRenderer extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               if (logo != null)
-                CachedNetworkImage(
+                _blockNetworkImage(
                   imageUrl: logo,
                   height: 72,
                   fit: BoxFit.contain,
@@ -481,7 +482,7 @@ class SitePageBlockRenderer extends StatelessWidget {
             if (item is String)
               Padding(
                 padding: const EdgeInsets.only(right: 12),
-                child: CachedNetworkImage(
+                child: _blockNetworkImage(
                   imageUrl:
                       const SitePageUrlResolver().resolveImage(item) ?? item,
                   width: 120,
@@ -505,7 +506,7 @@ class SitePageBlockRenderer extends StatelessWidget {
         width: 120,
         child: image == null
             ? Center(child: Text(name ?? ''))
-            : CachedNetworkImage(
+            : _blockNetworkImage(
                 imageUrl: image,
                 fit: BoxFit.contain,
                 errorWidget: (_, _, _) => Center(child: Text(name ?? '')),
@@ -836,11 +837,11 @@ class SitePageBlockRenderer extends StatelessWidget {
             renderHtml(context, title),
             const SizedBox(height: 8),
           ],
-          FullscreenImageTap(
-        imageProvider: CachedNetworkImageProvider(imageUrl),
+          _maybeFullscreenImage(
+        imageUrl,
         child: ClipRRect(
           borderRadius: BorderRadius.circular(8),
-          child: CachedNetworkImage(
+          child: _blockNetworkImage(
             imageUrl: imageUrl,
             width: double.infinity,
             fit: BoxFit.cover,
@@ -1080,11 +1081,11 @@ class SitePageBlockRenderer extends StatelessWidget {
                 const SizedBox(width: 12),
               ],
               if (!compact && image != null) ...[
-                FullscreenImageTap(
-                  imageProvider: CachedNetworkImageProvider(image),
+                _maybeFullscreenImage(
+                  image,
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(8),
-                    child: CachedNetworkImage(
+                    child: _blockNetworkImage(
                       imageUrl: image,
                       width: 72,
                       height: 72,
@@ -1462,7 +1463,7 @@ class SitePageBlockRenderer extends StatelessWidget {
             Text(subtitle, style: Theme.of(context).textTheme.titleMedium),
           if (logo != null) ...[
             const SizedBox(height: 12),
-            CachedNetworkImage(
+            _blockNetworkImage(
               imageUrl: logo,
               height: 72,
               fit: BoxFit.contain,
@@ -1474,7 +1475,7 @@ class SitePageBlockRenderer extends StatelessWidget {
             const SizedBox(height: 12),
             ClipRRect(
               borderRadius: BorderRadius.circular(8),
-              child: CachedNetworkImage(
+              child: _blockNetworkImage(
                 imageUrl: image,
                 width: double.infinity,
                 height: 200,
@@ -1831,4 +1832,59 @@ class SitePageBlockRenderer extends StatelessWidget {
     }
     return const [];
   }
+}
+
+/// SVG по расширению пути, query/fragment не мешают
+/// (`logo.svg?v=2` тоже SVG).
+bool _isSvgUrl(String url) {
+  final path = Uri.tryParse(url)?.path ?? url;
+  return path.toLowerCase().endsWith('.svg');
+}
+
+/// Картинка блока конструктора: SVG рисуется через flutter_svg
+/// (CachedNetworkImage его не декодирует и показывал пустое место),
+/// растр — как раньше. Размеры, fit и поведение при ошибке те же.
+Widget _blockNetworkImage({
+  required String imageUrl,
+  double? width,
+  double? height,
+  BoxFit? fit,
+  Alignment alignment = Alignment.center,
+  Widget Function(BuildContext, String)? placeholder,
+  Widget Function(BuildContext, String, Object)? errorWidget,
+}) {
+  if (_isSvgUrl(imageUrl)) {
+    return SvgPicture.network(
+      imageUrl,
+      width: width,
+      height: height,
+      fit: fit ?? BoxFit.contain,
+      alignment: alignment,
+      placeholderBuilder: placeholder == null
+          ? null
+          : (context) => placeholder(context, imageUrl),
+      errorBuilder: (context, error, stackTrace) =>
+          errorWidget?.call(context, imageUrl, error) ??
+          const SizedBox.shrink(),
+    );
+  }
+  return CachedNetworkImage(
+    imageUrl: imageUrl,
+    width: width,
+    height: height,
+    fit: fit,
+    alignment: alignment,
+    placeholder: placeholder,
+    errorWidget: errorWidget,
+  );
+}
+
+/// Полноэкранный просмотр по тапу; для SVG провайдер картинки не
+/// работает, поэтому SVG показывается без полноэкранного просмотра.
+Widget _maybeFullscreenImage(String imageUrl, {required Widget child}) {
+  if (_isSvgUrl(imageUrl)) return child;
+  return FullscreenImageTap(
+    imageProvider: CachedNetworkImageProvider(imageUrl),
+    child: child,
+  );
 }
