@@ -73,6 +73,15 @@ class _ServiceRequestBannerViewState extends State<_ServiceRequestBannerView> {
         final isLoadedEmpty =
             state.maybeWhen(loaded: (_) => true, orElse: () => false) &&
             cars.isEmpty;
+        // Высота исходного баннера задаётся двумя строками текста
+        // кнопки («Записаться / на СТО»): кнопка на всю ширину при
+        // пустом гараже должна быть ровно такой же высоты, не выше.
+        final headlineStyle = Theme.of(context).textTheme.headlineMedium;
+        final headlineLineHeight =
+            (headlineStyle?.fontSize ?? 28) * (headlineStyle?.height ?? 1.29);
+        final bannerHeight = MediaQuery.textScalerOf(
+          context,
+        ).scale(headlineLineHeight * 2);
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -83,28 +92,22 @@ class _ServiceRequestBannerViewState extends State<_ServiceRequestBannerView> {
                 children: [
                   if (isLoadedEmpty)
                     Expanded(
-                      child: CupertinoButton(
-                        sizeStyle: CupertinoButtonSize.large,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 24,
-                        ),
-                        borderRadius: BorderRadius.circular(16),
-                        onPressed: () => widget.onPressed(null),
-                        color: const Color(0xFF295EFF),
-                        child: Text(
-                          'Записаться на СТО',
-                          textAlign: TextAlign.center,
-                          style: Theme.of(context).textTheme.headlineMedium
-                              ?.copyWith(
-                                color: const Color.fromARGB(
-                                  255,
-                                  255,
-                                  255,
-                                  255,
-                                ),
-                                fontWeight: FontWeight.w700,
-                              ),
+                      child: SizedBox(
+                        height: bannerHeight,
+                        child: CupertinoButton(
+                          sizeStyle: CupertinoButtonSize.large,
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          borderRadius: BorderRadius.circular(16),
+                          onPressed: () => widget.onPressed(null),
+                          color: const Color(0xFF295EFF),
+                          child: Text(
+                            'Записаться на СТО',
+                            textAlign: TextAlign.center,
+                            style: headlineStyle?.copyWith(
+                              color: const Color.fromARGB(255, 255, 255, 255),
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
                         ),
                       ),
                     )
