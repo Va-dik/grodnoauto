@@ -12,7 +12,6 @@ import 'package:grodno_sto/src/features/site_pages/data/repositories/site_pages_
 import 'package:grodno_sto/src/features/site_pages/domain/entities/site_page.dart';
 import 'package:grodno_sto/src/features/site_pages/presentation/bloc/site_pages_bloc.dart';
 import 'package:grodno_sto/src/features/site_pages/presentation/pages/site_page_details_page.dart';
-import 'package:grodno_sto/src/features/site_pages/presentation/widgets/site_pages_list_section.dart';
 import 'package:grodno_sto/src/features/site_settings/presentation/widgets/site_settings_call_button.dart';
 import 'package:grodno_sto/src/features/site_settings/presentation/widgets/site_settings_contact_card.dart';
 
@@ -89,20 +88,6 @@ class _ServicesView extends StatelessWidget {
                       ? const _ServicesEmpty()
                       : _ServicesList(services: services, pages: pages),
                 ),
-              ),
-              // Остальные активные страницы конструктора (кузовной
-              // ремонт, техосмотр, контакты и т.д.): раньше из
-              // приложения открывались только страницы центров.
-              const Padding(
-                padding: EdgeInsets.fromLTRB(16, 16, 16, 4),
-                child: Text(
-                  'Страницы',
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
-                ),
-              ),
-              const SitePagesListSection(
-                showInServicesOnly: false,
-                excludeShowInServices: true,
               ),
             ],
           ),
