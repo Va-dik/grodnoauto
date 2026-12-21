@@ -22,6 +22,9 @@ _OrderDto _$OrderDtoFromJson(Map<String, dynamic> json) => _OrderDto(
       ? const []
       : _commentsFromJson(json['comments']),
   createdAt: json['created_at'] as String?,
+  unreadAdminCommentsCount:
+      (json['unread_admin_comments_count'] as num?)?.toInt() ?? 0,
+  lastActivityAt: json['last_activity_at'] as String?,
 );
 
 Map<String, dynamic> _$OrderDtoToJson(_OrderDto instance) => <String, dynamic>{
@@ -36,6 +39,8 @@ Map<String, dynamic> _$OrderDtoToJson(_OrderDto instance) => <String, dynamic>{
   'car': instance.car,
   'comments': instance.comments,
   'created_at': instance.createdAt,
+  'unread_admin_comments_count': instance.unreadAdminCommentsCount,
+  'last_activity_at': instance.lastActivityAt,
 };
 
 _OrderCarDto _$OrderCarDtoFromJson(Map<String, dynamic> json) => _OrderCarDto(

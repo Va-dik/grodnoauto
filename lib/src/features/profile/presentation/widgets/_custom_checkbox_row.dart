@@ -7,7 +7,6 @@ class _CustomCheckboxRow extends StatelessWidget {
     required this.text,
     this.highlightedText,
     this.remainingText,
-    required this.textTheme,
   });
 
   final bool value;
@@ -15,10 +14,10 @@ class _CustomCheckboxRow extends StatelessWidget {
   final String text;
   final String? highlightedText;
   final String? remainingText;
-  final TextTheme textTheme;
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
     return Padding(
       padding: const EdgeInsets.only(right: 16),
       child: Row(

@@ -6,6 +6,7 @@ import 'package:grodno_sto/src/core/data/models/result_model/result.dart';
 import 'package:grodno_sto/src/features/auth/data/datasources/remote/auth_remote_datasource.dart';
 import 'package:grodno_sto/src/features/auth/data/dto/auth_request_dto.dart';
 import 'package:grodno_sto/src/features/auth/data/dto/auth_response_dto.dart';
+import 'package:grodno_sto/src/features/auth/data/dto/user_dto.dart';
 import 'package:grodno_sto/src/features/auth/data/models/jwt_token_model/jwt_token_model.dart';
 import 'package:grodno_sto/src/features/auth/data/datasources/local_datasource/user_jwt_token_storage_impl.dart';
 import 'package:grodno_sto/src/features/auth/domain/entities/auth_session.dart';

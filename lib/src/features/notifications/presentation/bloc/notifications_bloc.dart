@@ -17,6 +17,8 @@ class NotificationsBloc extends Bloc<NotificationsEvent, NotificationsState> {
         case _Load():
         case _Refresh():
           await _load(emit);
+        case _SilentRefresh():
+          await _silentRefresh(emit);
         case _LoadMore():
           await _loadMore(emit);
         case _OpenNotification(:final id):
@@ -38,6 +40,9 @@ class NotificationsBloc extends Bloc<NotificationsEvent, NotificationsState> {
   static const _perPage = 20;
   final NotificationRepository repository;
 
+  bool _silentRefreshing = false;
+  bool _silentRefreshQueued = false;
+
   Future<void> _load(Emitter<NotificationsState> emit) async {
     emit(const NotificationsState.loading());
     final result = await repository.getNotifications(
@@ -48,6 +53,44 @@ class NotificationsBloc extends Bloc<NotificationsEvent, NotificationsState> {
       success: (page) => emit(NotificationsState.ready(page: page)),
       failure: (message) => emit(NotificationsState.error(message)),
     );
+  }
+
+  Future<void> _silentRefresh(Emitter<NotificationsState> emit) async {
+    if (_currentPage == null) return;
+    if (_silentRefreshing) {
+      _silentRefreshQueued = true;
+      return;
+    }
+    _silentRefreshing = true;
+    try {
+      do {
+        _silentRefreshQueued = false;
+        final current = _currentPage;
+        if (current == null || current.isBusy || current.isLoadingMore) {
+          return;
+        }
+        // Перечитываем столько, сколько уже показано, чтобы подгруженные
+        // страницы не схлопнулись обратно к первым двадцати.
+        final shown = current.page.notifications.length;
+        final result = await repository.getNotifications(
+          page: 1,
+          perPage: shown > _perPage ? shown : _perPage,
+        );
+        final latest = _currentPage;
+        if (latest == null || latest.isBusy) return;
+        result.when(
+          success: (page) => emit(
+            NotificationsState.ready(
+              page: page,
+              selectedNotification: latest.selectedNotification,
+            ),
+          ),
+          failure: (_) {},
+        );
+      } while (_silentRefreshQueued);
+    } finally {
+      _silentRefreshing = false;
+    }
   }
 
   Future<void> _loadMore(Emitter<NotificationsState> emit) async {

@@ -102,11 +102,25 @@ class _NotificationsContentState extends State<NotificationsContent> {
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<NotificationsBloc, NotificationsState>(
-      listenWhen: (previous, current) => current.maybeWhen(
-        ready: (page, _, _, message, selected) =>
-            message != null || selected != null,
-        orElse: () => false,
-      ),
+      // Только на новое сообщение/выбор: тихое обновление по Pusher
+      // сохраняет selectedNotification и не должно заново открывать
+      // экран деталей поверх уже открытого.
+      listenWhen: (previous, current) {
+        final previousMessage = previous.maybeWhen(
+          ready: (_, _, _, message, _) => message,
+          orElse: () => null,
+        );
+        final previousSelected = previous.maybeWhen(
+          ready: (_, _, _, _, selected) => selected,
+          orElse: () => null,
+        );
+        return current.maybeWhen(
+          ready: (page, _, _, message, selected) =>
+              (message != null && message != previousMessage) ||
+              (selected != null && selected != previousSelected),
+          orElse: () => false,
+        );
+      },
       listener: (context, state) {
         state.whenOrNull(
           ready: (page, _, _, message, selected) {
@@ -160,7 +174,7 @@ class _NotificationsContentState extends State<NotificationsContent> {
                     child: Text(
                       page.unreadCount == 0
                           ? 'Все уведомления прочитаны'
-                          : 'Непрочитанных: ${page.unreadCount}',
+                          : '',
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                   ),
@@ -186,52 +200,93 @@ class _NotificationsContentState extends State<NotificationsContent> {
                 child: page.notifications.isEmpty
                     ? RefreshIndicator(
                         onRefresh: () => _refresh(context),
-                        child: ListView(
-                          physics: const AlwaysScrollableScrollPhysics(),
-                          children: const [
-                            SizedBox(height: 120),
-                            Center(child: Text('Уведомлений пока нет.')),
-                          ],
+                        child: SingleChildScrollView(
+                          child: Column(
+                            children: const [
+                              SizedBox(height: 120),
+                              Center(child: Text('Уведомлений пока нет.')),
+                            ],
+                          ),
                         ),
                       )
                     : RefreshIndicator(
                         onRefresh: () => _refresh(context),
-                        child: ListView.separated(
-                          controller: _scrollController,
-                          physics: const AlwaysScrollableScrollPhysics(),
-                          padding: const EdgeInsets.fromLTRB(0, 8, 0, 24),
-                          itemCount:
-                              page.notifications.length +
-                              (isLoadingMore ? 1 : 0),
-                          separatorBuilder: (_, _) =>
-                              const SizedBox(height: 12),
-                          itemBuilder: (context, index) {
-                            if (index == page.notifications.length) {
-                              return const Padding(
-                                padding: EdgeInsets.all(16),
-                                child: Center(
-                                  child: CircularProgressIndicator(),
-                                ),
-                              );
-                            }
-                            final notification = page.notifications[index];
-                            return _NotificationTile(
-                              notification: notification,
-                              enabled: !isBusy,
-                              onTap: () =>
-                                  context.read<NotificationsBloc>().add(
-                                    NotificationsEvent.openNotification(
-                                      notification.id,
+                        child: Builder(
+                          builder: (context) {
+                            // Секции: непрочитанные сверху, прочитанные
+                            // ниже; внутри секции порядок сервера.
+                            // Пустая секция не показывается.
+                            final unread = page.notifications
+                                .where((n) => !n.isRead)
+                                .toList();
+                            final read = page.notifications
+                                .where((n) => n.isRead)
+                                .toList();
+                            final entries = <Object>[
+                              if (unread.isNotEmpty) ...[
+                                'Непрочитанные · ${page.unreadCount}',
+                                ...unread,
+                              ],
+                              if (read.isNotEmpty) ...['Прочитанные', ...read],
+                            ];
+                            return ListView.separated(
+                              controller: _scrollController,
+                              physics: const AlwaysScrollableScrollPhysics(),
+                              padding: const EdgeInsets.fromLTRB(0, 8, 0, 24),
+                              itemCount:
+                                  entries.length + (isLoadingMore ? 1 : 0),
+                              separatorBuilder: (_, _) =>
+                                  const SizedBox(height: 12),
+                              itemBuilder: (context, index) {
+                                if (index == entries.length) {
+                                  return const Padding(
+                                    padding: EdgeInsets.all(16),
+                                    child: Center(
+                                      child: CircularProgressIndicator(),
                                     ),
-                                  ),
-                              onMarkRead: () =>
-                                  context.read<NotificationsBloc>().add(
-                                    NotificationsEvent.markRead(
-                                      notification.id,
+                                  );
+                                }
+                                final entry = entries[index];
+                                if (entry is String) {
+                                  return Padding(
+                                    padding: EdgeInsets.only(
+                                      top: index == 0 ? 4 : 12,
+                                      bottom: 2,
                                     ),
-                                  ),
-                              onDelete: () =>
-                                  _confirmDelete(context, notification),
+                                    child: Text(
+                                      entry,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .titleSmall
+                                          ?.copyWith(
+                                            color: const Color(0xFF989AAB),
+                                            fontWeight: FontWeight.w700,
+                                            letterSpacing: 0.4,
+                                          ),
+                                    ),
+                                  );
+                                }
+                                final notification =
+                                    entry as notification_entity.Notification;
+                                return _NotificationTile(
+                                  notification: notification,
+                                  enabled: !isBusy,
+                                  onTap: () =>
+                                      context.read<NotificationsBloc>().add(
+                                        NotificationsEvent.openNotification(
+                                          notification.id,
+                                        ),
+                                      ),
+                                  onMarkRead: () =>
+                                      context.read<NotificationsBloc>().add(
+                                        NotificationsEvent.markRead(
+                                          notification.id,
+                                        ),
+                                      ),
+                                  onDelete: () =>
+                                      _confirmDelete(context, notification),
+                                );
+                              },
                             );
                           },
                         ),
@@ -354,19 +409,28 @@ class _NotificationTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final indicatorColor = switch (notification.type) {
-      'red' => const Color(0xFFD3335A),
-      'blue' => const Color(0xFF295EFF),
-      'orange' => const Color(0xFFFF5E00),
-      _ => Colors.grey,
-    };
-    final borderRadius = BorderRadius.circular(12);
+    final indicatorColor = _notificationColor(notification.type);
+    final borderRadius = BorderRadius.circular(16);
+    final isUnread = !notification.isRead;
 
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFFF4F4F4),
+        color: isUnread ? Colors.white : const Color(0xFFF4F4F4),
         borderRadius: borderRadius,
-        border: Border.all(color: const Color(0xFFEAEAEA)),
+        border: Border.all(
+          color: isUnread
+              ? indicatorColor.withValues(alpha: 0.35)
+              : const Color(0xFFEAEAEA),
+        ),
+        boxShadow: isUnread
+            ? const [
+                BoxShadow(
+                  color: Color(0x14000000),
+                  blurRadius: 12,
+                  offset: Offset(0, 4),
+                ),
+              ]
+            : null,
       ),
       child: Material(
         color: Colors.transparent,
@@ -374,94 +438,121 @@ class _NotificationTile extends StatelessWidget {
           borderRadius: borderRadius,
           onTap: enabled ? onTap : null,
           child: Padding(
-            padding: const EdgeInsets.all(14),
-            child: Column(
+            padding: const EdgeInsets.fromLTRB(14, 14, 6, 14),
+            child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    CircleAvatar(
-                      radius: 18,
-                      backgroundColor: indicatorColor.withValues(alpha: 0.12),
-                      child: Icon(
-                        Icons.notifications_none_rounded,
-                        size: 20,
-                        color: indicatorColor,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        notification.title ?? 'Уведомление',
-                        style: textTheme.titleMedium?.copyWith(
-                          fontWeight: notification.isRead
-                              ? FontWeight.w500
-                              : FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                    PopupMenuButton<String>(
-                      enabled: enabled,
-                      padding: EdgeInsets.zero,
-                      color: const Color(0xFFF4F4F4),
-                      constraints: const BoxConstraints(
-                        minWidth: 80,
-                        maxWidth: 220,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      menuPadding: EdgeInsets.zero,
-                      onSelected: (value) {
-                        if (value == 'read') onMarkRead();
-                        if (value == 'delete') onDelete();
-                      },
-                      itemBuilder: (context) => [
-                        if (!notification.isRead)
-                          const PopupMenuItem(
-                            value: 'read',
-                            height: 40,
-                            padding: EdgeInsets.symmetric(horizontal: 12),
-                            child: Text('Отметить прочитанным'),
-                          ),
-                        const PopupMenuItem(
-                          value: 'delete',
-                          height: 40,
-                          padding: EdgeInsets.symmetric(horizontal: 12),
-                          child: Text('Удалить'),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                Padding(
-                  padding: const EdgeInsets.only(left: 48),
-                  child: _NotificationMessage(
-                    notification.message ?? '',
-                    textStyle: textTheme.bodyMedium,
+                CircleAvatar(
+                  radius: 19,
+                  backgroundColor: indicatorColor.withValues(alpha: 0.14),
+                  child: Icon(
+                    Icons.notifications_none_rounded,
+                    size: 20,
+                    color: indicatorColor,
                   ),
                 ),
-                const SizedBox(height: 10),
-                Padding(
-                  padding: const EdgeInsets.only(left: 48),
-                  child: Row(
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(
-                        Icons.schedule_rounded,
-                        size: 14,
-                        color: Colors.black54,
-                      ),
-                      const SizedBox(width: 4),
                       Text(
-                        _formatNotificationDate(notification.createdAt),
-                        style: textTheme.bodySmall?.copyWith(
-                          color: Colors.black54,
+                        notification.title ?? 'Уведомление',
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: isUnread
+                              ? Colors.black
+                              : const Color(0xFF5A5E66),
                         ),
+                      ),
+                      if ((notification.message ?? '').trim().isNotEmpty) ...[
+                        const SizedBox(height: 4),
+                        // В списке — только превью на 3 строки обычным
+                        // текстом, полный текст — на экране деталей.
+                        Text(
+                          _notificationPreview(notification.message ?? ''),
+                          maxLines: 3,
+                          overflow: TextOverflow.ellipsis,
+                          style: textTheme.bodyMedium?.copyWith(
+                            color: const Color(0xFF5A5E66),
+                            height: 1.35,
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          const Icon(
+                            Icons.schedule_rounded,
+                            size: 14,
+                            color: Color(0xFF989AAB),
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            _formatNotificationDate(notification.createdAt),
+                            style: textTheme.bodySmall?.copyWith(
+                              color: const Color(0xFF989AAB),
+                            ),
+                          ),
+                          if (isUnread) ...[
+                            const SizedBox(width: 8),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 7,
+                                vertical: 2,
+                              ),
+                              decoration: BoxDecoration(
+                                color: indicatorColor.withValues(alpha: 0.14),
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                              child: Text(
+                                'Новое',
+                                style: textTheme.bodySmall?.copyWith(
+                                  color: indicatorColor,
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 11,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ],
                       ),
                     ],
                   ),
+                ),
+                PopupMenuButton<String>(
+                  enabled: enabled,
+                  padding: EdgeInsets.zero,
+                  color: const Color(0xFFF4F4F4),
+                  constraints: const BoxConstraints(
+                    minWidth: 80,
+                    maxWidth: 220,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  menuPadding: EdgeInsets.zero,
+                  onSelected: (value) {
+                    if (value == 'read') onMarkRead();
+                    if (value == 'delete') onDelete();
+                  },
+                  itemBuilder: (context) => [
+                    if (!notification.isRead)
+                      const PopupMenuItem(
+                        value: 'read',
+                        height: 40,
+                        padding: EdgeInsets.symmetric(horizontal: 12),
+                        child: Text('Отметить прочитанным'),
+                      ),
+                    const PopupMenuItem(
+                      value: 'delete',
+                      height: 40,
+                      padding: EdgeInsets.symmetric(horizontal: 12),
+                      child: Text('Удалить'),
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -506,51 +597,199 @@ class NotificationDetailsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final color = _notificationColor(notification.type);
+    final hasImage = notification.image?.trim().isNotEmpty == true;
+    final hasMessage = notification.message?.trim().isNotEmpty == true;
+    final hasLink = notification.linkUrl?.trim().isNotEmpty == true;
     return Scaffold(
-      appBar: AppBar(title: const Text('Уведомление')),
+      appBar: const CustomAppBar(title: null),
       body: ListView(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
-          Text(
-            notification.title ?? 'Уведомление',
-            style: textTheme.headlineSmall,
-          ),
-          const SizedBox(height: 12),
-          Align(
-            alignment: Alignment.centerRight,
-            child: Text(
-              _formatNotificationDate(notification.createdAt),
-              style: textTheme.bodySmall?.copyWith(color: Colors.black54),
-            ),
-          ),
-          if (notification.image?.trim().isNotEmpty == true) ...[
-            const SizedBox(height: 20),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(12),
-              child: Image.network(
-                notification.image!.trim(),
-                fit: BoxFit.cover,
-                errorBuilder: (_, _, _) => const SizedBox.shrink(),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              CircleAvatar(
+                radius: 22,
+                backgroundColor: color.withValues(alpha: 0.14),
+                child: Icon(
+                  Icons.notifications_none_rounded,
+                  size: 23,
+                  color: color,
+                ),
               ),
-            ),
-          ],
-          if (notification.message?.trim().isNotEmpty == true) ...[
-            const SizedBox(height: 20),
-            _NotificationMessage(
-              notification.message!,
-              textStyle: textTheme.bodyLarge,
-            ),
-          ],
-          if (notification.linkUrl?.trim().isNotEmpty == true) ...[
-            const SizedBox(height: 24),
-            FilledButton(
-              onPressed: () => const AppLinkHandler().open(
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      notification.title ?? 'Уведомление',
+                      style: textTheme.headlineSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        height: 1.2,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.schedule_rounded,
+                          size: 14,
+                          color: Color(0xFF989AAB),
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          _formatNotificationDate(notification.createdAt),
+                          style: textTheme.bodySmall?.copyWith(
+                            color: const Color(0xFF989AAB),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          if (hasImage) ...[
+            const SizedBox(height: 18),
+            // Картинка по своим пропорциям, без обрезки: ширина —
+            // по экрану, высота — какая получится. Тап — на весь экран.
+            GestureDetector(
+              onTap: () => Navigator.push<void>(
                 context,
-                notification.linkUrl!.trim(),
+                MaterialPageRoute<void>(
+                  builder: (_) => _NotificationImagePage(
+                    imageUrl: notification.image!.trim(),
+                  ),
+                ),
               ),
-              child: const Text('Открыть'),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(16),
+                child: Image.network(
+                  notification.image!.trim(),
+                  width: double.infinity,
+                  fit: BoxFit.fitWidth,
+                  loadingBuilder: (context, child, progress) =>
+                      progress == null
+                      ? child
+                      : const SizedBox(
+                          height: 220,
+                          child: Center(child: CircularProgressIndicator()),
+                        ),
+                  errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                ),
+              ),
             ),
           ],
+          if (hasMessage) ...[
+            const SizedBox(height: 18),
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF4F4F4),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: const Color(0xFFEAEAEA)),
+              ),
+              child: _NotificationMessage(
+                notification.message!,
+                textStyle: textTheme.bodyLarge?.copyWith(
+                  color: const Color(0xFF2B2E35),
+                  height: 1.45,
+                ),
+              ),
+            ),
+          ],
+          if (hasLink) ...[
+            const SizedBox(height: 20),
+            SizedBox(
+              height: 50,
+              child: FilledButton(
+                style: FilledButton.styleFrom(
+                  backgroundColor: Colors.black,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  textStyle: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                onPressed: () => const AppLinkHandler().open(
+                  context,
+                  notification.linkUrl!.trim(),
+                ),
+                child: const Text('Открыть ссылку'),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Картинка уведомления на весь экран: щипок для зума, тап или
+/// крестик — закрыть.
+class _NotificationImagePage extends StatelessWidget {
+  const _NotificationImagePage({required this.imageUrl});
+
+  final String imageUrl;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      // Белый фон: картинка может быть чёрной на прозрачном фоне,
+      // на чёрном её не видно.
+      backgroundColor: Colors.white,
+      body: Stack(
+        children: [
+          Positioned.fill(
+            child: GestureDetector(
+              onTap: () => Navigator.pop(context),
+              child: InteractiveViewer(
+                minScale: 1,
+                maxScale: 4,
+                // InteractiveViewer отдаёт ребёнку неограниченный размер,
+                // поэтому картинке задаём размер экрана явно, иначе
+                // она схлопывается в ноль и экран просто чёрный.
+                child: SizedBox(
+                  width: MediaQuery.sizeOf(context).width,
+                  height: MediaQuery.sizeOf(context).height,
+                  child: Image.network(
+                    imageUrl,
+                    fit: BoxFit.contain,
+                    loadingBuilder: (context, child, progress) =>
+                        progress == null
+                        ? child
+                        : const Center(
+                            child: CircularProgressIndicator(
+                              color: Colors.black,
+                            ),
+                          ),
+                    errorBuilder: (_, _, _) => const Center(
+                      child: Icon(
+                        Icons.broken_image_outlined,
+                        color: Colors.black38,
+                        size: 48,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          SafeArea(
+            child: Align(
+              alignment: Alignment.topRight,
+              child: IconButton(
+                onPressed: () => Navigator.pop(context),
+                icon: const Icon(Icons.close, color: Colors.black), 
+              ),
+            ),
+          ),
         ],
       ),
     );
@@ -578,6 +817,15 @@ class _NotificationMessage extends StatelessWidget {
   );
 }
 
+/// Цвет уведомления из админки (поле type): красный / оранжевый /
+/// синий, оттенки как кружки в админке. Неизвестный — серый.
+Color _notificationColor(String? type) => switch (type) {
+  'red' => const Color(0xFFD96C5F),
+  'blue' => const Color(0xFF6B8FE0),
+  'orange' => const Color(0xFFD99A3D),
+  _ => const Color(0xFFB8BCC4),
+};
+
 String _formatNotificationDate(String value) {
   final date = DateTime.tryParse(value)?.toLocal();
   if (date == null) return 'Дата неизвестна';
@@ -588,7 +836,29 @@ String _formatNotificationDate(String value) {
       '${date.minute.toString().padLeft(2, '0')}';
 }
 
-String _normalizeNotificationHtml(String value) => value.replaceAllMapped(
-  RegExp(r'&lt;/?[a-zA-Z][^&]*?&gt;'),
-  (match) => match.group(0)!.replaceAll('&lt;', '<').replaceAll('&gt;', '>'),
-);
+/// Превью для списка: HTML в обычный текст одной строкой.
+String _notificationPreview(String value) => _normalizeNotificationHtml(value)
+    .replaceAll(RegExp(r'<br\s*/?>', caseSensitive: false), ' ')
+    .replaceAll(RegExp(r'</(p|div|li)>', caseSensitive: false), ' ')
+    .replaceAll(RegExp(r'<[^>]*>'), '')
+    .replaceAll('&nbsp;', ' ')
+    .replaceAll('&amp;', '&')
+    .replaceAll('&quot;', '"')
+    .replaceAll('&#39;', "'")
+    .replaceAll(RegExp(r'\s+'), ' ')
+    .trim();
+
+String _normalizeNotificationHtml(String value) {
+  final unescaped = value.replaceAllMapped(
+    RegExp(r'&lt;/?[a-zA-Z][^&]*?&gt;'),
+    (match) =>
+        match.group(0)!.replaceAll('&lt;', '<').replaceAll('&gt;', '>'),
+  );
+  // В админке текст часто вставляют с белым цветом (копипаст с тёмного
+  // фона) — на светлой карточке он нечитаем. Цвет и фон из HTML
+  // вырезаем, текст красится нашим стилем.
+  return unescaped
+      .replaceAll(RegExp(r'(?<![-\w])color\s*:[^;"'"'"']*;?'), '')
+      .replaceAll(RegExp(r'background(-color)?\s*:[^;"'"'"']*;?'), '')
+      .replaceAll(RegExp(r'\scolor\s*=\s*"[^"]*"'), '');
+}

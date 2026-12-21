@@ -1,40 +1,21 @@
 {
   "project_info": {
-    "project_number": "612933944388",
-    "project_id": "gardi-mediakit",
-    "storage_bucket": "gardi-mediakit.firebasestorage.app"
+    "project_number": "653599916511",
+    "project_id": "grodnoauto-3c8fc",
+    "storage_bucket": "grodnoauto-3c8fc.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:612933944388:android:da213df92bb0ff74c76811",
+        "mobilesdk_app_id": "1:653599916511:android:47e53dcc65a55b9b33c46a",
         "android_client_info": {
-          "package_name": "by.perfume.gardi"
+          "package_name": "by.grodnoauto.app"
         }
       },
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyB0CdlunZnb4xKoukpePFqaw5_bSfvOq5Q"
-        }
-      ],
-      "services": {
-        "appinvite_service": {
-          "other_platform_oauth_client": []
-        }
-      }
-    },
-    {
-      "client_info": {
-        "mobilesdk_app_id": "1:612933944388:android:460a5530759326fcc76811",
-        "android_client_info": {
-          "package_name": "com.example.grodno_sto"
-        }
-      },
-      "oauth_client": [],
-      "api_key": [
-        {
-          "current_key": "AIzaSyB0CdlunZnb4xKoukpePFqaw5_bSfvOq5Q"
+          "current_key": "AIzaSyA7GenEOk4StM7V3nABRSfiGxX31z0y2nI"
         }
       ],
       "services": {

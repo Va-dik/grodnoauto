@@ -15,5 +15,9 @@ sealed class SmsAuthState with _$SmsAuthState {
   const factory SmsAuthState.failure({
     required String message,
     @Default(false) bool isRegistration,
+    // Телефон задан, когда ошибка случилась уже на экране ввода кода
+    // (неверный код, повторная отправка): UI остаётся на этом экране,
+    // а не возвращается к вводу номера.
+    String? phone,
   }) = _Failure;
 }

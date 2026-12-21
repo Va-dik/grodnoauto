@@ -15,8 +15,10 @@ sealed class OrdersResponseDto with _$OrdersResponseDto {
 
 @freezed
 sealed class OrdersDataDto with _$OrdersDataDto {
-  const factory OrdersDataDto({@Default([]) List<OrderDto> tickets}) =
-      _OrdersDataDto;
+  const factory OrdersDataDto({
+    @Default([]) List<OrderDto> tickets,
+    @JsonKey(name: 'tickets_count') @Default(0) int ticketsCount,
+  }) = _OrdersDataDto;
 
   factory OrdersDataDto.fromJson(Map<String, dynamic> json) =>
       _$OrdersDataDtoFromJson(json);
@@ -33,7 +35,10 @@ sealed class OrderResponseDto with _$OrderResponseDto {
 
 @freezed
 sealed class OrderDataDto with _$OrderDataDto {
-  const factory OrderDataDto({OrderDto? ticket}) = _OrderDataDto;
+  const factory OrderDataDto({
+    OrderDto? ticket,
+    @JsonKey(name: 'tickets_count') @Default(0) int ticketsCount,
+  }) = _OrderDataDto;
 
   factory OrderDataDto.fromJson(Map<String, dynamic> json) =>
       _$OrderDataDtoFromJson(json);

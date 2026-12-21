@@ -1,5 +1,5 @@
 abstract final class ApiUrlsConstant {
-  static const String baseApiUrl = 'https://landing.mediakit.by/api/';
+  static const String baseApiUrl = 'https://grodnoauto.by/api/';
   static const String auth = 'auth/';
   static const String signIn = 'login';
   static const String signInVerify = 'login/verify';
@@ -33,6 +33,8 @@ abstract final class ApiUrlsConstant {
   static const String product = 'product/';
   static const String shops = 'shops';
   static const String profileRequests = 'profile/requests';
+  static const String profileRequestsCounters = 'profile/requests-counters';
+  static const String broadcastingAuth = 'broadcasting/auth';
   static const String tickets = 'tickets';
   static const String ticketUpdate = 'tickets/update';
   static const String ticketAddModal = 'tickets/addmodal';

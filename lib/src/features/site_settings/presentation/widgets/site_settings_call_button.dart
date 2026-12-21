@@ -81,7 +81,8 @@ class SiteSettingsCallButton extends StatelessWidget {
           icon: const Icon(Icons.call_outlined),
           label: Text(
             prominentLabel!,
-            style: const TextStyle(fontWeight: FontWeight.w700),
+            style: TextTheme.of(context).bodyLarge
+                ?.copyWith(fontWeight: FontWeight.w700, color: Colors.white),
           ),
         ),
       );
@@ -92,7 +93,7 @@ class SiteSettingsCallButton extends StatelessWidget {
       style: TextButton.styleFrom(foregroundColor: const Color(0xFF315EFF)),
       onPressed: () => const AppLinkHandler().open(context, link),
       icon: const Icon(Icons.call_outlined),
-      label: Text(label),
+      label: Text(label, style: TextTheme.of(context).bodyMedium),
     );
   }
 }

@@ -18,6 +18,8 @@ class OrdersBloc extends Bloc<OrdersEvent, OrdersState> {
       await event.when(
         loadOrders: () => _loadOrders(emit),
         loadOrder: (id) => _loadOrder(id, emit),
+        refreshOrders: () => _refreshOrders(emit),
+        refreshOrder: (id) => _refreshOrder(id, emit),
         createOrder: (input) => _createOrder(input, emit),
         createModalOrder: (input) => _createModalOrder(input, emit),
         addComment: (input) => _addComment(input, emit),
@@ -29,6 +31,13 @@ class OrdersBloc extends Bloc<OrdersEvent, OrdersState> {
 
   // События конкурентны: без флага двойной тап создаёт две заявки.
   bool _submitting = false;
+
+  // Тихие обновления по Pusher склеиваются, чтобы серия событий не
+  // давала серию запросов, а устаревший ответ не перекрывал свежий.
+  bool _refreshingOrders = false;
+  bool _refreshOrdersQueued = false;
+  bool _refreshingOrder = false;
+  bool _refreshOrderQueued = false;
 
   Future<void> _loadOrders(Emitter<OrdersState> emit) async {
     emit(const OrdersState.loading());
@@ -46,6 +55,69 @@ class OrdersBloc extends Bloc<OrdersEvent, OrdersState> {
       success: (order) => emit(OrdersState.orderReady(order)),
       failure: (message) => emit(OrdersState.error(message)),
     );
+  }
+
+  Future<void> _refreshOrders(Emitter<OrdersState> emit) async {
+    // Тихое обновление имеет смысл только поверх уже показанного списка:
+    // в чате (orderReady) список не трогаем, чтобы не сбить экран.
+    final isListShown = state.maybeWhen(ready: (_) => true, orElse: () => false);
+    if (!isListShown) return;
+    if (_refreshingOrders) {
+      _refreshOrdersQueued = true;
+      return;
+    }
+    _refreshingOrders = true;
+    try {
+      do {
+        _refreshOrdersQueued = false;
+        final result = await ordersRepository.getOrders();
+        // Пока ходили в сеть, пользователь мог открыть чат — тогда
+        // список уже не на экране и состояние перекрывать нельзя.
+        final stillList = state.maybeWhen(
+          ready: (_) => true,
+          orElse: () => false,
+        );
+        if (!stillList) return;
+        result.when(
+          success: (orders) => emit(OrdersState.ready(orders)),
+          // Ошибка тихого обновления не уводит экран в error:
+          // остаётся прежний список, следующее событие перечитает снова.
+          failure: (_) {},
+        );
+      } while (_refreshOrdersQueued);
+    } finally {
+      _refreshingOrders = false;
+    }
+  }
+
+  Future<void> _refreshOrder(int id, Emitter<OrdersState> emit) async {
+    final isThisOrderOpen = state.maybeWhen(
+      orderReady: (order) => order.id == id,
+      orElse: () => false,
+    );
+    if (!isThisOrderOpen) return;
+    if (_refreshingOrder) {
+      _refreshOrderQueued = true;
+      return;
+    }
+    _refreshingOrder = true;
+    try {
+      do {
+        _refreshOrderQueued = false;
+        final result = await ordersRepository.getOrder(id: id);
+        final stillOpen = state.maybeWhen(
+          orderReady: (order) => order.id == id,
+          orElse: () => false,
+        );
+        if (!stillOpen) return;
+        result.when(
+          success: (order) => emit(OrdersState.orderReady(order)),
+          failure: (_) {},
+        );
+      } while (_refreshOrderQueued);
+    } finally {
+      _refreshingOrder = false;
+    }
   }
 
   Future<void> _createOrder(

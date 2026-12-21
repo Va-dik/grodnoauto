@@ -1,20 +1,15 @@
 part of '../pages/profile_page.dart';
 
 class _LabeledValueRow extends StatelessWidget {
-  const _LabeledValueRow({
-    required this.label,
-    this.value,
-    this.action,
-    required this.textTheme,
-  });
+  const _LabeledValueRow({required this.label, this.value, this.action});
 
   final String label;
   final String? value;
   final Widget? action;
-  final TextTheme textTheme;
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
     final valueWidget = value == null
         ? null
         : Expanded(child: Text(value!, style: textTheme.titleSmall));

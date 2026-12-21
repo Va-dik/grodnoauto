@@ -56,12 +56,13 @@ extension NotificationsEventPatterns on NotificationsEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( _Load value)?  load,TResult Function( _Refresh value)?  refresh,TResult Function( _LoadMore value)?  loadMore,TResult Function( _OpenNotification value)?  openNotification,TResult Function( _ClearSelection value)?  clearSelection,TResult Function( _MarkRead value)?  markRead,TResult Function( _MarkAllRead value)?  markAllRead,TResult Function( _DeleteNotification value)?  deleteNotification,TResult Function( _DeleteAll value)?  deleteAll,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( _Load value)?  load,TResult Function( _Refresh value)?  refresh,TResult Function( _SilentRefresh value)?  silentRefresh,TResult Function( _LoadMore value)?  loadMore,TResult Function( _OpenNotification value)?  openNotification,TResult Function( _ClearSelection value)?  clearSelection,TResult Function( _MarkRead value)?  markRead,TResult Function( _MarkAllRead value)?  markAllRead,TResult Function( _DeleteNotification value)?  deleteNotification,TResult Function( _DeleteAll value)?  deleteAll,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case _Load() when load != null:
 return load(_that);case _Refresh() when refresh != null:
-return refresh(_that);case _LoadMore() when loadMore != null:
+return refresh(_that);case _SilentRefresh() when silentRefresh != null:
+return silentRefresh(_that);case _LoadMore() when loadMore != null:
 return loadMore(_that);case _OpenNotification() when openNotification != null:
 return openNotification(_that);case _ClearSelection() when clearSelection != null:
 return clearSelection(_that);case _MarkRead() when markRead != null:
@@ -86,12 +87,13 @@ return deleteAll(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( _Load value)  load,required TResult Function( _Refresh value)  refresh,required TResult Function( _LoadMore value)  loadMore,required TResult Function( _OpenNotification value)  openNotification,required TResult Function( _ClearSelection value)  clearSelection,required TResult Function( _MarkRead value)  markRead,required TResult Function( _MarkAllRead value)  markAllRead,required TResult Function( _DeleteNotification value)  deleteNotification,required TResult Function( _DeleteAll value)  deleteAll,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( _Load value)  load,required TResult Function( _Refresh value)  refresh,required TResult Function( _SilentRefresh value)  silentRefresh,required TResult Function( _LoadMore value)  loadMore,required TResult Function( _OpenNotification value)  openNotification,required TResult Function( _ClearSelection value)  clearSelection,required TResult Function( _MarkRead value)  markRead,required TResult Function( _MarkAllRead value)  markAllRead,required TResult Function( _DeleteNotification value)  deleteNotification,required TResult Function( _DeleteAll value)  deleteAll,}){
 final _that = this;
 switch (_that) {
 case _Load():
 return load(_that);case _Refresh():
-return refresh(_that);case _LoadMore():
+return refresh(_that);case _SilentRefresh():
+return silentRefresh(_that);case _LoadMore():
 return loadMore(_that);case _OpenNotification():
 return openNotification(_that);case _ClearSelection():
 return clearSelection(_that);case _MarkRead():
@@ -112,12 +114,13 @@ return deleteAll(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( _Load value)?  load,TResult? Function( _Refresh value)?  refresh,TResult? Function( _LoadMore value)?  loadMore,TResult? Function( _OpenNotification value)?  openNotification,TResult? Function( _ClearSelection value)?  clearSelection,TResult? Function( _MarkRead value)?  markRead,TResult? Function( _MarkAllRead value)?  markAllRead,TResult? Function( _DeleteNotification value)?  deleteNotification,TResult? Function( _DeleteAll value)?  deleteAll,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( _Load value)?  load,TResult? Function( _Refresh value)?  refresh,TResult? Function( _SilentRefresh value)?  silentRefresh,TResult? Function( _LoadMore value)?  loadMore,TResult? Function( _OpenNotification value)?  openNotification,TResult? Function( _ClearSelection value)?  clearSelection,TResult? Function( _MarkRead value)?  markRead,TResult? Function( _MarkAllRead value)?  markAllRead,TResult? Function( _DeleteNotification value)?  deleteNotification,TResult? Function( _DeleteAll value)?  deleteAll,}){
 final _that = this;
 switch (_that) {
 case _Load() when load != null:
 return load(_that);case _Refresh() when refresh != null:
-return refresh(_that);case _LoadMore() when loadMore != null:
+return refresh(_that);case _SilentRefresh() when silentRefresh != null:
+return silentRefresh(_that);case _LoadMore() when loadMore != null:
 return loadMore(_that);case _OpenNotification() when openNotification != null:
 return openNotification(_that);case _ClearSelection() when clearSelection != null:
 return clearSelection(_that);case _MarkRead() when markRead != null:
@@ -141,11 +144,12 @@ return deleteAll(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  load,TResult Function()?  refresh,TResult Function()?  loadMore,TResult Function( int id)?  openNotification,TResult Function()?  clearSelection,TResult Function( int id)?  markRead,TResult Function()?  markAllRead,TResult Function( int id)?  deleteNotification,TResult Function()?  deleteAll,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  load,TResult Function()?  refresh,TResult Function()?  silentRefresh,TResult Function()?  loadMore,TResult Function( int id)?  openNotification,TResult Function()?  clearSelection,TResult Function( int id)?  markRead,TResult Function()?  markAllRead,TResult Function( int id)?  deleteNotification,TResult Function()?  deleteAll,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Load() when load != null:
 return load();case _Refresh() when refresh != null:
-return refresh();case _LoadMore() when loadMore != null:
+return refresh();case _SilentRefresh() when silentRefresh != null:
+return silentRefresh();case _LoadMore() when loadMore != null:
 return loadMore();case _OpenNotification() when openNotification != null:
 return openNotification(_that.id);case _ClearSelection() when clearSelection != null:
 return clearSelection();case _MarkRead() when markRead != null:
@@ -170,11 +174,12 @@ return deleteAll();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  load,required TResult Function()  refresh,required TResult Function()  loadMore,required TResult Function( int id)  openNotification,required TResult Function()  clearSelection,required TResult Function( int id)  markRead,required TResult Function()  markAllRead,required TResult Function( int id)  deleteNotification,required TResult Function()  deleteAll,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  load,required TResult Function()  refresh,required TResult Function()  silentRefresh,required TResult Function()  loadMore,required TResult Function( int id)  openNotification,required TResult Function()  clearSelection,required TResult Function( int id)  markRead,required TResult Function()  markAllRead,required TResult Function( int id)  deleteNotification,required TResult Function()  deleteAll,}) {final _that = this;
 switch (_that) {
 case _Load():
 return load();case _Refresh():
-return refresh();case _LoadMore():
+return refresh();case _SilentRefresh():
+return silentRefresh();case _LoadMore():
 return loadMore();case _OpenNotification():
 return openNotification(_that.id);case _ClearSelection():
 return clearSelection();case _MarkRead():
@@ -195,11 +200,12 @@ return deleteAll();}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  load,TResult? Function()?  refresh,TResult? Function()?  loadMore,TResult? Function( int id)?  openNotification,TResult? Function()?  clearSelection,TResult? Function( int id)?  markRead,TResult? Function()?  markAllRead,TResult? Function( int id)?  deleteNotification,TResult? Function()?  deleteAll,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  load,TResult? Function()?  refresh,TResult? Function()?  silentRefresh,TResult? Function()?  loadMore,TResult? Function( int id)?  openNotification,TResult? Function()?  clearSelection,TResult? Function( int id)?  markRead,TResult? Function()?  markAllRead,TResult? Function( int id)?  deleteNotification,TResult? Function()?  deleteAll,}) {final _that = this;
 switch (_that) {
 case _Load() when load != null:
 return load();case _Refresh() when refresh != null:
-return refresh();case _LoadMore() when loadMore != null:
+return refresh();case _SilentRefresh() when silentRefresh != null:
+return silentRefresh();case _LoadMore() when loadMore != null:
 return loadMore();case _OpenNotification() when openNotification != null:
 return openNotification(_that.id);case _ClearSelection() when clearSelection != null:
 return clearSelection();case _MarkRead() when markRead != null:
@@ -270,6 +276,38 @@ int get hashCode => runtimeType.hashCode;
 @override
 String toString() {
     return 'NotificationsEvent.refresh()';
+}
+
+
+}
+
+
+
+
+/// @nodoc
+
+
+class _SilentRefresh implements NotificationsEvent {
+  const _SilentRefresh();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SilentRefresh);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+    return 'NotificationsEvent.silentRefresh()';
 }
 
 

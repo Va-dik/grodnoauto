@@ -18,8 +18,7 @@ import 'package:grodno_sto/src/features/site_settings/data/datasources/remote/si
 import 'package:grodno_sto/src/features/site_settings/data/repositories/site_settings_repository_impl.dart';
 import 'package:grodno_sto/src/features/site_settings/presentation/bloc/site_settings_bloc.dart';
 
-final GlobalKey<NavigatorState> appNavigatorKey =
-    GlobalKey<NavigatorState>();
+final GlobalKey<NavigatorState> appNavigatorKey = GlobalKey<NavigatorState>();
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -28,9 +27,7 @@ void main() async {
   PushNotificationService.registerBackgroundHandler();
   // Push не блокирует старт: сбой Firebase обрабатывается внутри сервиса.
   unawaited(
-    PushNotificationService.instance.initialize(
-      navigatorKey: appNavigatorKey,
-    ),
+    PushNotificationService.instance.initialize(navigatorKey: appNavigatorKey),
   );
   runApp(const MyApp());
 }

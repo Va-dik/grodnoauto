@@ -16,6 +16,8 @@ sealed class Order with _$Order {
     OrderCar? car,
     @Default([]) List<OrderComment> comments,
     String? createdAt,
+    @Default(0) int unreadAdminCommentsCount,
+    String? lastActivityAt,
   }) = _Order;
 }
 

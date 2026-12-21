@@ -841,7 +841,7 @@ return failure(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  unauthenticated,TResult Function()?  guest,TResult Function()?  registration,TResult Function()?  loading,TResult Function( String phone,  bool isRegistration)?  codeSent,TResult Function( UserEntity user)?  authenticated,TResult Function( String message,  bool isRegistration)?  failure,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  unauthenticated,TResult Function()?  guest,TResult Function()?  registration,TResult Function()?  loading,TResult Function( String phone,  bool isRegistration)?  codeSent,TResult Function( UserEntity user)?  authenticated,TResult Function( String message,  bool isRegistration,  String? phone)?  failure,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Unauthenticated() when unauthenticated != null:
 return unauthenticated();case _Guest() when guest != null:
@@ -850,7 +850,7 @@ return registration();case _Loading() when loading != null:
 return loading();case _CodeSent() when codeSent != null:
 return codeSent(_that.phone,_that.isRegistration);case _Authenticated() when authenticated != null:
 return authenticated(_that.user);case _Failure() when failure != null:
-return failure(_that.message,_that.isRegistration);case _:
+return failure(_that.message,_that.isRegistration,_that.phone);case _:
   return orElse();
 
 }
@@ -868,7 +868,7 @@ return failure(_that.message,_that.isRegistration);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  unauthenticated,required TResult Function()  guest,required TResult Function()  registration,required TResult Function()  loading,required TResult Function( String phone,  bool isRegistration)  codeSent,required TResult Function( UserEntity user)  authenticated,required TResult Function( String message,  bool isRegistration)  failure,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  unauthenticated,required TResult Function()  guest,required TResult Function()  registration,required TResult Function()  loading,required TResult Function( String phone,  bool isRegistration)  codeSent,required TResult Function( UserEntity user)  authenticated,required TResult Function( String message,  bool isRegistration,  String? phone)  failure,}) {final _that = this;
 switch (_that) {
 case _Unauthenticated():
 return unauthenticated();case _Guest():
@@ -877,7 +877,7 @@ return registration();case _Loading():
 return loading();case _CodeSent():
 return codeSent(_that.phone,_that.isRegistration);case _Authenticated():
 return authenticated(_that.user);case _Failure():
-return failure(_that.message,_that.isRegistration);}
+return failure(_that.message,_that.isRegistration,_that.phone);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -891,7 +891,7 @@ return failure(_that.message,_that.isRegistration);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  unauthenticated,TResult? Function()?  guest,TResult? Function()?  registration,TResult? Function()?  loading,TResult? Function( String phone,  bool isRegistration)?  codeSent,TResult? Function( UserEntity user)?  authenticated,TResult? Function( String message,  bool isRegistration)?  failure,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  unauthenticated,TResult? Function()?  guest,TResult? Function()?  registration,TResult? Function()?  loading,TResult? Function( String phone,  bool isRegistration)?  codeSent,TResult? Function( UserEntity user)?  authenticated,TResult? Function( String message,  bool isRegistration,  String? phone)?  failure,}) {final _that = this;
 switch (_that) {
 case _Unauthenticated() when unauthenticated != null:
 return unauthenticated();case _Guest() when guest != null:
@@ -900,7 +900,7 @@ return registration();case _Loading() when loading != null:
 return loading();case _CodeSent() when codeSent != null:
 return codeSent(_that.phone,_that.isRegistration);case _Authenticated() when authenticated != null:
 return authenticated(_that.user);case _Failure() when failure != null:
-return failure(_that.message,_that.isRegistration);case _:
+return failure(_that.message,_that.isRegistration,_that.phone);case _:
   return null;
 
 }
@@ -1187,11 +1187,12 @@ $UserEntityCopyWith<$Res> get user {
 
 
 class _Failure implements SmsAuthState {
-  const _Failure({required this.message, this.isRegistration = false});
+  const _Failure({required this.message, this.isRegistration = false, this.phone});
   
 
  final  String message;
 @JsonKey() final  bool isRegistration;
+ final  String? phone;
 
 /// Create a copy of SmsAuthState
 /// with the given fields replaced by the non-null parameter values.
@@ -1203,18 +1204,18 @@ _$FailureCopyWith<_Failure> get copyWith => __$FailureCopyWithImpl<_Failure>(thi
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Failure&&(identical(other.message, message) || other.message == message)&&(identical(other.isRegistration, isRegistration) || other.isRegistration == isRegistration));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Failure&&(identical(other.message, message) || other.message == message)&&(identical(other.isRegistration, isRegistration) || other.isRegistration == isRegistration)&&(identical(other.phone, phone) || other.phone == phone));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,message,isRegistration);
+    return Object.hash(runtimeType,message,isRegistration,phone);
 }
 
 @override
 String toString() {
-    return 'SmsAuthState.failure(message: $message, isRegistration: $isRegistration)';
+    return 'SmsAuthState.failure(message: $message, isRegistration: $isRegistration, phone: $phone)';
 }
 
 
@@ -1225,7 +1226,7 @@ abstract mixin class _$FailureCopyWith<$Res> implements $SmsAuthStateCopyWith<$R
   factory _$FailureCopyWith(_Failure value, $Res Function(_Failure) _then) = __$FailureCopyWithImpl;
 @useResult
 $Res call({
- String message, bool isRegistration
+ String message, bool isRegistration, String? phone
 });
 
 
@@ -1242,11 +1243,12 @@ class __$FailureCopyWithImpl<$Res>
 
 /// Create a copy of SmsAuthState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? message = null,Object? isRegistration = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? message = null,Object? isRegistration = null,Object? phone = freezed,}) {
   return _then(_Failure(
 message: null == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
 as String,isRegistration: null == isRegistration ? _self.isRegistration : isRegistration // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,phone: freezed == phone ? _self.phone : phone // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

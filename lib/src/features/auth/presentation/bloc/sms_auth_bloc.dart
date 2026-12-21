@@ -136,6 +136,8 @@ class SmsAuthBloc extends Bloc<SmsAuthEvent, SmsAuthState> {
   ) async {
     await _verify(
       verify: () => _authRepository.verifyLogin(request),
+      phone: request.phone,
+      isRegistration: false,
       emit: emit,
     );
   }
@@ -146,12 +148,16 @@ class SmsAuthBloc extends Bloc<SmsAuthEvent, SmsAuthState> {
   ) async {
     await _verify(
       verify: () => _authRepository.verifyRegistration(request),
+      phone: request.phone,
+      isRegistration: true,
       emit: emit,
     );
   }
 
   Future<void> _verify({
     required Future<Result<AuthSession>> Function() verify,
+    required String phone,
+    required bool isRegistration,
     required Emitter<SmsAuthState> emit,
   }) async {
     if (_verifyInFlight) return;
@@ -162,7 +168,16 @@ class SmsAuthBloc extends Bloc<SmsAuthEvent, SmsAuthState> {
       result.when(
         success: (session) =>
             emit(SmsAuthState.authenticated(user: session.user)),
-        failure: (message) => emit(SmsAuthState.failure(message: message)),
+        // Неверный код — не повод выкидывать к вводу номера: failure с
+        // телефоном оставляет пользователя на экране кода, можно ввести
+        // ещё раз.
+        failure: (message) => emit(
+          SmsAuthState.failure(
+            message: message,
+            isRegistration: isRegistration,
+            phone: phone,
+          ),
+        ),
       );
     } finally {
       _verifyInFlight = false;
@@ -188,7 +203,13 @@ class SmsAuthBloc extends Bloc<SmsAuthEvent, SmsAuthState> {
             isRegistration: request.type == 'registration',
           ),
         ),
-        failure: (message) => emit(SmsAuthState.failure(message: message)),
+        failure: (message) => emit(
+          SmsAuthState.failure(
+            message: message,
+            isRegistration: request.type == 'registration',
+            phone: request.phone,
+          ),
+        ),
       );
     } finally {
       _resendInFlight = false;

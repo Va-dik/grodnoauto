@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -7,17 +8,18 @@ import 'package:grodno_sto/src/features/auth/presentation/bloc/sms_auth_bloc.dar
 import 'package:grodno_sto/src/features/auth/presentation/widgets/guest_access_page.dart';
 import 'package:grodno_sto/src/features/garage/presentation/bloc/garage_bloc.dart';
 import 'package:grodno_sto/src/features/garage/presentation/pages/garage_page.dart';
-import 'package:grodno_sto/src/features/my_applications/presentation/pages/my_applications_page.dart';
+// import 'package:grodno_sto/src/features/my_applications/presentation/pages/my_applications_page.dart'; // заявки скрыты
 import 'package:grodno_sto/src/features/my_points/presentation/pages/my_points_page.dart';
 import 'package:grodno_sto/src/features/notifications/presentation/bloc/notifications_bloc.dart';
 import 'package:grodno_sto/src/features/notifications/presentation/pages/notifications_page.dart';
-import 'package:grodno_sto/src/features/orders/presentation/bloc/orders_bloc.dart';
+// import 'package:grodno_sto/src/features/orders/presentation/bloc/orders_bloc.dart'; // заявки скрыты
 import 'package:grodno_sto/src/core/data/services/api_client/api_client.dart';
 import 'package:grodno_sto/src/features/profile/data/datasources/remote/profile_remote_data_source.dart';
 import 'package:grodno_sto/src/features/profile/data/repositories/profile_repository_impl.dart';
 import 'package:grodno_sto/src/features/profile/presentation/bloc/profile_bloc.dart';
 import 'package:grodno_sto/src/features/profile/presentation/pages/profile_page.dart';
 import 'package:grodno_sto/src/features/profile_nav_bar/presentation/widgets/profile_nav_bar_button.dart';
+import 'package:grodno_sto/src/features/realtime/presentation/bloc/profile_counters_cubit.dart';
 import 'package:grodno_sto/src/features/request_repair_estimate/presentation/pages/request_repair_estimate_page.dart';
 
 class ProfileNavBarPage extends StatelessWidget {
@@ -161,11 +163,8 @@ class ProfileNavBarPage extends StatelessWidget {
                   ),
                   ProfileNavigatiomButton(
                     name: 'Уведомления',
-                    count: context.select<NotificationsBloc, int>(
-                      (bloc) => bloc.state.maybeWhen(
-                        ready: (page, _, _, _, _) => page.unreadCount,
-                        orElse: () => 0,
-                      ),
+                    count: context.select<ProfileCountersCubit, int>(
+                      (cubit) => cubit.state.notificationsCount,
                     ),
                     onPressed: () {
                       final bloc = context.read<NotificationsBloc>();
@@ -210,27 +209,27 @@ class ProfileNavBarPage extends StatelessWidget {
                       );
                     },
                   ),
-                  ProfileNavigatiomButton(
-                    name: 'Мои заявки',
-                    count: context.select<OrdersBloc, int>(
-                      (bloc) => bloc.state.maybeWhen(
-                        ready: (orders) => orders.length,
-                        orElse: () => 0,
-                      ),
-                    ),
-                    onPressed: () {
-                      final bloc = context.read<OrdersBloc>();
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => BlocProvider.value(
-                            value: bloc,
-                            child: const MyApplicationsView(),
-                          ),
-                        ),
-                      );
-                    },
-                  ),
+                  // «Мои заявки» временно скрыты (2026-12-19), как и
+                  // вкладка «Заявки» в нижней навигации.
+                  // ProfileNavigatiomButton(
+                  //   name: 'Мои заявки',
+                  //   // Непрочитанные ответы админа, а не общее число заявок.
+                  //   count: context.select<ProfileCountersCubit, int>(
+                  //     (cubit) => cubit.state.ticketsCount,
+                  //   ),
+                  //   onPressed: () {
+                  //     final bloc = context.read<OrdersBloc>();
+                  //     Navigator.push(
+                  //       context,
+                  //       MaterialPageRoute(
+                  //         builder: (_) => BlocProvider.value(
+                  //           value: bloc,
+                  //           child: const MyApplicationsView(),
+                  //         ),
+                  //       ),
+                  //     );
+                  //   },
+                  // ),
                   ProfileNavigatiomButton(
                     name: 'Оценить ремонт автомобиля',
                     onPressed: () => Navigator.push(
@@ -313,10 +312,13 @@ class _ProfileAvatar extends StatelessWidget {
       height: 80,
       child: imageUrl == null
           ? const _DefaultProfileAvatar()
-          : Image.network(
-              imageUrl!,
+          // Тот же дисковый кэш, что на экране профиля: аватар не
+          // перекачивается при каждом заходе в меню.
+          : CachedNetworkImage(
+              imageUrl: imageUrl!,
               fit: BoxFit.cover,
-              errorBuilder: (_, _, _) => const _DefaultProfileAvatar(),
+              placeholder: (_, _) => const _DefaultProfileAvatar(),
+              errorWidget: (_, _, _) => const _DefaultProfileAvatar(),
             ),
     ),
   );

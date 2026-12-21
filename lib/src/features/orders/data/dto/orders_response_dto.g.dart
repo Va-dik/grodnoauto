@@ -24,10 +24,14 @@ _OrdersDataDto _$OrdersDataDtoFromJson(Map<String, dynamic> json) =>
               ?.map((e) => OrderDto.fromJson(e as Map<String, dynamic>))
               .toList() ??
           const [],
+      ticketsCount: (json['tickets_count'] as num?)?.toInt() ?? 0,
     );
 
 Map<String, dynamic> _$OrdersDataDtoToJson(_OrdersDataDto instance) =>
-    <String, dynamic>{'tickets': instance.tickets};
+    <String, dynamic>{
+      'tickets': instance.tickets,
+      'tickets_count': instance.ticketsCount,
+    };
 
 _OrderResponseDto _$OrderResponseDtoFromJson(Map<String, dynamic> json) =>
     _OrderResponseDto(
@@ -45,10 +49,14 @@ _OrderDataDto _$OrderDataDtoFromJson(Map<String, dynamic> json) =>
       ticket: json['ticket'] == null
           ? null
           : OrderDto.fromJson(json['ticket'] as Map<String, dynamic>),
+      ticketsCount: (json['tickets_count'] as num?)?.toInt() ?? 0,
     );
 
 Map<String, dynamic> _$OrderDataDtoToJson(_OrderDataDto instance) =>
-    <String, dynamic>{'ticket': instance.ticket};
+    <String, dynamic>{
+      'ticket': instance.ticket,
+      'tickets_count': instance.ticketsCount,
+    };
 
 _CreateOrderResponseDto _$CreateOrderResponseDtoFromJson(
   Map<String, dynamic> json,

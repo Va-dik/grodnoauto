@@ -1,5 +1,7 @@
 import 'dart:developer';
 
+import 'package:flutter/foundation.dart';
+
 import 'package:dio/dio.dart';
 import 'package:grodno_sto/src/core/data/models/result_model/result.dart';
 import 'package:grodno_sto/src/features/orders/data/datasources/remote/orders_remote_datasource.dart';
@@ -24,6 +26,12 @@ final class OrdersRepositoryImpl implements OrdersRepository {
       final response = await remoteDataSource.getOrders();
       if (response.success != true || response.data == null) {
         return const Result.failure(message: 'Не удалось загрузить заказы.');
+      }
+      if (kDebugMode) {
+        debugPrint(
+          '[ORDERS] list statuses: '
+          '${response.data!.tickets.map((t) => '${t.id}:${t.status}').join(', ')}',
+        );
       }
       return Result.success(
         data: response.data!.tickets

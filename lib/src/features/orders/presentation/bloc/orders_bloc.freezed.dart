@@ -56,12 +56,14 @@ extension OrdersEventPatterns on OrdersEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( _LoadOrders value)?  loadOrders,TResult Function( _LoadOrder value)?  loadOrder,TResult Function( _CreateOrder value)?  createOrder,TResult Function( _CreateModalOrder value)?  createModalOrder,TResult Function( _AddComment value)?  addComment,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( _LoadOrders value)?  loadOrders,TResult Function( _LoadOrder value)?  loadOrder,TResult Function( _RefreshOrders value)?  refreshOrders,TResult Function( _RefreshOrder value)?  refreshOrder,TResult Function( _CreateOrder value)?  createOrder,TResult Function( _CreateModalOrder value)?  createModalOrder,TResult Function( _AddComment value)?  addComment,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case _LoadOrders() when loadOrders != null:
 return loadOrders(_that);case _LoadOrder() when loadOrder != null:
-return loadOrder(_that);case _CreateOrder() when createOrder != null:
+return loadOrder(_that);case _RefreshOrders() when refreshOrders != null:
+return refreshOrders(_that);case _RefreshOrder() when refreshOrder != null:
+return refreshOrder(_that);case _CreateOrder() when createOrder != null:
 return createOrder(_that);case _CreateModalOrder() when createModalOrder != null:
 return createModalOrder(_that);case _AddComment() when addComment != null:
 return addComment(_that);case _:
@@ -82,12 +84,14 @@ return addComment(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( _LoadOrders value)  loadOrders,required TResult Function( _LoadOrder value)  loadOrder,required TResult Function( _CreateOrder value)  createOrder,required TResult Function( _CreateModalOrder value)  createModalOrder,required TResult Function( _AddComment value)  addComment,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( _LoadOrders value)  loadOrders,required TResult Function( _LoadOrder value)  loadOrder,required TResult Function( _RefreshOrders value)  refreshOrders,required TResult Function( _RefreshOrder value)  refreshOrder,required TResult Function( _CreateOrder value)  createOrder,required TResult Function( _CreateModalOrder value)  createModalOrder,required TResult Function( _AddComment value)  addComment,}){
 final _that = this;
 switch (_that) {
 case _LoadOrders():
 return loadOrders(_that);case _LoadOrder():
-return loadOrder(_that);case _CreateOrder():
+return loadOrder(_that);case _RefreshOrders():
+return refreshOrders(_that);case _RefreshOrder():
+return refreshOrder(_that);case _CreateOrder():
 return createOrder(_that);case _CreateModalOrder():
 return createModalOrder(_that);case _AddComment():
 return addComment(_that);}
@@ -104,12 +108,14 @@ return addComment(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( _LoadOrders value)?  loadOrders,TResult? Function( _LoadOrder value)?  loadOrder,TResult? Function( _CreateOrder value)?  createOrder,TResult? Function( _CreateModalOrder value)?  createModalOrder,TResult? Function( _AddComment value)?  addComment,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( _LoadOrders value)?  loadOrders,TResult? Function( _LoadOrder value)?  loadOrder,TResult? Function( _RefreshOrders value)?  refreshOrders,TResult? Function( _RefreshOrder value)?  refreshOrder,TResult? Function( _CreateOrder value)?  createOrder,TResult? Function( _CreateModalOrder value)?  createModalOrder,TResult? Function( _AddComment value)?  addComment,}){
 final _that = this;
 switch (_that) {
 case _LoadOrders() when loadOrders != null:
 return loadOrders(_that);case _LoadOrder() when loadOrder != null:
-return loadOrder(_that);case _CreateOrder() when createOrder != null:
+return loadOrder(_that);case _RefreshOrders() when refreshOrders != null:
+return refreshOrders(_that);case _RefreshOrder() when refreshOrder != null:
+return refreshOrder(_that);case _CreateOrder() when createOrder != null:
 return createOrder(_that);case _CreateModalOrder() when createModalOrder != null:
 return createModalOrder(_that);case _AddComment() when addComment != null:
 return addComment(_that);case _:
@@ -129,11 +135,13 @@ return addComment(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  loadOrders,TResult Function( int id)?  loadOrder,TResult Function( CreateOrderInput input)?  createOrder,TResult Function( CreateModalOrderInput input)?  createModalOrder,TResult Function( AddOrderCommentInput input)?  addComment,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  loadOrders,TResult Function( int id)?  loadOrder,TResult Function()?  refreshOrders,TResult Function( int id)?  refreshOrder,TResult Function( CreateOrderInput input)?  createOrder,TResult Function( CreateModalOrderInput input)?  createModalOrder,TResult Function( AddOrderCommentInput input)?  addComment,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _LoadOrders() when loadOrders != null:
 return loadOrders();case _LoadOrder() when loadOrder != null:
-return loadOrder(_that.id);case _CreateOrder() when createOrder != null:
+return loadOrder(_that.id);case _RefreshOrders() when refreshOrders != null:
+return refreshOrders();case _RefreshOrder() when refreshOrder != null:
+return refreshOrder(_that.id);case _CreateOrder() when createOrder != null:
 return createOrder(_that.input);case _CreateModalOrder() when createModalOrder != null:
 return createModalOrder(_that.input);case _AddComment() when addComment != null:
 return addComment(_that.input);case _:
@@ -154,11 +162,13 @@ return addComment(_that.input);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  loadOrders,required TResult Function( int id)  loadOrder,required TResult Function( CreateOrderInput input)  createOrder,required TResult Function( CreateModalOrderInput input)  createModalOrder,required TResult Function( AddOrderCommentInput input)  addComment,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  loadOrders,required TResult Function( int id)  loadOrder,required TResult Function()  refreshOrders,required TResult Function( int id)  refreshOrder,required TResult Function( CreateOrderInput input)  createOrder,required TResult Function( CreateModalOrderInput input)  createModalOrder,required TResult Function( AddOrderCommentInput input)  addComment,}) {final _that = this;
 switch (_that) {
 case _LoadOrders():
 return loadOrders();case _LoadOrder():
-return loadOrder(_that.id);case _CreateOrder():
+return loadOrder(_that.id);case _RefreshOrders():
+return refreshOrders();case _RefreshOrder():
+return refreshOrder(_that.id);case _CreateOrder():
 return createOrder(_that.input);case _CreateModalOrder():
 return createModalOrder(_that.input);case _AddComment():
 return addComment(_that.input);}
@@ -175,11 +185,13 @@ return addComment(_that.input);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  loadOrders,TResult? Function( int id)?  loadOrder,TResult? Function( CreateOrderInput input)?  createOrder,TResult? Function( CreateModalOrderInput input)?  createModalOrder,TResult? Function( AddOrderCommentInput input)?  addComment,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  loadOrders,TResult? Function( int id)?  loadOrder,TResult? Function()?  refreshOrders,TResult? Function( int id)?  refreshOrder,TResult? Function( CreateOrderInput input)?  createOrder,TResult? Function( CreateModalOrderInput input)?  createModalOrder,TResult? Function( AddOrderCommentInput input)?  addComment,}) {final _that = this;
 switch (_that) {
 case _LoadOrders() when loadOrders != null:
 return loadOrders();case _LoadOrder() when loadOrder != null:
-return loadOrder(_that.id);case _CreateOrder() when createOrder != null:
+return loadOrder(_that.id);case _RefreshOrders() when refreshOrders != null:
+return refreshOrders();case _RefreshOrder() when refreshOrder != null:
+return refreshOrder(_that.id);case _CreateOrder() when createOrder != null:
 return createOrder(_that.input);case _CreateModalOrder() when createModalOrder != null:
 return createModalOrder(_that.input);case _AddComment() when addComment != null:
 return addComment(_that.input);case _:
@@ -282,6 +294,106 @@ class __$LoadOrderCopyWithImpl<$Res>
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') $Res call({Object? id = null,}) {
   return _then(_LoadOrder(
+null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as int,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class _RefreshOrders implements OrdersEvent {
+  const _RefreshOrders();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RefreshOrders);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+    return 'OrdersEvent.refreshOrders()';
+}
+
+
+}
+
+
+
+
+/// @nodoc
+
+
+class _RefreshOrder implements OrdersEvent {
+  const _RefreshOrder(this.id);
+  
+
+ final  int id;
+
+/// Create a copy of OrdersEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$RefreshOrderCopyWith<_RefreshOrder> get copyWith => __$RefreshOrderCopyWithImpl<_RefreshOrder>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RefreshOrder&&(identical(other.id, id) || other.id == id));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,id);
+}
+
+@override
+String toString() {
+    return 'OrdersEvent.refreshOrder(id: $id)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$RefreshOrderCopyWith<$Res> implements $OrdersEventCopyWith<$Res> {
+  factory _$RefreshOrderCopyWith(_RefreshOrder value, $Res Function(_RefreshOrder) _then) = __$RefreshOrderCopyWithImpl;
+@useResult
+$Res call({
+ int id
+});
+
+
+
+
+}
+/// @nodoc
+class __$RefreshOrderCopyWithImpl<$Res>
+    implements _$RefreshOrderCopyWith<$Res> {
+  __$RefreshOrderCopyWithImpl(this._self, this._then);
+
+  final _RefreshOrder _self;
+  final $Res Function(_RefreshOrder) _then;
+
+/// Create a copy of OrdersEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? id = null,}) {
+  return _then(_RefreshOrder(
 null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,
   ));

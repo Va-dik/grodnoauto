@@ -64,6 +64,10 @@ sealed class OrderDto with _$OrderDto {
     @Default([])
     List<OrderCommentDto> comments,
     @JsonKey(name: 'created_at') String? createdAt,
+    @JsonKey(name: 'unread_admin_comments_count')
+    @Default(0)
+    int unreadAdminCommentsCount,
+    @JsonKey(name: 'last_activity_at') String? lastActivityAt,
   }) = _OrderDto;
 
   factory OrderDto.fromJson(Map<String, dynamic> json) =>
@@ -110,6 +114,8 @@ extension OrderDtoMapper on OrderDto {
     car: car?.toEntity(),
     comments: comments.map((comment) => comment.toEntity()).toList(),
     createdAt: createdAt,
+    unreadAdminCommentsCount: unreadAdminCommentsCount,
+    lastActivityAt: lastActivityAt,
   );
 }
 

@@ -439,14 +439,15 @@ class _OrdersError extends StatelessWidget {
   );
 }
 
+/// Подписи — как в админке (`TicketStatus::getName` на бэкенде).
 String _statusLabel(String? status) => switch (status) {
-  'NEW' => 'Новая',
-  'OPENED' => 'Открыта',
-  'SEEN' => 'Просмотрена',
-  'IN_PROGRESS' => 'В работе',
+  'NEW' => 'Новый',
+  'OPENED' => 'Зарезервирован',
+  'SEEN' => 'Просмотрен',
+  'IN_PROGRESS' => 'Проводится проверка',
   'WAITING_PAYMENT' => 'Ожидает оплаты',
-  'CLOSED' => 'Закрыта',
-  'REOPENED' => 'Переоткрыта',
+  'CLOSED' => 'Закрыт',
+  'REOPENED' => 'Переоткрыт',
   _ => status ?? 'Статус не указан',
 };
 

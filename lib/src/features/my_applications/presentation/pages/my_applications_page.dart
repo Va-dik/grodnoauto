@@ -39,6 +39,34 @@ class MyApplicationPage extends StatelessWidget {
   }
 }
 
+/// Чат одной заявки по id — точка входа для тапа по push
+/// (type=ticket): свой OrdersBloc, заявка перечитывается с API.
+class TicketChatPage extends StatelessWidget {
+  const TicketChatPage({required this.ticketId, super.key});
+
+  final int ticketId;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!isAuthenticated(context)) {
+      return const GuestAccessPage(
+        title: 'Мои заявки',
+        message: 'Войдите, чтобы просматривать и создавать заявки.',
+      );
+    }
+    return BlocProvider(
+      create: (_) => OrdersBloc(
+        ordersRepository: OrdersRepositoryImpl(
+          remoteDataSource: OrdersRemoteDataSourceImpl(apiClient: ApiClient()),
+        ),
+      )..add(OrdersEvent.loadOrder(ticketId)),
+      // Без appBar: у AppealHistoryPage свой, внешний нужен только
+      // состояниям загрузки/ошибки.
+      child: Scaffold(body: _ApplicationDetailsPage(orderId: ticketId)),
+    );
+  }
+}
+
 class MyApplicationsTab extends StatelessWidget {
   const MyApplicationsTab({super.key});
 
@@ -172,12 +200,10 @@ class _ApplicationsList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final activeOrders = orders
-        .where((order) => order.status != 'CLOSED')
-        .toList();
-    final historyOrders = orders
-        .where((order) => order.status == 'CLOSED')
-        .toList();
+    bool isClosed(Order order) =>
+        order.status == 'CLOSED' || order.status == 'Закрыт';
+    final activeOrders = orders.where((order) => !isClosed(order)).toList();
+    final historyOrders = orders.where(isClosed).toList();
 
     return RefreshIndicator(
       onRefresh: () async {

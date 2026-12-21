@@ -123,8 +123,6 @@ class _ProductContent extends StatelessWidget {
             ],
             if (product.specifications.isNotEmpty) ...[
               const SizedBox(height: 24),
-              _ProductSpecsGrid(specifications: product.specifications),
-              const SizedBox(height: 24),
               _SpecificationsTile(specifications: product.specifications),
             ],
             // Как на сайте: тест-драйв отключён у автомобиля —
@@ -234,38 +232,32 @@ class _ProductHeading extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(width: 12),
-        Flexible(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                product.price == null
-                    ? 'Цена по запросу'
-                    : '${product.price!.toStringAsFixed(0)} руб.',
-                style: priceStyle?.copyWith(
-                  // Цена чуть крупнее названия.
-                  fontSize: 32,
-                  fontWeight: FontWeight.w700,
-                  color: product.isPriceReduced
-                      ? const Color(0xFFFF493F)
-                      : null,
-                ),
-                textAlign: TextAlign.end,
-                maxLines: 2,
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Text(
+              product.price == null
+                  ? 'Цена по запросу'
+                  : '${product.price!.toStringAsFixed(0)} руб.',
+              style: priceStyle?.copyWith(
+                // Цена чуть крупнее названия.
+                fontWeight: FontWeight.w700,
+                color: product.isPriceReduced ? const Color(0xFFFF493F) : null,
               ),
-              if (product.originalPrice != null)
-                Text(
-                  '${product.originalPrice!.toStringAsFixed(0)} руб.',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Colors.grey,
-                    decoration: TextDecoration.lineThrough,
-                  ),
+              textAlign: TextAlign.end,
+              maxLines: 2,
+            ),
+            if (product.originalPrice != null)
+              Text(
+                '${product.originalPrice!.toStringAsFixed(0)} руб.',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Colors.grey,
+                  decoration: TextDecoration.lineThrough,
                 ),
-            ],
-          ),
+              ),
+          ],
         ),
       ],
     );
@@ -414,81 +406,6 @@ class _SpecificationRow extends StatelessWidget {
   );
 }
 
-class _ProductSpecsGrid extends StatelessWidget {
-  const _ProductSpecsGrid({required this.specifications});
-
-  final List<ProductSpecification> specifications;
-
-  /// Краткий блок характеристик — тот же набор и порядок, что на сайте
-  /// в карточке товара (product-quick-chars): объём/мощность одной
-  /// строкой, тип двигателя, коробка передач, привод. Значения без
-  /// подписей, первое значение характеристики, как на сайте.
-  /// Характеристики нет — ячейка пустая, место сохраняется.
-  List<String> get _values {
-    String? byName(String name) {
-      for (final specification in specifications) {
-        if (_normalize(specification.name) == _normalize(name)) {
-          final value = specification.value.split(', ').first.trim();
-          return value.isEmpty ? null : value;
-        }
-      }
-      return null;
-    }
-
-    final volume = byName('Объем двигателя');
-    final power = byName('Мощность двигателя');
-    final engineLine = switch ((volume, power)) {
-      (final v?, final p?) => '$v л. / $p',
-      (final v?, null) => '$v л. / —',
-      // На сайте без объёма строка скрывается вместе с мощностью;
-      // здесь мощность показываем, место ячейки сохраняется всегда.
-      (null, final p?) => p,
-      (null, null) => '',
-    };
-    return [
-      engineLine,
-      byName('Тип двигателя') ?? '',
-      byName('Коробка передач') ?? '',
-      byName('Привод') ?? '',
-    ];
-  }
-
-  static String _normalize(String value) =>
-      value.trim().toLowerCase().replaceAll('ё', 'е');
-
-  @override
-  Widget build(BuildContext context) {
-    const itemStyle = TextStyle(fontSize: 16, fontWeight: FontWeight.w500);
-    return LayoutBuilder(
-      builder: (context, constraints) => Wrap(
-        spacing: 16,
-        runSpacing: 16,
-        children: _values.map((value) {
-          return SizedBox(
-            width: (constraints.maxWidth - 16) / 2,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Icon(Icons.star_rate_rounded, size: 20),
-                const SizedBox(width: 4),
-                Expanded(
-                  child: Text(
-                    // Пустая ячейка сохраняет высоту строки.
-                    value.isEmpty ? ' ' : value,
-                    style: itemStyle,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ],
-            ),
-          );
-        }).toList(),
-      ),
-    );
-  }
-}
-
 class _TestDriveBanner extends StatelessWidget {
   const _TestDriveBanner({required this.product});
 
@@ -578,13 +495,11 @@ class _AvailabilityPriceBannerState extends State<_AvailabilityPriceBanner> {
             ),
           ),
           if (chips.isNotEmpty)
-            Flexible(
-              child: Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                alignment: WrapAlignment.end,
-                children: chips,
-              ),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              alignment: WrapAlignment.end,
+              children: chips,
             ),
         ],
       ),

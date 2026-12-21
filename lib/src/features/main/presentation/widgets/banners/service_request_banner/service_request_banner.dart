@@ -76,12 +76,11 @@ class _ServiceRequestBannerViewState extends State<_ServiceRequestBannerView> {
         // Высота исходного баннера задаётся двумя строками текста
         // кнопки («Записаться / на СТО»): кнопка на всю ширину при
         // пустом гараже должна быть ровно такой же высоты, не выше.
-        final headlineStyle = Theme.of(context).textTheme.headlineMedium;
+        final headlineStyle = Theme.of(context).textTheme.headlineSmall;
         final headlineLineHeight =
             (headlineStyle?.fontSize ?? 28) * (headlineStyle?.height ?? 1.29);
-        final bannerHeight = MediaQuery.textScalerOf(
-          context,
-        ).scale(headlineLineHeight * 2);
+        final bannerHeight = MediaQuery.textScalerOf(context)
+            .scale(headlineLineHeight * 2.2);
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

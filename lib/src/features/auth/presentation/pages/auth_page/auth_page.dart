@@ -29,16 +29,27 @@ class AuthPage extends StatelessWidget {
               (route) => false,
             );
           },
-          failure: (message, _) =>
+          failure: (message, _, _) =>
               ScaffoldMessenger.of(context)
                   .showSnackBar(AppSnackBar.error(message)),
         );
       },
-      // Позволяет нам указать, когда необходимо перестроить виджет.
-      // Это может быть полезным, если хочешь избежать перестроения виджета, когда состояние блока не изменилось.
-      // Если хотим, чтобы дерево перестроилось, то нужно возвращаться true, если нет, то false.
-      // По умолчанию возвращается true (всегда перестраивается).
-      buildWhen: (previous, current) => true,
+      // Пока идёт проверка кода, экран ввода кода не заменяем спиннером:
+      // иначе при неверном коде теряются введённый код, галочка согласия
+      // и таймер повторной отправки. Кнопки на экране сами блокируются
+      // на время запроса.
+      buildWhen: (previous, current) {
+        final wasOnCodeScreen = previous.maybeWhen(
+          codeSent: (_, _) => true,
+          failure: (_, _, phone) => phone != null,
+          orElse: () => false,
+        );
+        final isLoading = current.maybeWhen(
+          loading: () => true,
+          orElse: () => false,
+        );
+        return !(wasOnCodeScreen && isLoading);
+      },
 
       // Позволяет нам указать, какой виджет необходимо отобразить в зависимости от состояния блока.
       builder: (context, state) {
@@ -54,8 +65,14 @@ class AuthPage extends StatelessWidget {
           codeSent: (phone, isRegistration) =>
               SmsVerificationPage(phone: phone, isRegistration: isRegistration),
           authenticated: (_) => const SizedBox(),
-          failure: (_, isRegistration) =>
-              isRegistration ? const SmsSignUpPage() : const SmsSignInPage(),
+          // Ошибка на экране кода (неверный код) — остаёмся на нём,
+          // ошибка запроса кода — возвращаемся к вводу номера/анкете.
+          failure: (_, isRegistration, phone) => phone != null
+              ? SmsVerificationPage(phone: phone, isRegistration: isRegistration)
+              : isRegistration
+              ? const SmsSignUpPage()
+              : const SmsSignInPage(),
+
         );
       },
     );

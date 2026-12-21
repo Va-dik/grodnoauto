@@ -9,12 +9,15 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:grodno_sto/src/core/components/constants/api_urls/api_urls_constant.dart';
 import 'package:grodno_sto/src/core/data/models/result_model/result.dart';
 import 'package:grodno_sto/src/core/data/services/api_client/api_client.dart';
 import 'package:grodno_sto/src/core/data/services/api_client/enum/http_method_enum.dart';
 import 'package:grodno_sto/src/features/auth/data/datasources/local_datasource/user_jwt_token_storage_impl.dart';
+import 'package:grodno_sto/src/core/presentation/utils/app_link_handler.dart';
 import 'package:grodno_sto/src/features/auth/presentation/bloc/sms_auth_bloc.dart';
+import 'package:grodno_sto/src/features/my_applications/presentation/pages/my_applications_page.dart';
 import 'package:grodno_sto/src/features/notifications/data/datasources/remote/notification_remote_data_source.dart';
 import 'package:grodno_sto/src/features/notifications/data/repositories/notification_repository_impl.dart';
 import 'package:grodno_sto/src/features/notifications/presentation/pages/notifications_page.dart';
@@ -159,8 +162,10 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 /// (google-services.json / GoogleService-Info.plist), поэтому код работает
 /// и до, и после `flutterfire configure`.
 ///
-/// Эндпоинта токенов на бэке пока нет: отправка/удаление токена тихо
-/// переживают 404 и ошибки сети и не ломают вход, выход и старт.
+/// Контракт бэка (ТЗ 2026-12-20): POST/DELETE devices/push-token,
+/// data пуша — type=ticket + ticket_id либо type=notification +
+/// notification_id и опциональные link_url/image. Отправка/удаление
+/// токена тихо переживают ошибки и не ломают вход, выход и старт.
 final class PushNotificationService {
   PushNotificationService._();
 
@@ -186,6 +191,15 @@ final class PushNotificationService {
   Future<void>? _syncTokenFuture;
   Future<void>? _sendTokenFuture;
   String? _sendingToken;
+
+  final StreamController<Map<String, dynamic>> _foregroundController =
+      StreamController<Map<String, dynamic>>.broadcast();
+
+  /// Data пушей, пришедших в открытом приложении. Навигация по этому
+  /// сигналу перечитывает счётчики и списки: пуш — только сигнал,
+  /// данные берутся с API.
+  Stream<Map<String, dynamic>> get foregroundMessages =>
+      _foregroundController.stream;
 
   /// Регистрировать как можно раньше в main(), до runApp и до остальной
   /// инициализации: при холодном старте по пушу обработчик должен уже
@@ -286,6 +300,9 @@ final class PushNotificationService {
         FirebaseMessaging.instance.onTokenRefresh.listen(
           (token) {
             _currentToken = token;
+            if (kDebugMode) {
+              debugPrint('[PUSH] token refreshed=$token');
+            }
             if (_hasAuthenticatedSession) {
               unawaited(_sendToken(token));
             }
@@ -301,9 +318,16 @@ final class PushNotificationService {
       final initialMessage = await FirebaseMessaging.instance
           .getInitialMessage();
       if (initialMessage != null) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          unawaited(_openFromData(initialMessage.data));
-        });
+        // Hot restart в debug снова отдаёт то же launch-сообщение:
+        // уже обработанный пуш второй раз не открываем.
+        final key =
+            initialMessage.messageId ??
+            '${initialMessage.sentTime}|${initialMessage.data}';
+        if (!await _alreadyHandledLaunchPush(key)) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            unawaited(_openFromData(initialMessage.data));
+          });
+        }
       }
     } catch (error, stackTrace) {
       log('Push: FCM setup failed', error: error, stackTrace: stackTrace);
@@ -351,7 +375,10 @@ final class PushNotificationService {
           .getNotificationAppLaunchDetails();
       final response = launchDetails?.notificationResponse;
       if (launchDetails?.didNotificationLaunchApp == true &&
-          response != null) {
+          response != null &&
+          !await _alreadyHandledLaunchPush(
+            'local|${response.id}|${response.payload}',
+          )) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           unawaited(_openFromPayload(response.payload));
         });
@@ -421,6 +448,9 @@ final class PushNotificationService {
       );
       if (token == null || token.isEmpty) return;
       _currentToken = token;
+      if (kDebugMode) {
+        debugPrint('[PUSH] token=$token');
+      }
       await _sendToken(token);
     } catch (error, stackTrace) {
       // Нет APNs-ключа, нет сети, нет разрешения — не повод ломать вход.
@@ -455,7 +485,7 @@ final class PushNotificationService {
           .timeout(const Duration(seconds: 5));
       _ensureSuccess(response.data);
     } catch (error, stackTrace) {
-      // Эндпоинта на бэке пока нет (404) — выход из аккаунта не блокируем.
+      // Ошибка сети/сервера выход из аккаунта не блокирует.
       log(
         'Push: token unregister failed',
         error: error,
@@ -492,14 +522,16 @@ final class PushNotificationService {
           )
           .timeout(const Duration(seconds: 10));
       _ensureSuccess(response.data);
+      if (kDebugMode) {
+        debugPrint('[PUSH] token sent platform=$_platformName');
+      }
       // Сессия могла смениться, пока запрос летел: не помечаем токен
       // привязанным, если пользователь уже вышел.
       if (_hasAuthenticatedSession) {
         _lastSentToken = token;
       }
     } catch (error, stackTrace) {
-      // Эндпоинта на бэке пока нет (404): токен отправим при следующем
-      // входе/обновлении, когда серверная часть появится.
+      // Токен отправим при следующем входе/обновлении FCM-токена.
       log('Push: token send failed', error: error, stackTrace: stackTrace);
     }
   }
@@ -517,15 +549,94 @@ final class PushNotificationService {
     _ => defaultTargetPlatform.name,
   };
 
+  OverlayEntry? _bannerEntry;
+  Timer? _bannerTimer;
+
+  /// Push в открытом приложении: системный баннер не показываем,
+  /// рисуем свой в стиле iOS-уведомления. Счётчики и списки по
+  /// сигналу обновляет навигация, тап ведёт по тому же диплинку,
+  /// что и тап по настоящему пушу.
   Future<void> _showForegroundNotification(RemoteMessage message) async {
+    if (kDebugMode) {
+      debugPrint('[PUSH] foreground data=${message.data}');
+    }
+    _foregroundController.add(message.data);
     try {
-      await _showLocalPush(_localNotifications, message);
+      _showInAppBanner(message);
     } catch (error, stackTrace) {
       log(
-        'Push: foreground notification failed',
+        'Push: foreground banner failed',
         error: error,
         stackTrace: stackTrace,
       );
+    }
+  }
+
+  void _showInAppBanner(RemoteMessage message) {
+    final overlay = _navigatorKey?.currentState?.overlay;
+    if (overlay == null) return;
+    _dismissBanner();
+
+    final data = message.data;
+    final isTicket = data['type']?.toString() == 'ticket';
+    final ticketId = data['ticket_id']?.toString();
+    final title = isTicket
+        ? 'У вас новый ответ'
+        : 'У вас новое уведомление!';
+    final body = isTicket
+        ? (ticketId == null || ticketId.isEmpty
+              ? 'Администратор ответил в вашей заявке'
+              : 'Администратор ответил в заявке №$ticketId')
+        : (message.notification?.title ??
+              message.notification?.body ??
+              'Откройте список уведомлений');
+
+    late final OverlayEntry entry;
+    entry = OverlayEntry(
+      builder: (_) => _InAppPushBanner(
+        icon: isTicket
+            ? Icons.chat_bubble_outline
+            : Icons.notifications_none,
+        title: title,
+        body: body,
+        onTap: () {
+          _dismissBanner();
+          unawaited(_openFromData(data));
+        },
+        onDismiss: _dismissBanner,
+      ),
+    );
+    _bannerEntry = entry;
+    overlay.insert(entry);
+    _bannerTimer = Timer(const Duration(seconds: 5), _dismissBanner);
+  }
+
+  void _dismissBanner() {
+    _bannerTimer?.cancel();
+    _bannerTimer = null;
+    _bannerEntry?.remove();
+    _bannerEntry = null;
+  }
+
+  static const String _handledLaunchPushKey = 'handled_launch_push';
+
+  /// true, если этот launch-пуш уже открывали: при hot restart FCM и
+  /// локальные уведомления отдают то же сообщение запуска повторно.
+  /// Новый пуш с другим ключом обработается как обычно.
+  Future<bool> _alreadyHandledLaunchPush(String key) async {
+    try {
+      const storage = FlutterSecureStorage();
+      final handled = await storage.read(key: _handledLaunchPushKey);
+      if (handled == key) return true;
+      await storage.write(key: _handledLaunchPushKey, value: key);
+      return false;
+    } catch (error, stackTrace) {
+      log(
+        'Push: launch dedupe failed',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return false;
     }
   }
 
@@ -548,15 +659,49 @@ final class PushNotificationService {
     await _openFromData(const {});
   }
 
-  /// Тап по пушу: по data id открываем детали уведомления, без id или при
-  /// ошибке загрузки — список уведомлений. На push без data не падаем.
+  /// Тап по пушу по контракту бэка: type=ticket — чат заявки,
+  /// type=notification с link_url — ссылка, иначе детали уведомления
+  /// по notification_id, без id или при ошибке — список уведомлений.
+  /// На push без data не падаем, гостю личные экраны не открываем.
   Future<void> _openFromData(Map<String, dynamic> data) async {
+    if (kDebugMode) {
+      debugPrint('[PUSH] open data=$data');
+    }
     try {
       final navigator = await _waitForNavigator();
       if (navigator == null) return;
       await _waitForAuthCheck(navigator.context);
+      if (!navigator.mounted) return;
+      final isAuthenticated = navigator.context
+          .read<SmsAuthBloc>()
+          .state
+          .maybeWhen(authenticated: (_) => true, orElse: () => false);
+      if (!isAuthenticated) return;
 
-      final id = _notificationIdFromData(data);
+      final type = data['type']?.toString();
+      if (type == 'ticket') {
+        final ticketId = _idFromData(data, const ['ticket_id', 'ticketId']);
+        if (ticketId != null) {
+          navigator.push<void>(
+            MaterialPageRoute<void>(
+              builder: (_) => TicketChatPage(ticketId: ticketId),
+            ),
+          );
+          return;
+        }
+      }
+
+      final linkUrl = data['link_url']?.toString().trim();
+      if (type == 'notification' && linkUrl != null && linkUrl.isNotEmpty) {
+        await const AppLinkHandler().open(navigator.context, linkUrl);
+        return;
+      }
+
+      final id = _idFromData(data, const [
+        'notification_id',
+        'notificationId',
+        'id',
+      ]);
       if (id != null) {
         final repository = NotificationRepositoryImpl(
           remoteDataSource: NotificationRemoteDataSourceImpl(
@@ -588,8 +733,8 @@ final class PushNotificationService {
     }
   }
 
-  int? _notificationIdFromData(Map<String, dynamic> data) {
-    for (final key in const ['notification_id', 'notificationId', 'id']) {
+  int? _idFromData(Map<String, dynamic> data, List<String> keys) {
+    for (final key in keys) {
       final value = data[key];
       if (value is int) return value;
       final parsed = int.tryParse(value?.toString() ?? '');
@@ -619,5 +764,151 @@ final class PushNotificationService {
       if (!isLoading) return;
       await Future<void>.delayed(const Duration(milliseconds: 250));
     }
+  }
+}
+
+/// Внутриприложенческий баннер пуша в стиле iOS-уведомления:
+/// полупрозрачная плашка сверху с блюром, иконка слева, «сейчас»
+/// справа. Тап — диплинк, свайп вверх — закрыть.
+class _InAppPushBanner extends StatefulWidget {
+  const _InAppPushBanner({
+    required this.icon,
+    required this.title,
+    required this.body,
+    required this.onTap,
+    required this.onDismiss,
+  });
+
+  final IconData icon;
+  final String title;
+  final String body;
+  final VoidCallback onTap;
+  final VoidCallback onDismiss;
+
+  @override
+  State<_InAppPushBanner> createState() => _InAppPushBannerState();
+}
+
+class _InAppPushBannerState extends State<_InAppPushBanner>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 350),
+  )..forward();
+
+  late final Animation<Offset> _slide = Tween<Offset>(
+    begin: const Offset(0, -1.2),
+    end: Offset.zero,
+  ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic));
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final topPadding = MediaQuery.paddingOf(context).top;
+    return Positioned(
+      top: topPadding + 8,
+      left: 12,
+      right: 12,
+      // Плашка живёт в оверлее вне Material экрана: без этой обёртки
+      // Flutter рисует текст с жёлтым подчёркиванием.
+      child: Material(
+        type: MaterialType.transparency,
+        child: SlideTransition(
+        position: _slide,
+        child: FadeTransition(
+          opacity: _controller,
+          child: GestureDetector(
+            onTap: widget.onTap,
+            onVerticalDragEnd: (details) {
+              if ((details.primaryVelocity ?? 0) < 0) widget.onDismiss();
+            },
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(24),
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0xE6F2F2F7),
+                    borderRadius: BorderRadius.circular(24),
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Color(0x26000000),
+                        blurRadius: 24,
+                        offset: Offset(0, 8),
+                      ),
+                    ],
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        width: 38,
+                        height: 38,
+                        decoration: BoxDecoration(
+                          color: Colors.black,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Icon(widget.icon, color: Colors.white, size: 20),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    widget.title,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w600,
+                                      color: Colors.black,
+                                    ),
+                                  ),
+                                ),
+                                const Text(
+                                  'сейчас',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: Color(0xFF8E8E93),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              widget.body,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 14,
+                                color: Color(0xFF3C3C43),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        ),
+      ),
+    );
   }
 }

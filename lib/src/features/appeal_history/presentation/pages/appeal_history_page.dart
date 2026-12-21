@@ -9,13 +9,40 @@ import 'package:grodno_sto/src/features/orders/presentation/bloc/orders_bloc.dar
 
 part '../widgets/_message_card.dart';
 
-class AppealHistoryPage extends StatelessWidget {
+class AppealHistoryPage extends StatefulWidget {
   const AppealHistoryPage({super.key, required this.order});
 
   final Order order;
 
   @override
+  State<AppealHistoryPage> createState() => _AppealHistoryPageState();
+}
+
+class _AppealHistoryPageState extends State<AppealHistoryPage> {
+  final _lastCommentKey = GlobalKey();
+
+  @override
+  void didUpdateWidget(AppealHistoryPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Новое сообщение пришло вживую (Pusher перечитал чат) —
+    // прокручиваем к последнему сообщению.
+    if (widget.order.comments.length > oldWidget.order.comments.length) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final lastContext = _lastCommentKey.currentContext;
+        if (lastContext != null) {
+          Scrollable.ensureVisible(
+            lastContext,
+            duration: const Duration(milliseconds: 300),
+            alignment: 0.1,
+          );
+        }
+      });
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final order = widget.order;
     final textTheme = Theme.of(context).textTheme;
     final description = order.description;
     const problemLabel = 'Описание проблемы:';
@@ -91,9 +118,10 @@ class AppealHistoryPage extends StatelessWidget {
               ),
             ),
             if (order.comments.isNotEmpty) ...[
-              for (final comment in order.comments) ...[
+              for (final (i, comment) in order.comments.indexed) ...[
                 const SizedBox(height: 16),
                 _MessageCard(
+                  key: i == order.comments.length - 1 ? _lastCommentKey : null,
                   message: _MessageModel(
                     sender: comment.type.toUpperCase() == 'ADMIN'
                         ? comment.title?.trim().isNotEmpty == true

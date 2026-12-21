@@ -150,29 +150,29 @@ class _GuestServiceBooking extends StatelessWidget {
   const _GuestServiceBooking();
 
   @override
-  Widget build(BuildContext context) =>
-      FutureBuilder<FormPlacementConfig?>(
-        future: FormPlacementService.instance.config('service_booking'),
-        builder: (context, snapshot) {
-          final config = snapshot.data;
-          if (config != null && !config.isActive) {
-            return const SizedBox.shrink();
-          }
-          if (config != null && config.opensBitrix) {
-            return SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: () => const AppLinkHandler().open(
-                  context,
-                  config.formUrl!.trim(),
-                ),
-                child: const Text('Записаться на СТО'),
-              ),
-            );
-          }
-          return const GuestAccessPanel(
-            message: 'Войдите, чтобы записаться и использовать свой гараж.',
-          );
-        },
+  Widget build(BuildContext context) => FutureBuilder<FormPlacementConfig?>(
+    future: FormPlacementService.instance.config('service_booking'),
+    builder: (context, snapshot) {
+      final config = snapshot.data;
+      if (config != null && !config.isActive) {
+        return const SizedBox.shrink();
+      }
+      if (config != null && config.opensBitrix) {
+        return SizedBox(
+          width: double.infinity,
+          child: ElevatedButton(
+            onPressed: () =>
+                const AppLinkHandler().open(context, config.formUrl!.trim()),
+            child: Text(
+              'Записаться на СТО',
+              style: TextTheme.of(context).bodySmall,
+            ),
+          ),
+        );
+      }
+      return const GuestAccessPanel(
+        message: 'Войдите, чтобы записаться и использовать свой гараж.',
       );
+    },
+  );
 }

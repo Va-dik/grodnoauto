@@ -90,7 +90,7 @@ class _SmsVerificationPageState extends State<SmsVerificationPage> {
     return BlocListener<SmsAuthBloc, SmsAuthState>(
       listenWhen: (previous, current) => current.maybeWhen(
         codeSent: (_, _) => true,
-        failure: (_, _) => true,
+        failure: (_, _, _) => true,
         orElse: () => false,
       ),
       listener: (context, state) {
@@ -102,7 +102,7 @@ class _SmsVerificationPageState extends State<SmsVerificationPage> {
             // отправки, а не в момент нажатия кнопки.
             _startResendCooldown();
           },
-          failure: (_, _) {
+          failure: (_, _, _) {
             if (!mounted) return;
             // Запрос упал: cooldown не трогаем, кнопки снова доступны.
             setState(() {

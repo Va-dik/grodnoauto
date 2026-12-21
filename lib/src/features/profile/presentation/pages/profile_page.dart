@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -56,13 +57,26 @@ class _ProfileView extends StatefulWidget {
 }
 
 class _ProfileViewState extends State<_ProfileView> {
-  bool _isDeletingProfile = false;
-
   Future<void> _pickProfilePhoto() async {
     final result = await ImagePicker().pickImage(source: ImageSource.gallery);
 
     final path = result?.path;
-    if (path == null) return;
+    if (path == null || !mounted) return;
+    // CachedNetworkImage кэширует по URL, а адрес аватара после загрузки
+    // нового фото может остаться прежним — без сброса кэша приложение
+    // показало бы старое фото. Сбрасываем текущий аватар до загрузки:
+    // если загрузка упадёт, картинка просто скачается заново.
+    final currentAvatarUrl = _resolveAvatarUrl(
+      context.read<ProfileBloc>().state.maybeWhen(
+        ready: (profile, _, _, _) => profile.imageUrl,
+        phoneCodeSent: (profile, _, _, _) => profile.imageUrl,
+        phoneUpdated: (profile, _, _) => profile.imageUrl,
+        orElse: () => null,
+      ),
+    );
+    if (currentAvatarUrl != null) {
+      await CachedNetworkImage.evictFromCache(currentAvatarUrl);
+    }
     if (mounted) {
       context.read<ProfileBloc>().add(ProfileEvent.uploadAvatar(path));
     }
@@ -114,22 +128,56 @@ class _ProfileViewState extends State<_ProfileView> {
             ),
           ),
         ),
-        ready: (profile, counts, isBusy, message) =>
-            _buildProfile(context, profile, counts, isBusy),
-        phoneCodeSent: (profile, counts, _, _) =>
-            _buildProfile(context, profile, counts, false),
-        phoneUpdated: (profile, counts, _) =>
-            _buildProfile(context, profile, counts, false),
+        ready: (profile, counts, isBusy, message) => _ProfileContent(
+          profile: profile,
+          counts: counts,
+          isBusy: isBusy,
+          onPickPhoto: _pickProfilePhoto,
+        ),
+        phoneCodeSent: (profile, counts, _, _) => _ProfileContent(
+          profile: profile,
+          counts: counts,
+          isBusy: false,
+          onPickPhoto: _pickProfilePhoto,
+        ),
+        phoneUpdated: (profile, counts, _) => _ProfileContent(
+          profile: profile,
+          counts: counts,
+          isBusy: false,
+          onPickPhoto: _pickProfilePhoto,
+        ),
       ),
     );
   }
+}
 
-  Widget _buildProfile(
-    BuildContext context,
-    Profile profile,
-    ProfileCounts counts,
-    bool isBusy,
-  ) {
+/// Содержимое экрана профиля. Stateful только ради спиннера удаления
+/// профиля; всё остальное приходит параметрами.
+class _ProfileContent extends StatefulWidget {
+  const _ProfileContent({
+    required this.profile,
+    required this.counts,
+    required this.isBusy,
+    required this.onPickPhoto,
+  });
+
+  final Profile profile;
+  final ProfileCounts counts;
+  final bool isBusy;
+  final VoidCallback onPickPhoto;
+
+  @override
+  State<_ProfileContent> createState() => _ProfileContentState();
+}
+
+class _ProfileContentState extends State<_ProfileContent> {
+  bool _isDeletingProfile = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final profile = widget.profile;
+    final counts = widget.counts;
+    final isBusy = widget.isBusy;
     final textTheme = Theme.of(context).textTheme;
     const horizontalPadding = EdgeInsets.symmetric(horizontal: 16);
     final name = [
@@ -137,7 +185,7 @@ class _ProfileViewState extends State<_ProfileView> {
       profile.lastName,
       profile.middleName,
     ].where((part) => part?.trim().isNotEmpty == true).join(' ');
-    final avatarUrl = _avatarUrl(profile.imageUrl);
+    final avatarUrl = _resolveAvatarUrl(profile.imageUrl);
 
     return Scaffold(
       appBar: const CustomAppBar(title: null),
@@ -167,35 +215,9 @@ class _ProfileViewState extends State<_ProfileView> {
                   color: const Color(0xFFF4F4F4),
                   child: Column(
                     children: [
-                      GestureDetector(
-                        onTap: isBusy ? null : _pickProfilePhoto,
-                        child: ClipOval(
-                          child: SizedBox(
-                            width: 110,
-                            height: 110,
-                            child: avatarUrl == null
-                                ? const ColoredBox(
-                                    color: Colors.black,
-                                    child: Icon(
-                                      Icons.person,
-                                      size: 80,
-                                      color: Colors.white,
-                                    ),
-                                  )
-                                : Image.network(
-                                    avatarUrl,
-                                    fit: BoxFit.cover,
-                                    errorBuilder: (_, _, _) => const ColoredBox(
-                                      color: Colors.black,
-                                      child: Icon(
-                                        Icons.person,
-                                        size: 80,
-                                        color: Colors.white,
-                                      ),
-                                    ),
-                                  ),
-                          ),
-                        ),
+                      _ProfileAvatar(
+                        avatarUrl: avatarUrl,
+                        onTap: isBusy ? null : widget.onPickPhoto,
                       ),
                       const SizedBox(height: 8),
                       Text('изменить', style: textTheme.titleLarge),
@@ -216,7 +238,6 @@ class _ProfileViewState extends State<_ProfileView> {
                               : () => _editName(context, profile),
                           icon: const Icon(Icons.edit_outlined),
                         ),
-                        textTheme: textTheme,
                       ),
                       _LabeledValueRow(
                         label: 'Телефон:',
@@ -236,10 +257,8 @@ class _ProfileViewState extends State<_ProfileView> {
                                   ),
                                 ),
                         ),
-                        textTheme: textTheme,
                       ),
                       _LabeledValueRow(
-                        textTheme: textTheme,
                         label: 'Почта:',
                         value: profile.email ?? 'Не указана',
                         action: IconButton(
@@ -267,7 +286,6 @@ class _ProfileViewState extends State<_ProfileView> {
                               value,
                             ),
                       text: 'Получать рассылку о важных изменениях на сайте.',
-                      textTheme: textTheme,
                     ),
                     const SizedBox(height: 24),
                     _CustomCheckboxRow(
@@ -282,7 +300,6 @@ class _ProfileViewState extends State<_ProfileView> {
                       text: 'Я даю своё согласие ',
                       highlightedText: 'ООО «ГродноАвтоСервис» ',
                       remainingText: 'на обработку моих персональных данных для создания, администрирования аккаунта и формирования базы с предоставлением.',
-                      textTheme: textTheme,
                     ),
                     const SizedBox(height: 24),
                     _CustomCheckboxRow(
@@ -297,7 +314,6 @@ class _ProfileViewState extends State<_ProfileView> {
                       text: 'Мне разъяснены ',
                       highlightedText: 'Порядок обработки персональных данных ',
                       remainingText: 'посредством название сайта, права, связанные с обработкой персональных данных, механизм их реализации, а также последствия дачи мной согласия или отказа в даче такого.',
-                      textTheme: textTheme,
                     ),
                   ],
                 ),
@@ -408,8 +424,7 @@ class _ProfileViewState extends State<_ProfileView> {
       // удаления профиля сделать это уже нельзя.
       await PushNotificationService.instance.unregisterToken();
       final response = await ApiClient().request(
-        endpoint:
-            '${ApiUrlsConstant.auth}${ApiUrlsConstant.deleteProfile}',
+        endpoint: '${ApiUrlsConstant.auth}${ApiUrlsConstant.deleteProfile}',
         method: HttpMethodsEnum.post,
         requiresAuth: true,
       );
@@ -420,9 +435,9 @@ class _ProfileViewState extends State<_ProfileView> {
         throw Exception(message ?? 'Сервер не подтвердил удаление профиля.');
       }
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          AppSnackBar.custom(message: 'Профиль успешно удалён.'),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(AppSnackBar.custom(message: 'Профиль успешно удалён.'));
       }
       // Серверный logout уже удалённого пользователя не делаем: он ушёл
       // бы в 401/refresh и держал UI в loading. Локальной очистки в API
@@ -484,16 +499,57 @@ class _ProfileViewState extends State<_ProfileView> {
     }
   }
 
-  String? _avatarUrl(String? value) {
-    final path = value?.trim();
-    if (path == null || path.isEmpty) return null;
-    final uri = Uri.tryParse(path);
-    if (uri == null) return null;
-    if (uri.hasScheme) return path;
-    final apiUri = Uri.parse(ApiUrlsConstant.baseApiUrl);
-    final siteRoot = apiUri.resolve('/');
-    return siteRoot.resolveUri(uri).toString();
-  }
+}
+
+String? _resolveAvatarUrl(String? value) {
+  final path = value?.trim();
+  if (path == null || path.isEmpty) return null;
+  final uri = Uri.tryParse(path);
+  if (uri == null) return null;
+  if (uri.hasScheme) return path;
+  final apiUri = Uri.parse(ApiUrlsConstant.baseApiUrl);
+  final siteRoot = apiUri.resolve('/');
+  return siteRoot.resolveUri(uri).toString();
+}
+
+/// Фото профиля. CachedNetworkImage здесь к месту: аватар показывается
+/// на двух экранах (профиль и меню профиля), дисковый кэш по URL избавляет
+/// от повторной загрузки при каждом заходе. Обратная сторона — при замене
+/// фото по тому же URL кэш сбрасывается вручную в _pickProfilePhoto.
+class _ProfileAvatar extends StatelessWidget {
+  const _ProfileAvatar({required this.avatarUrl, required this.onTap});
+
+  final String? avatarUrl;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    onTap: onTap,
+    child: ClipOval(
+      child: SizedBox(
+        width: 110,
+        height: 110,
+        child: avatarUrl == null
+            ? const _DefaultProfileAvatar()
+            : CachedNetworkImage(
+                imageUrl: avatarUrl!,
+                fit: BoxFit.cover,
+                placeholder: (_, _) => const _DefaultProfileAvatar(),
+                errorWidget: (_, _, _) => const _DefaultProfileAvatar(),
+              ),
+      ),
+    ),
+  );
+}
+
+class _DefaultProfileAvatar extends StatelessWidget {
+  const _DefaultProfileAvatar();
+
+  @override
+  Widget build(BuildContext context) => const ColoredBox(
+    color: Colors.black,
+    child: Icon(Icons.person, size: 80, color: Colors.white),
+  );
 }
 
 class _EditNameDialog extends StatefulWidget {

@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$AuthResponseDto {
 
- String? get status; String? get token; UserDto? get user; AuthorisationDto? get authorisation;
+@JsonKey(fromJson: _boolFromJson) bool? get success;@JsonKey(fromJson: _stringFromJson) String? get message; String? get status; String? get token;@JsonKey(name: 'expires_in', fromJson: _expiresInFromJson) int? get expiresIn; Object? get expires; UserDto? get user; AuthorisationDto? get authorisation;
 /// Create a copy of AuthResponseDto
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,20 +30,20 @@ $AuthResponseDtoCopyWith<AuthResponseDto> get copyWith => _$AuthResponseDtoCopyW
 @override
 bool operator ==(Object other) {
   final _this = this as AuthResponseDto;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthResponseDto&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.token, _this.token) || other.token == _this.token)&&(identical(other.user, _this.user) || other.user == _this.user)&&(identical(other.authorisation, _this.authorisation) || other.authorisation == _this.authorisation));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthResponseDto&&(identical(other.success, _this.success) || other.success == _this.success)&&(identical(other.message, _this.message) || other.message == _this.message)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.token, _this.token) || other.token == _this.token)&&(identical(other.expiresIn, _this.expiresIn) || other.expiresIn == _this.expiresIn)&&const DeepCollectionEquality().equals(other.expires, _this.expires)&&(identical(other.user, _this.user) || other.user == _this.user)&&(identical(other.authorisation, _this.authorisation) || other.authorisation == _this.authorisation));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as AuthResponseDto;
-  return Object.hash(runtimeType,_this.status,_this.token,_this.user,_this.authorisation);
+  return Object.hash(runtimeType,_this.success,_this.message,_this.status,_this.token,_this.expiresIn,const DeepCollectionEquality().hash(_this.expires),_this.user,_this.authorisation);
 }
 
 @override
 String toString() {
   final _this = this as AuthResponseDto;
-  return 'AuthResponseDto(status: ${_this.status}, token: ${_this.token}, user: ${_this.user}, authorisation: ${_this.authorisation})';
+  return 'AuthResponseDto(success: ${_this.success}, message: ${_this.message}, status: ${_this.status}, token: ${_this.token}, expiresIn: ${_this.expiresIn}, expires: ${_this.expires}, user: ${_this.user}, authorisation: ${_this.authorisation})';
 }
 
 
@@ -54,7 +54,7 @@ abstract mixin class $AuthResponseDtoCopyWith<$Res>  {
   factory $AuthResponseDtoCopyWith(AuthResponseDto value, $Res Function(AuthResponseDto) _then) = _$AuthResponseDtoCopyWithImpl;
 @useResult
 $Res call({
- String? status, String? token, UserDto? user, AuthorisationDto? authorisation
+@JsonKey(fromJson: _boolFromJson) bool? success,@JsonKey(fromJson: _stringFromJson) String? message, String? status, String? token,@JsonKey(name: 'expires_in', fromJson: _expiresInFromJson) int? expiresIn, Object? expires, UserDto? user, AuthorisationDto? authorisation
 });
 
 
@@ -71,11 +71,14 @@ class _$AuthResponseDtoCopyWithImpl<$Res>
 
 /// Create a copy of AuthResponseDto
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? status = freezed,Object? token = freezed,Object? user = freezed,Object? authorisation = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? success = freezed,Object? message = freezed,Object? status = freezed,Object? token = freezed,Object? expiresIn = freezed,Object? expires = freezed,Object? user = freezed,Object? authorisation = freezed,}) {
   return _then(AuthResponseDto(
-status: freezed == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
+success: freezed == success ? _self.success : success // ignore: cast_nullable_to_non_nullable
+as bool?,message: freezed == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
+as String?,status: freezed == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as String?,token: freezed == token ? _self.token : token // ignore: cast_nullable_to_non_nullable
-as String?,user: freezed == user ? _self.user : user // ignore: cast_nullable_to_non_nullable
+as String?,expiresIn: freezed == expiresIn ? _self.expiresIn : expiresIn // ignore: cast_nullable_to_non_nullable
+as int?,expires: freezed == expires ? _self.expires : expires ,user: freezed == user ? _self.user : user // ignore: cast_nullable_to_non_nullable
 as UserDto?,authorisation: freezed == authorisation ? _self.authorisation : authorisation // ignore: cast_nullable_to_non_nullable
 as AuthorisationDto?,
   ));
@@ -183,10 +186,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? status,  String? token,  UserDto? user,  AuthorisationDto? authorisation)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(fromJson: _boolFromJson)  bool? success, @JsonKey(fromJson: _stringFromJson)  String? message,  String? status,  String? token, @JsonKey(name: 'expires_in', fromJson: _expiresInFromJson)  int? expiresIn,  Object? expires,  UserDto? user,  AuthorisationDto? authorisation)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AuthResponseDto() when $default != null:
-return $default(_that.status,_that.token,_that.user,_that.authorisation);case _:
+return $default(_that.success,_that.message,_that.status,_that.token,_that.expiresIn,_that.expires,_that.user,_that.authorisation);case _:
   return orElse();
 
 }
@@ -204,10 +207,10 @@ return $default(_that.status,_that.token,_that.user,_that.authorisation);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? status,  String? token,  UserDto? user,  AuthorisationDto? authorisation)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(fromJson: _boolFromJson)  bool? success, @JsonKey(fromJson: _stringFromJson)  String? message,  String? status,  String? token, @JsonKey(name: 'expires_in', fromJson: _expiresInFromJson)  int? expiresIn,  Object? expires,  UserDto? user,  AuthorisationDto? authorisation)  $default,) {final _that = this;
 switch (_that) {
 case _AuthResponseDto():
-return $default(_that.status,_that.token,_that.user,_that.authorisation);}
+return $default(_that.success,_that.message,_that.status,_that.token,_that.expiresIn,_that.expires,_that.user,_that.authorisation);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -221,10 +224,10 @@ return $default(_that.status,_that.token,_that.user,_that.authorisation);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? status,  String? token,  UserDto? user,  AuthorisationDto? authorisation)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(fromJson: _boolFromJson)  bool? success, @JsonKey(fromJson: _stringFromJson)  String? message,  String? status,  String? token, @JsonKey(name: 'expires_in', fromJson: _expiresInFromJson)  int? expiresIn,  Object? expires,  UserDto? user,  AuthorisationDto? authorisation)?  $default,) {final _that = this;
 switch (_that) {
 case _AuthResponseDto() when $default != null:
-return $default(_that.status,_that.token,_that.user,_that.authorisation);case _:
+return $default(_that.success,_that.message,_that.status,_that.token,_that.expiresIn,_that.expires,_that.user,_that.authorisation);case _:
   return null;
 
 }
@@ -236,11 +239,15 @@ return $default(_that.status,_that.token,_that.user,_that.authorisation);case _:
 @JsonSerializable()
 
 class _AuthResponseDto implements AuthResponseDto {
-  const _AuthResponseDto({this.status, this.token, this.user, this.authorisation});
+  const _AuthResponseDto({@JsonKey(fromJson: _boolFromJson) this.success, @JsonKey(fromJson: _stringFromJson) this.message, this.status, this.token, @JsonKey(name: 'expires_in', fromJson: _expiresInFromJson) this.expiresIn, this.expires, this.user, this.authorisation});
   factory _AuthResponseDto.fromJson(Map<String, dynamic> json) => _$AuthResponseDtoFromJson(json);
 
+@override@JsonKey(fromJson: _boolFromJson) final  bool? success;
+@override@JsonKey(fromJson: _stringFromJson) final  String? message;
 @override final  String? status;
 @override final  String? token;
+@override@JsonKey(name: 'expires_in', fromJson: _expiresInFromJson) final  int? expiresIn;
+@override final  Object? expires;
 @override final  UserDto? user;
 @override final  AuthorisationDto? authorisation;
 
@@ -257,18 +264,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AuthResponseDto&&(identical(other.status, status) || other.status == status)&&(identical(other.token, token) || other.token == token)&&(identical(other.user, user) || other.user == user)&&(identical(other.authorisation, authorisation) || other.authorisation == authorisation));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AuthResponseDto&&(identical(other.success, success) || other.success == success)&&(identical(other.message, message) || other.message == message)&&(identical(other.status, status) || other.status == status)&&(identical(other.token, token) || other.token == token)&&(identical(other.expiresIn, expiresIn) || other.expiresIn == expiresIn)&&const DeepCollectionEquality().equals(other.expires, expires)&&(identical(other.user, user) || other.user == user)&&(identical(other.authorisation, authorisation) || other.authorisation == authorisation));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,status,token,user,authorisation);
+    return Object.hash(runtimeType,success,message,status,token,expiresIn,const DeepCollectionEquality().hash(expires),user,authorisation);
 }
 
 @override
 String toString() {
-    return 'AuthResponseDto(status: $status, token: $token, user: $user, authorisation: $authorisation)';
+    return 'AuthResponseDto(success: $success, message: $message, status: $status, token: $token, expiresIn: $expiresIn, expires: $expires, user: $user, authorisation: $authorisation)';
 }
 
 
@@ -279,7 +286,7 @@ abstract mixin class _$AuthResponseDtoCopyWith<$Res> implements $AuthResponseDto
   factory _$AuthResponseDtoCopyWith(_AuthResponseDto value, $Res Function(_AuthResponseDto) _then) = __$AuthResponseDtoCopyWithImpl;
 @override @useResult
 $Res call({
- String? status, String? token, UserDto? user, AuthorisationDto? authorisation
+@JsonKey(fromJson: _boolFromJson) bool? success,@JsonKey(fromJson: _stringFromJson) String? message, String? status, String? token,@JsonKey(name: 'expires_in', fromJson: _expiresInFromJson) int? expiresIn, Object? expires, UserDto? user, AuthorisationDto? authorisation
 });
 
 
@@ -296,11 +303,14 @@ class __$AuthResponseDtoCopyWithImpl<$Res>
 
 /// Create a copy of AuthResponseDto
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? status = freezed,Object? token = freezed,Object? user = freezed,Object? authorisation = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? success = freezed,Object? message = freezed,Object? status = freezed,Object? token = freezed,Object? expiresIn = freezed,Object? expires = freezed,Object? user = freezed,Object? authorisation = freezed,}) {
   return _then(_AuthResponseDto(
-status: freezed == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
+success: freezed == success ? _self.success : success // ignore: cast_nullable_to_non_nullable
+as bool?,message: freezed == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
+as String?,status: freezed == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as String?,token: freezed == token ? _self.token : token // ignore: cast_nullable_to_non_nullable
-as String?,user: freezed == user ? _self.user : user // ignore: cast_nullable_to_non_nullable
+as String?,expiresIn: freezed == expiresIn ? _self.expiresIn : expiresIn // ignore: cast_nullable_to_non_nullable
+as int?,expires: freezed == expires ? _self.expires : expires ,user: freezed == user ? _self.user : user // ignore: cast_nullable_to_non_nullable
 as UserDto?,authorisation: freezed == authorisation ? _self.authorisation : authorisation // ignore: cast_nullable_to_non_nullable
 as AuthorisationDto?,
   ));
@@ -337,7 +347,7 @@ $AuthorisationDtoCopyWith<$Res>? get authorisation {
 /// @nodoc
 mixin _$AuthorisationDto {
 
- String? get token; String? get type;
+ String? get token; String? get type;@JsonKey(name: 'expires_in', fromJson: _expiresInFromJson) int? get expiresIn; Object? get expires;
 /// Create a copy of AuthorisationDto
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -351,20 +361,20 @@ $AuthorisationDtoCopyWith<AuthorisationDto> get copyWith => _$AuthorisationDtoCo
 @override
 bool operator ==(Object other) {
   final _this = this as AuthorisationDto;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthorisationDto&&(identical(other.token, _this.token) || other.token == _this.token)&&(identical(other.type, _this.type) || other.type == _this.type));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthorisationDto&&(identical(other.token, _this.token) || other.token == _this.token)&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.expiresIn, _this.expiresIn) || other.expiresIn == _this.expiresIn)&&const DeepCollectionEquality().equals(other.expires, _this.expires));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as AuthorisationDto;
-  return Object.hash(runtimeType,_this.token,_this.type);
+  return Object.hash(runtimeType,_this.token,_this.type,_this.expiresIn,const DeepCollectionEquality().hash(_this.expires));
 }
 
 @override
 String toString() {
   final _this = this as AuthorisationDto;
-  return 'AuthorisationDto(token: ${_this.token}, type: ${_this.type})';
+  return 'AuthorisationDto(token: ${_this.token}, type: ${_this.type}, expiresIn: ${_this.expiresIn}, expires: ${_this.expires})';
 }
 
 
@@ -375,7 +385,7 @@ abstract mixin class $AuthorisationDtoCopyWith<$Res>  {
   factory $AuthorisationDtoCopyWith(AuthorisationDto value, $Res Function(AuthorisationDto) _then) = _$AuthorisationDtoCopyWithImpl;
 @useResult
 $Res call({
- String? token, String? type
+ String? token, String? type,@JsonKey(name: 'expires_in', fromJson: _expiresInFromJson) int? expiresIn, Object? expires
 });
 
 
@@ -392,11 +402,12 @@ class _$AuthorisationDtoCopyWithImpl<$Res>
 
 /// Create a copy of AuthorisationDto
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? token = freezed,Object? type = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? token = freezed,Object? type = freezed,Object? expiresIn = freezed,Object? expires = freezed,}) {
   return _then(AuthorisationDto(
 token: freezed == token ? _self.token : token // ignore: cast_nullable_to_non_nullable
 as String?,type: freezed == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,expiresIn: freezed == expiresIn ? _self.expiresIn : expiresIn // ignore: cast_nullable_to_non_nullable
+as int?,expires: freezed == expires ? _self.expires : expires ,
   ));
 }
 
@@ -478,10 +489,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? token,  String? type)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? token,  String? type, @JsonKey(name: 'expires_in', fromJson: _expiresInFromJson)  int? expiresIn,  Object? expires)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AuthorisationDto() when $default != null:
-return $default(_that.token,_that.type);case _:
+return $default(_that.token,_that.type,_that.expiresIn,_that.expires);case _:
   return orElse();
 
 }
@@ -499,10 +510,10 @@ return $default(_that.token,_that.type);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? token,  String? type)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? token,  String? type, @JsonKey(name: 'expires_in', fromJson: _expiresInFromJson)  int? expiresIn,  Object? expires)  $default,) {final _that = this;
 switch (_that) {
 case _AuthorisationDto():
-return $default(_that.token,_that.type);}
+return $default(_that.token,_that.type,_that.expiresIn,_that.expires);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -516,10 +527,10 @@ return $default(_that.token,_that.type);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? token,  String? type)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? token,  String? type, @JsonKey(name: 'expires_in', fromJson: _expiresInFromJson)  int? expiresIn,  Object? expires)?  $default,) {final _that = this;
 switch (_that) {
 case _AuthorisationDto() when $default != null:
-return $default(_that.token,_that.type);case _:
+return $default(_that.token,_that.type,_that.expiresIn,_that.expires);case _:
   return null;
 
 }
@@ -531,11 +542,13 @@ return $default(_that.token,_that.type);case _:
 @JsonSerializable()
 
 class _AuthorisationDto implements AuthorisationDto {
-  const _AuthorisationDto({this.token, this.type});
+  const _AuthorisationDto({this.token, this.type, @JsonKey(name: 'expires_in', fromJson: _expiresInFromJson) this.expiresIn, this.expires});
   factory _AuthorisationDto.fromJson(Map<String, dynamic> json) => _$AuthorisationDtoFromJson(json);
 
 @override final  String? token;
 @override final  String? type;
+@override@JsonKey(name: 'expires_in', fromJson: _expiresInFromJson) final  int? expiresIn;
+@override final  Object? expires;
 
 /// Create a copy of AuthorisationDto
 /// with the given fields replaced by the non-null parameter values.
@@ -550,18 +563,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AuthorisationDto&&(identical(other.token, token) || other.token == token)&&(identical(other.type, type) || other.type == type));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AuthorisationDto&&(identical(other.token, token) || other.token == token)&&(identical(other.type, type) || other.type == type)&&(identical(other.expiresIn, expiresIn) || other.expiresIn == expiresIn)&&const DeepCollectionEquality().equals(other.expires, expires));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,token,type);
+    return Object.hash(runtimeType,token,type,expiresIn,const DeepCollectionEquality().hash(expires));
 }
 
 @override
 String toString() {
-    return 'AuthorisationDto(token: $token, type: $type)';
+    return 'AuthorisationDto(token: $token, type: $type, expiresIn: $expiresIn, expires: $expires)';
 }
 
 
@@ -572,7 +585,7 @@ abstract mixin class _$AuthorisationDtoCopyWith<$Res> implements $AuthorisationD
   factory _$AuthorisationDtoCopyWith(_AuthorisationDto value, $Res Function(_AuthorisationDto) _then) = __$AuthorisationDtoCopyWithImpl;
 @override @useResult
 $Res call({
- String? token, String? type
+ String? token, String? type,@JsonKey(name: 'expires_in', fromJson: _expiresInFromJson) int? expiresIn, Object? expires
 });
 
 
@@ -589,11 +602,12 @@ class __$AuthorisationDtoCopyWithImpl<$Res>
 
 /// Create a copy of AuthorisationDto
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? token = freezed,Object? type = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? token = freezed,Object? type = freezed,Object? expiresIn = freezed,Object? expires = freezed,}) {
   return _then(_AuthorisationDto(
 token: freezed == token ? _self.token : token // ignore: cast_nullable_to_non_nullable
 as String?,type: freezed == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,expiresIn: freezed == expiresIn ? _self.expiresIn : expiresIn // ignore: cast_nullable_to_non_nullable
+as int?,expires: freezed == expires ? _self.expires : expires ,
   ));
 }
 

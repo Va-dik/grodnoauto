@@ -307,7 +307,7 @@ $OrdersDataDtoCopyWith<$Res>? get data {
 /// @nodoc
 mixin _$OrdersDataDto {
 
- List<OrderDto> get tickets;
+ List<OrderDto> get tickets;@JsonKey(name: 'tickets_count') int get ticketsCount;
 /// Create a copy of OrdersDataDto
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -321,20 +321,20 @@ $OrdersDataDtoCopyWith<OrdersDataDto> get copyWith => _$OrdersDataDtoCopyWithImp
 @override
 bool operator ==(Object other) {
   final _this = this as OrdersDataDto;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is OrdersDataDto&&const DeepCollectionEquality().equals(other.tickets, _this.tickets));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is OrdersDataDto&&const DeepCollectionEquality().equals(other.tickets, _this.tickets)&&(identical(other.ticketsCount, _this.ticketsCount) || other.ticketsCount == _this.ticketsCount));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as OrdersDataDto;
-  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.tickets));
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.tickets),_this.ticketsCount);
 }
 
 @override
 String toString() {
   final _this = this as OrdersDataDto;
-  return 'OrdersDataDto(tickets: ${_this.tickets})';
+  return 'OrdersDataDto(tickets: ${_this.tickets}, ticketsCount: ${_this.ticketsCount})';
 }
 
 
@@ -345,7 +345,7 @@ abstract mixin class $OrdersDataDtoCopyWith<$Res>  {
   factory $OrdersDataDtoCopyWith(OrdersDataDto value, $Res Function(OrdersDataDto) _then) = _$OrdersDataDtoCopyWithImpl;
 @useResult
 $Res call({
- List<OrderDto> tickets
+ List<OrderDto> tickets,@JsonKey(name: 'tickets_count') int ticketsCount
 });
 
 
@@ -362,10 +362,11 @@ class _$OrdersDataDtoCopyWithImpl<$Res>
 
 /// Create a copy of OrdersDataDto
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? tickets = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? tickets = null,Object? ticketsCount = null,}) {
   return _then(OrdersDataDto(
 tickets: null == tickets ? _self.tickets : tickets // ignore: cast_nullable_to_non_nullable
-as List<OrderDto>,
+as List<OrderDto>,ticketsCount: null == ticketsCount ? _self.ticketsCount : ticketsCount // ignore: cast_nullable_to_non_nullable
+as int,
   ));
 }
 
@@ -447,10 +448,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<OrderDto> tickets)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<OrderDto> tickets, @JsonKey(name: 'tickets_count')  int ticketsCount)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _OrdersDataDto() when $default != null:
-return $default(_that.tickets);case _:
+return $default(_that.tickets,_that.ticketsCount);case _:
   return orElse();
 
 }
@@ -468,10 +469,10 @@ return $default(_that.tickets);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<OrderDto> tickets)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<OrderDto> tickets, @JsonKey(name: 'tickets_count')  int ticketsCount)  $default,) {final _that = this;
 switch (_that) {
 case _OrdersDataDto():
-return $default(_that.tickets);}
+return $default(_that.tickets,_that.ticketsCount);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -485,10 +486,10 @@ return $default(_that.tickets);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<OrderDto> tickets)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<OrderDto> tickets, @JsonKey(name: 'tickets_count')  int ticketsCount)?  $default,) {final _that = this;
 switch (_that) {
 case _OrdersDataDto() when $default != null:
-return $default(_that.tickets);case _:
+return $default(_that.tickets,_that.ticketsCount);case _:
   return null;
 
 }
@@ -500,7 +501,7 @@ return $default(_that.tickets);case _:
 @JsonSerializable()
 
 class _OrdersDataDto implements OrdersDataDto {
-  const _OrdersDataDto({ List<OrderDto> tickets = const []}): _tickets = tickets;
+  const _OrdersDataDto({ List<OrderDto> tickets = const [], @JsonKey(name: 'tickets_count') this.ticketsCount = 0}): _tickets = tickets;
   factory _OrdersDataDto.fromJson(Map<String, dynamic> json) => _$OrdersDataDtoFromJson(json);
 
  final  List<OrderDto> _tickets;
@@ -510,6 +511,7 @@ class _OrdersDataDto implements OrdersDataDto {
   return EqualUnmodifiableListView(_tickets);
 }
 
+@override@JsonKey(name: 'tickets_count') final  int ticketsCount;
 
 /// Create a copy of OrdersDataDto
 /// with the given fields replaced by the non-null parameter values.
@@ -524,18 +526,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _OrdersDataDto&&const DeepCollectionEquality().equals(other.tickets, _tickets));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _OrdersDataDto&&const DeepCollectionEquality().equals(other.tickets, _tickets)&&(identical(other.ticketsCount, ticketsCount) || other.ticketsCount == ticketsCount));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_tickets));
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_tickets),ticketsCount);
 }
 
 @override
 String toString() {
-    return 'OrdersDataDto(tickets: $tickets)';
+    return 'OrdersDataDto(tickets: $tickets, ticketsCount: $ticketsCount)';
 }
 
 
@@ -546,7 +548,7 @@ abstract mixin class _$OrdersDataDtoCopyWith<$Res> implements $OrdersDataDtoCopy
   factory _$OrdersDataDtoCopyWith(_OrdersDataDto value, $Res Function(_OrdersDataDto) _then) = __$OrdersDataDtoCopyWithImpl;
 @override @useResult
 $Res call({
- List<OrderDto> tickets
+ List<OrderDto> tickets,@JsonKey(name: 'tickets_count') int ticketsCount
 });
 
 
@@ -563,10 +565,11 @@ class __$OrdersDataDtoCopyWithImpl<$Res>
 
 /// Create a copy of OrdersDataDto
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? tickets = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? tickets = null,Object? ticketsCount = null,}) {
   return _then(_OrdersDataDto(
 tickets: null == tickets ? _self._tickets : tickets // ignore: cast_nullable_to_non_nullable
-as List<OrderDto>,
+as List<OrderDto>,ticketsCount: null == ticketsCount ? _self.ticketsCount : ticketsCount // ignore: cast_nullable_to_non_nullable
+as int,
   ));
 }
 
@@ -868,7 +871,7 @@ $OrderDataDtoCopyWith<$Res>? get data {
 /// @nodoc
 mixin _$OrderDataDto {
 
- OrderDto? get ticket;
+ OrderDto? get ticket;@JsonKey(name: 'tickets_count') int get ticketsCount;
 /// Create a copy of OrderDataDto
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -882,20 +885,20 @@ $OrderDataDtoCopyWith<OrderDataDto> get copyWith => _$OrderDataDtoCopyWithImpl<O
 @override
 bool operator ==(Object other) {
   final _this = this as OrderDataDto;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is OrderDataDto&&(identical(other.ticket, _this.ticket) || other.ticket == _this.ticket));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is OrderDataDto&&(identical(other.ticket, _this.ticket) || other.ticket == _this.ticket)&&(identical(other.ticketsCount, _this.ticketsCount) || other.ticketsCount == _this.ticketsCount));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as OrderDataDto;
-  return Object.hash(runtimeType,_this.ticket);
+  return Object.hash(runtimeType,_this.ticket,_this.ticketsCount);
 }
 
 @override
 String toString() {
   final _this = this as OrderDataDto;
-  return 'OrderDataDto(ticket: ${_this.ticket})';
+  return 'OrderDataDto(ticket: ${_this.ticket}, ticketsCount: ${_this.ticketsCount})';
 }
 
 
@@ -906,7 +909,7 @@ abstract mixin class $OrderDataDtoCopyWith<$Res>  {
   factory $OrderDataDtoCopyWith(OrderDataDto value, $Res Function(OrderDataDto) _then) = _$OrderDataDtoCopyWithImpl;
 @useResult
 $Res call({
- OrderDto? ticket
+ OrderDto? ticket,@JsonKey(name: 'tickets_count') int ticketsCount
 });
 
 
@@ -923,10 +926,11 @@ class _$OrderDataDtoCopyWithImpl<$Res>
 
 /// Create a copy of OrderDataDto
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? ticket = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? ticket = freezed,Object? ticketsCount = null,}) {
   return _then(OrderDataDto(
 ticket: freezed == ticket ? _self.ticket : ticket // ignore: cast_nullable_to_non_nullable
-as OrderDto?,
+as OrderDto?,ticketsCount: null == ticketsCount ? _self.ticketsCount : ticketsCount // ignore: cast_nullable_to_non_nullable
+as int,
   ));
 }
 /// Create a copy of OrderDataDto
@@ -1020,10 +1024,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( OrderDto? ticket)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( OrderDto? ticket, @JsonKey(name: 'tickets_count')  int ticketsCount)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _OrderDataDto() when $default != null:
-return $default(_that.ticket);case _:
+return $default(_that.ticket,_that.ticketsCount);case _:
   return orElse();
 
 }
@@ -1041,10 +1045,10 @@ return $default(_that.ticket);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( OrderDto? ticket)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( OrderDto? ticket, @JsonKey(name: 'tickets_count')  int ticketsCount)  $default,) {final _that = this;
 switch (_that) {
 case _OrderDataDto():
-return $default(_that.ticket);}
+return $default(_that.ticket,_that.ticketsCount);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -1058,10 +1062,10 @@ return $default(_that.ticket);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( OrderDto? ticket)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( OrderDto? ticket, @JsonKey(name: 'tickets_count')  int ticketsCount)?  $default,) {final _that = this;
 switch (_that) {
 case _OrderDataDto() when $default != null:
-return $default(_that.ticket);case _:
+return $default(_that.ticket,_that.ticketsCount);case _:
   return null;
 
 }
@@ -1073,10 +1077,11 @@ return $default(_that.ticket);case _:
 @JsonSerializable()
 
 class _OrderDataDto implements OrderDataDto {
-  const _OrderDataDto({this.ticket});
+  const _OrderDataDto({this.ticket, @JsonKey(name: 'tickets_count') this.ticketsCount = 0});
   factory _OrderDataDto.fromJson(Map<String, dynamic> json) => _$OrderDataDtoFromJson(json);
 
 @override final  OrderDto? ticket;
+@override@JsonKey(name: 'tickets_count') final  int ticketsCount;
 
 /// Create a copy of OrderDataDto
 /// with the given fields replaced by the non-null parameter values.
@@ -1091,18 +1096,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _OrderDataDto&&(identical(other.ticket, ticket) || other.ticket == ticket));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _OrderDataDto&&(identical(other.ticket, ticket) || other.ticket == ticket)&&(identical(other.ticketsCount, ticketsCount) || other.ticketsCount == ticketsCount));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,ticket);
+    return Object.hash(runtimeType,ticket,ticketsCount);
 }
 
 @override
 String toString() {
-    return 'OrderDataDto(ticket: $ticket)';
+    return 'OrderDataDto(ticket: $ticket, ticketsCount: $ticketsCount)';
 }
 
 
@@ -1113,7 +1118,7 @@ abstract mixin class _$OrderDataDtoCopyWith<$Res> implements $OrderDataDtoCopyWi
   factory _$OrderDataDtoCopyWith(_OrderDataDto value, $Res Function(_OrderDataDto) _then) = __$OrderDataDtoCopyWithImpl;
 @override @useResult
 $Res call({
- OrderDto? ticket
+ OrderDto? ticket,@JsonKey(name: 'tickets_count') int ticketsCount
 });
 
 
@@ -1130,10 +1135,11 @@ class __$OrderDataDtoCopyWithImpl<$Res>
 
 /// Create a copy of OrderDataDto
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? ticket = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? ticket = freezed,Object? ticketsCount = null,}) {
   return _then(_OrderDataDto(
 ticket: freezed == ticket ? _self.ticket : ticket // ignore: cast_nullable_to_non_nullable
-as OrderDto?,
+as OrderDto?,ticketsCount: null == ticketsCount ? _self.ticketsCount : ticketsCount // ignore: cast_nullable_to_non_nullable
+as int,
   ));
 }
 

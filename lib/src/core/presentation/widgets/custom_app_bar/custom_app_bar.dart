@@ -28,6 +28,11 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
       actions: const [
         SiteSettingsCallButton(kind: SitePhoneKind.main, iconOnly: true),
       ],
+      // Отступ под апп-баром на всех страницах: +6 к прежней высоте.
+      bottom: const PreferredSize(
+        preferredSize: Size.fromHeight(6),
+        child: SizedBox(height: 6),
+      ),
       leading: showBackButton
           ? CupertinoButton(
               padding: const EdgeInsets.only(left: 8),
@@ -49,5 +54,6 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   }
 
   @override
-  Size get preferredSize => const Size(1, 30);
+  // 30 — сам тулбар, +6 — отступ снизу (bottom выше).
+  Size get preferredSize => const Size(1, 36);
 }

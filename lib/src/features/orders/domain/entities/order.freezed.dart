@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Order {
 
- int get id; int? get number; String get name; String? get phone; String? get status; int get type; String? get description; List<String> get media; OrderCar? get car; List<OrderComment> get comments; String? get createdAt;
+ int get id; int? get number; String get name; String? get phone; String? get status; int get type; String? get description; List<String> get media; OrderCar? get car; List<OrderComment> get comments; String? get createdAt; int get unreadAdminCommentsCount; String? get lastActivityAt;
 /// Create a copy of Order
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $OrderCopyWith<Order> get copyWith => _$OrderCopyWithImpl<Order>(this as Order, 
 @override
 bool operator ==(Object other) {
   final _this = this as Order;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Order&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.number, _this.number) || other.number == _this.number)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.phone, _this.phone) || other.phone == _this.phone)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.description, _this.description) || other.description == _this.description)&&const DeepCollectionEquality().equals(other.media, _this.media)&&(identical(other.car, _this.car) || other.car == _this.car)&&const DeepCollectionEquality().equals(other.comments, _this.comments)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Order&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.number, _this.number) || other.number == _this.number)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.phone, _this.phone) || other.phone == _this.phone)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.description, _this.description) || other.description == _this.description)&&const DeepCollectionEquality().equals(other.media, _this.media)&&(identical(other.car, _this.car) || other.car == _this.car)&&const DeepCollectionEquality().equals(other.comments, _this.comments)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.unreadAdminCommentsCount, _this.unreadAdminCommentsCount) || other.unreadAdminCommentsCount == _this.unreadAdminCommentsCount)&&(identical(other.lastActivityAt, _this.lastActivityAt) || other.lastActivityAt == _this.lastActivityAt));
 }
 
 
 @override
 int get hashCode {
   final _this = this as Order;
-  return Object.hash(runtimeType,_this.id,_this.number,_this.name,_this.phone,_this.status,_this.type,_this.description,const DeepCollectionEquality().hash(_this.media),_this.car,const DeepCollectionEquality().hash(_this.comments),_this.createdAt);
+  return Object.hash(runtimeType,_this.id,_this.number,_this.name,_this.phone,_this.status,_this.type,_this.description,const DeepCollectionEquality().hash(_this.media),_this.car,const DeepCollectionEquality().hash(_this.comments),_this.createdAt,_this.unreadAdminCommentsCount,_this.lastActivityAt);
 }
 
 @override
 String toString() {
   final _this = this as Order;
-  return 'Order(id: ${_this.id}, number: ${_this.number}, name: ${_this.name}, phone: ${_this.phone}, status: ${_this.status}, type: ${_this.type}, description: ${_this.description}, media: ${_this.media}, car: ${_this.car}, comments: ${_this.comments}, createdAt: ${_this.createdAt})';
+  return 'Order(id: ${_this.id}, number: ${_this.number}, name: ${_this.name}, phone: ${_this.phone}, status: ${_this.status}, type: ${_this.type}, description: ${_this.description}, media: ${_this.media}, car: ${_this.car}, comments: ${_this.comments}, createdAt: ${_this.createdAt}, unreadAdminCommentsCount: ${_this.unreadAdminCommentsCount}, lastActivityAt: ${_this.lastActivityAt})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $OrderCopyWith<$Res>  {
   factory $OrderCopyWith(Order value, $Res Function(Order) _then) = _$OrderCopyWithImpl;
 @useResult
 $Res call({
- int id, int? number, String name, String? phone, String? status, int type, String? description, List<String> media, OrderCar? car, List<OrderComment> comments, String? createdAt
+ int id, int? number, String name, String? phone, String? status, int type, String? description, List<String> media, OrderCar? car, List<OrderComment> comments, String? createdAt, int unreadAdminCommentsCount, String? lastActivityAt
 });
 
 
@@ -68,7 +68,7 @@ class _$OrderCopyWithImpl<$Res>
 
 /// Create a copy of Order
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? number = freezed,Object? name = null,Object? phone = freezed,Object? status = freezed,Object? type = null,Object? description = freezed,Object? media = null,Object? car = freezed,Object? comments = null,Object? createdAt = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? number = freezed,Object? name = null,Object? phone = freezed,Object? status = freezed,Object? type = null,Object? description = freezed,Object? media = null,Object? car = freezed,Object? comments = null,Object? createdAt = freezed,Object? unreadAdminCommentsCount = null,Object? lastActivityAt = freezed,}) {
   return _then(Order(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,number: freezed == number ? _self.number : number // ignore: cast_nullable_to_non_nullable
@@ -81,6 +81,8 @@ as String?,media: null == media ? _self.media : media // ignore: cast_nullable_t
 as List<String>,car: freezed == car ? _self.car : car // ignore: cast_nullable_to_non_nullable
 as OrderCar?,comments: null == comments ? _self.comments : comments // ignore: cast_nullable_to_non_nullable
 as List<OrderComment>,createdAt: freezed == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as String?,unreadAdminCommentsCount: null == unreadAdminCommentsCount ? _self.unreadAdminCommentsCount : unreadAdminCommentsCount // ignore: cast_nullable_to_non_nullable
+as int,lastActivityAt: freezed == lastActivityAt ? _self.lastActivityAt : lastActivityAt // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
@@ -175,10 +177,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  int? number,  String name,  String? phone,  String? status,  int type,  String? description,  List<String> media,  OrderCar? car,  List<OrderComment> comments,  String? createdAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  int? number,  String name,  String? phone,  String? status,  int type,  String? description,  List<String> media,  OrderCar? car,  List<OrderComment> comments,  String? createdAt,  int unreadAdminCommentsCount,  String? lastActivityAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Order() when $default != null:
-return $default(_that.id,_that.number,_that.name,_that.phone,_that.status,_that.type,_that.description,_that.media,_that.car,_that.comments,_that.createdAt);case _:
+return $default(_that.id,_that.number,_that.name,_that.phone,_that.status,_that.type,_that.description,_that.media,_that.car,_that.comments,_that.createdAt,_that.unreadAdminCommentsCount,_that.lastActivityAt);case _:
   return orElse();
 
 }
@@ -196,10 +198,10 @@ return $default(_that.id,_that.number,_that.name,_that.phone,_that.status,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  int? number,  String name,  String? phone,  String? status,  int type,  String? description,  List<String> media,  OrderCar? car,  List<OrderComment> comments,  String? createdAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  int? number,  String name,  String? phone,  String? status,  int type,  String? description,  List<String> media,  OrderCar? car,  List<OrderComment> comments,  String? createdAt,  int unreadAdminCommentsCount,  String? lastActivityAt)  $default,) {final _that = this;
 switch (_that) {
 case _Order():
-return $default(_that.id,_that.number,_that.name,_that.phone,_that.status,_that.type,_that.description,_that.media,_that.car,_that.comments,_that.createdAt);}
+return $default(_that.id,_that.number,_that.name,_that.phone,_that.status,_that.type,_that.description,_that.media,_that.car,_that.comments,_that.createdAt,_that.unreadAdminCommentsCount,_that.lastActivityAt);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -213,10 +215,10 @@ return $default(_that.id,_that.number,_that.name,_that.phone,_that.status,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  int? number,  String name,  String? phone,  String? status,  int type,  String? description,  List<String> media,  OrderCar? car,  List<OrderComment> comments,  String? createdAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  int? number,  String name,  String? phone,  String? status,  int type,  String? description,  List<String> media,  OrderCar? car,  List<OrderComment> comments,  String? createdAt,  int unreadAdminCommentsCount,  String? lastActivityAt)?  $default,) {final _that = this;
 switch (_that) {
 case _Order() when $default != null:
-return $default(_that.id,_that.number,_that.name,_that.phone,_that.status,_that.type,_that.description,_that.media,_that.car,_that.comments,_that.createdAt);case _:
+return $default(_that.id,_that.number,_that.name,_that.phone,_that.status,_that.type,_that.description,_that.media,_that.car,_that.comments,_that.createdAt,_that.unreadAdminCommentsCount,_that.lastActivityAt);case _:
   return null;
 
 }
@@ -228,7 +230,7 @@ return $default(_that.id,_that.number,_that.name,_that.phone,_that.status,_that.
 
 
 class _Order implements Order {
-  const _Order({required this.id, this.number, required this.name, this.phone, this.status, required this.type, this.description,  List<String> media = const [], this.car,  List<OrderComment> comments = const [], this.createdAt}): _media = media,_comments = comments;
+  const _Order({required this.id, this.number, required this.name, this.phone, this.status, required this.type, this.description,  List<String> media = const [], this.car,  List<OrderComment> comments = const [], this.createdAt, this.unreadAdminCommentsCount = 0, this.lastActivityAt}): _media = media,_comments = comments;
   
 
 @override final  int id;
@@ -254,6 +256,8 @@ class _Order implements Order {
 }
 
 @override final  String? createdAt;
+@override@JsonKey() final  int unreadAdminCommentsCount;
+@override final  String? lastActivityAt;
 
 /// Create a copy of Order
 /// with the given fields replaced by the non-null parameter values.
@@ -265,18 +269,18 @@ _$OrderCopyWith<_Order> get copyWith => __$OrderCopyWithImpl<_Order>(this, _$ide
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Order&&(identical(other.id, id) || other.id == id)&&(identical(other.number, number) || other.number == number)&&(identical(other.name, name) || other.name == name)&&(identical(other.phone, phone) || other.phone == phone)&&(identical(other.status, status) || other.status == status)&&(identical(other.type, type) || other.type == type)&&(identical(other.description, description) || other.description == description)&&const DeepCollectionEquality().equals(other.media, _media)&&(identical(other.car, car) || other.car == car)&&const DeepCollectionEquality().equals(other.comments, _comments)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Order&&(identical(other.id, id) || other.id == id)&&(identical(other.number, number) || other.number == number)&&(identical(other.name, name) || other.name == name)&&(identical(other.phone, phone) || other.phone == phone)&&(identical(other.status, status) || other.status == status)&&(identical(other.type, type) || other.type == type)&&(identical(other.description, description) || other.description == description)&&const DeepCollectionEquality().equals(other.media, _media)&&(identical(other.car, car) || other.car == car)&&const DeepCollectionEquality().equals(other.comments, _comments)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.unreadAdminCommentsCount, unreadAdminCommentsCount) || other.unreadAdminCommentsCount == unreadAdminCommentsCount)&&(identical(other.lastActivityAt, lastActivityAt) || other.lastActivityAt == lastActivityAt));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,number,name,phone,status,type,description,const DeepCollectionEquality().hash(_media),car,const DeepCollectionEquality().hash(_comments),createdAt);
+    return Object.hash(runtimeType,id,number,name,phone,status,type,description,const DeepCollectionEquality().hash(_media),car,const DeepCollectionEquality().hash(_comments),createdAt,unreadAdminCommentsCount,lastActivityAt);
 }
 
 @override
 String toString() {
-    return 'Order(id: $id, number: $number, name: $name, phone: $phone, status: $status, type: $type, description: $description, media: $media, car: $car, comments: $comments, createdAt: $createdAt)';
+    return 'Order(id: $id, number: $number, name: $name, phone: $phone, status: $status, type: $type, description: $description, media: $media, car: $car, comments: $comments, createdAt: $createdAt, unreadAdminCommentsCount: $unreadAdminCommentsCount, lastActivityAt: $lastActivityAt)';
 }
 
 
@@ -287,7 +291,7 @@ abstract mixin class _$OrderCopyWith<$Res> implements $OrderCopyWith<$Res> {
   factory _$OrderCopyWith(_Order value, $Res Function(_Order) _then) = __$OrderCopyWithImpl;
 @override @useResult
 $Res call({
- int id, int? number, String name, String? phone, String? status, int type, String? description, List<String> media, OrderCar? car, List<OrderComment> comments, String? createdAt
+ int id, int? number, String name, String? phone, String? status, int type, String? description, List<String> media, OrderCar? car, List<OrderComment> comments, String? createdAt, int unreadAdminCommentsCount, String? lastActivityAt
 });
 
 
@@ -304,7 +308,7 @@ class __$OrderCopyWithImpl<$Res>
 
 /// Create a copy of Order
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? number = freezed,Object? name = null,Object? phone = freezed,Object? status = freezed,Object? type = null,Object? description = freezed,Object? media = null,Object? car = freezed,Object? comments = null,Object? createdAt = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? number = freezed,Object? name = null,Object? phone = freezed,Object? status = freezed,Object? type = null,Object? description = freezed,Object? media = null,Object? car = freezed,Object? comments = null,Object? createdAt = freezed,Object? unreadAdminCommentsCount = null,Object? lastActivityAt = freezed,}) {
   return _then(_Order(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,number: freezed == number ? _self.number : number // ignore: cast_nullable_to_non_nullable
@@ -317,6 +321,8 @@ as String?,media: null == media ? _self._media : media // ignore: cast_nullable_
 as List<String>,car: freezed == car ? _self.car : car // ignore: cast_nullable_to_non_nullable
 as OrderCar?,comments: null == comments ? _self._comments : comments // ignore: cast_nullable_to_non_nullable
 as List<OrderComment>,createdAt: freezed == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as String?,unreadAdminCommentsCount: null == unreadAdminCommentsCount ? _self.unreadAdminCommentsCount : unreadAdminCommentsCount // ignore: cast_nullable_to_non_nullable
+as int,lastActivityAt: freezed == lastActivityAt ? _self.lastActivityAt : lastActivityAt // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }

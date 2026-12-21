@@ -45,7 +45,6 @@ class _CatalogAppBarState extends State<CatalogAppBar> {
   Widget build(BuildContext context) {
     final catalogBloc = context.read<CatalogBloc>();
     return AppBar(
-      centerTitle: true,
       title: _isSearching
           ? TextField(
               controller: _searchController,

@@ -3,7 +3,7 @@ part of '../pages/appeal_history_page.dart';
 class _MessageCard extends StatelessWidget {
   final _MessageModel message;
 
-  const _MessageCard({required this.message});
+  const _MessageCard({super.key, required this.message});
 
   @override
   Widget build(BuildContext context) {

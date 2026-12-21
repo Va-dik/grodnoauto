@@ -3,17 +3,17 @@
 <plist version="1.0">
 <dict>
 	<key>API_KEY</key>
-	<string>AIzaSyCEFnWT0SpIysjXJFNFYu46JptSWpr-gV8</string>
+	<string>AIzaSyD8I6fM3LinnjIXGNVc3_zqn0ob84jSSbo</string>
 	<key>GCM_SENDER_ID</key>
-	<string>612933944388</string>
+	<string>653599916511</string>
 	<key>PLIST_VERSION</key>
 	<string>1</string>
 	<key>BUNDLE_ID</key>
-	<string>com.example.grodnoSto</string>
+	<string>by.grodnoauto.app</string>
 	<key>PROJECT_ID</key>
-	<string>gardi-mediakit</string>
+	<string>grodnoauto-3c8fc</string>
 	<key>STORAGE_BUCKET</key>
-	<string>gardi-mediakit.firebasestorage.app</string>
+	<string>grodnoauto-3c8fc.firebasestorage.app</string>
 	<key>IS_ADS_ENABLED</key>
 	<false></false>
 	<key>IS_ANALYTICS_ENABLED</key>
@@ -25,6 +25,6 @@
 	<key>IS_SIGNIN_ENABLED</key>
 	<true></true>
 	<key>GOOGLE_APP_ID</key>
-	<string>1:612933944388:ios:6b4f1f0732c514d1c76811</string>
+	<string>1:653599916511:ios:76ff2ef7565805ee33c46a</string>
 </dict>
 </plist>
