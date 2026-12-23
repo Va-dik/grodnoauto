@@ -73,19 +73,25 @@ class _ServiceRequestBannerViewState extends State<_ServiceRequestBannerView> {
         final isLoadedEmpty =
             state.maybeWhen(loaded: (_) => true, orElse: () => false) &&
             cars.isEmpty;
-        // Высота исходного баннера задаётся двумя строками текста
-        // кнопки («Записаться / на СТО»): кнопка на всю ширину при
-        // пустом гараже должна быть ровно такой же высоты, не выше.
+        // Одна высота баннера в обоих состояниях, но разная для
+        // телефона и планшета: подписи в две строки (кнопка слева
+        // и название + VIN справа) должны помещаться с запасом,
+        // а на широком экране баннер не должен выглядеть тонкой
+        // полоской. Высота масштабируется вместе с системным
+        // размером шрифта, иначе при крупном шрифте текст обрежется.
         final headlineStyle = Theme.of(context).textTheme.headlineSmall;
-        final headlineLineHeight =
-            (headlineStyle?.fontSize ?? 28) * (headlineStyle?.height ?? 1.29);
-        final bannerHeight = MediaQuery.textScalerOf(context)
-            .scale(headlineLineHeight * 2.2);
+        final isTablet = MediaQuery.sizeOf(context).width >= 600;
+        final bannerHeight = MediaQuery.textScalerOf(
+          context,
+        ).scale(isTablet ? 76 : 64);
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            IntrinsicHeight(
+            // Одна высота баннера в обоих состояниях: с машиной
+            // и без неё баннер не должен прыгать по размеру.
+            SizedBox(
+              height: bannerHeight,
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -123,7 +129,7 @@ class _ServiceRequestBannerViewState extends State<_ServiceRequestBannerView> {
                       color: const Color(0xFF295EFF),
                       child: Text(
                         'Записаться\nна СТО',
-                        style: Theme.of(context).textTheme.headlineMedium
+                        style: headlineStyle
                             ?.copyWith(
                               color: cars.isEmpty
                                   ? const Color.fromARGB(255, 193, 192, 192)
@@ -142,7 +148,6 @@ class _ServiceRequestBannerViewState extends State<_ServiceRequestBannerView> {
                         ),
                         padding: const EdgeInsets.symmetric(
                           horizontal: 16,
-                          vertical: 12,
                         ),
                         child: isLoading
                             ? const Center(
@@ -167,6 +172,10 @@ class _ServiceRequestBannerViewState extends State<_ServiceRequestBannerView> {
                             : DropdownButton<GarageCar>(
                                 value: selectedCar,
                                 isExpanded: true,
+                                // Высота пункта равна высоте баннера:
+                                // подпись в две строки (название + VIN)
+                                // иначе не помещается и даёт overflow.
+                                itemHeight: bannerHeight,
                                 underline: const SizedBox(),
                                 dropdownColor: const Color(0xFF1E1E1E),
                                 icon: const Icon(

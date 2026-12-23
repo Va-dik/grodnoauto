@@ -346,6 +346,9 @@ class _GarageCarDropdown extends StatelessWidget {
     child: DropdownButton<GarageCar>(
       value: selectedCar,
       isExpanded: true,
+      // Картинка 54 + две строки текста не влезают в стандартную
+      // высоту 48 — на планшете был overflow.
+      itemHeight: 64,
       dropdownColor: const Color.fromARGB(255, 247, 247, 247),
       underline: const SizedBox(),
       icon: const Icon(Icons.keyboard_arrow_down),

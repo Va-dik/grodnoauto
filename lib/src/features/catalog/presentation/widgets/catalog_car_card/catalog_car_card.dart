@@ -19,7 +19,10 @@ final class CatalogCarCard extends StatelessWidget {
       padding: const EdgeInsets.all(0),
       onPressed: () => _openProduct(context),
       child: Container(
-        margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 10),
+        // В планшетной сетке карточка на всю ячейку (364 - margin),
+        // высота по контенту, без пустоты между фото и названием.
+        height: MediaQuery.sizeOf(context).width >= 700 ? 348 : null, 
+        margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 10), 
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
           color: Colors.white,
@@ -28,12 +31,14 @@ final class CatalogCarCard extends StatelessWidget {
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
+          mainAxisSize: MediaQuery.sizeOf(context).width >= 700
+              ? MainAxisSize.max
+              : MainAxisSize.min,
           children: [
-            Stack(
+            Stack( 
               children: [
                 SizedBox(
-                  height: 200,
+                  height: 200, 
                   child: product.imageUrls.isEmpty
                       ? Image.asset(
                           'assets/images/car_direction_left_4x.png',
@@ -55,13 +60,11 @@ final class CatalogCarCard extends StatelessWidget {
                     top: 8,
                     left: 8,
                     right: 8,
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: _badges().take(5).toList(),
-                      ),
-                    ),
+                    child: Wrap(
+                      spacing: 4,
+                      runSpacing: 4,
+                      children: _badges().take(5).toList(),
+                    ), 
                   ),
               ],
             ),
@@ -70,12 +73,22 @@ final class CatalogCarCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    product.name,
-                    style: Theme.of(context).textTheme.headlineLarge
-                        ?.copyWith(height: 1),
+                  // На планшете название в одну строку с
+                  // многоточием: карточки в ряду одинаковые
+                  // и без пустоты под коротким названием.
+                  SizedBox(
+                    height:
+                        MediaQuery.sizeOf(context).width >= 700 ? 32 : null,
+                    child: Text(
+                      product.name,
+                      maxLines:
+                          MediaQuery.sizeOf(context).width >= 700 ? 1 : 2, 
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.headlineLarge
+                          ?.copyWith(height: 1),
+                    ),
                   ),
-                  Row(
+                  Row( 
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -94,7 +107,7 @@ final class CatalogCarCard extends StatelessWidget {
                 ],
               ),
             ),
-          ],
+          ], 
         ),
       ),
     );
@@ -110,13 +123,10 @@ final class CatalogCarCard extends StatelessWidget {
         backgroundColor: Color(0xFF00B56A),
       ),
     if (product.isPriceReduced)
-      const Padding(
-        padding: EdgeInsets.only(top: 4),
-        child: _StatusBadge(
-          text: 'цена снижена',
-          backgroundColor: Color(0xFFF04840),
-        ),
-      ),
+      const _StatusBadge(
+        text: 'цена снижена',
+        backgroundColor: Color(0xFFF04840),
+      ), 
     // Дедуп синтетических бейджей с метками бэка: «ВЫГОДНАЯ ЦЕНА» —
     // та же «цена снижена», метка «в наличии» дублирует isAvailable.
     for (final metka in product.metkas.where((metka) {
@@ -128,20 +138,17 @@ final class CatalogCarCard extends StatelessWidget {
       }
       return true;
     }))
-      Padding(
-        padding: const EdgeInsets.only(top: 4),
-        child: _StatusBadge(
-          text: metka.name,
-          backgroundColor: _colorFromApi(
-            metka.colorBackground,
-            fallback: const Color(0xFF333333),
-          ),
-          textColor: _colorFromApi(
-            metka.colorText,
-            fallback: Colors.white,
-          ),
+      _StatusBadge(
+        text: metka.name,
+        backgroundColor: _colorFromApi(
+          metka.colorBackground,
+          fallback: const Color(0xFF333333),
         ),
-      ),
+        textColor: _colorFromApi(
+          metka.colorText,
+          fallback: Colors.white,
+        ),
+      ), 
   ];
 
   Future<void> _openProduct(BuildContext context) async {

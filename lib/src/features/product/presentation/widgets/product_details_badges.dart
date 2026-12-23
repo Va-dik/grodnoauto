@@ -36,21 +36,13 @@ class ProductDetailsBadges extends StatelessWidget {
       ),
     ];
 
-    // Не больше пяти бейджей и ограниченная ширина: при многих метках
-    // колонка не должна вылезать за фото, длинное имя — с ellipsis.
-    final visible = badges.take(5).toList();
-    return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 240),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          for (var index = 0; index < visible.length; index++) ...[
-            if (index > 0) const SizedBox(height: 4),
-            visible[index],
-          ],
-        ],
-      ),
-    );
+    // Не больше пяти бейджей, Wrap по ширине фото:
+    // длинное имя — с ellipsis.
+    return Wrap(
+      spacing: 4,
+      runSpacing: 4,
+      children: badges.take(5).toList(),
+    ); 
   }
 }
 

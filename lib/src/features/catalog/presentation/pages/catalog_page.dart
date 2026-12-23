@@ -5,7 +5,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:grodno_sto/src/core/data/services/api_client/api_client.dart';
 import 'package:grodno_sto/src/features/catalog/data/datasources/remote/catalog_remote_datasource.dart';
 import 'package:grodno_sto/src/features/catalog/data/repositories/catalog_repository_impl.dart';
-import 'package:grodno_sto/src/features/catalog/presentation/bloc/catalog_bloc.dart';
+import 'package:grodno_sto/src/features/catalog/domain/entities/catalog_product.dart';
+import 'package:grodno_sto/src/features/catalog/presentation/bloc/catalog_bloc.dart'; 
 import 'package:grodno_sto/src/features/catalog/presentation/widgets/catalog_car_card/catalog_car_card.dart';
 import 'package:grodno_sto/src/features/catalog/presentation/widgets/catalog_app_bar.dart';
 import 'package:grodno_sto/src/features/site_pages/presentation/widgets/constructor_blocks_section.dart';
@@ -109,13 +110,20 @@ class _CatalogView extends StatelessWidget {
             },
             child: RefreshIndicator(
               onRefresh: () => _refresh(context),
-              child: ListView.builder(
+              child: MediaQuery.sizeOf(context).width >= 700
+                  ? _TabletCatalogGrid(
+                      products: page.products,
+                      categorySlug: categorySlug,
+                      isLoadingMore: isLoadingMore,
+                      errorMessage: errorMessage,
+                    )
+                  : ListView.builder(
                 physics: const AlwaysScrollableScrollPhysics(),
                 itemCount: page.products.length + 2,
                 itemBuilder: (context, index) {
                   if (index < page.products.length) {
                     return CatalogCarCard(product: page.products[index]);
-                  }
+                  } 
                   // Блоки конструктора категории — после товаров,
                   // как на сайте после основного контента.
                   if (index == page.products.length) {
@@ -176,7 +184,63 @@ class _CatalogView extends StatelessWidget {
   }
 }
 
-class _CatalogError extends StatelessWidget {
+/// Планшетный каталог: две колонки вместо одной растянутой.
+class _TabletCatalogGrid extends StatelessWidget {
+  const _TabletCatalogGrid({
+    required this.products,
+    required this.categorySlug,
+    required this.isLoadingMore,
+    required this.errorMessage,
+  });
+
+  final List<CatalogProduct> products;
+  final String? categorySlug;
+  final bool isLoadingMore;
+  final String? errorMessage;
+
+  @override
+  Widget build(BuildContext context) => CustomScrollView(
+    physics: const AlwaysScrollableScrollPhysics(),
+    slivers: [
+      SliverPadding(
+        padding: const EdgeInsets.all(8),
+        sliver: SliverGrid(
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 2,
+            // По контенту карточки: фото 200 + название две
+            // строки + характеристики/цена, без пустоты внутри.
+            mainAxisExtent: 364, 
+          ),
+          delegate: SliverChildBuilderDelegate(
+            (context, index) => CatalogCarCard(product: products[index]),
+            childCount: products.length,
+          ),
+        ),
+      ),
+      SliverToBoxAdapter(
+        child: categorySlug == null
+            ? const SizedBox.shrink()
+            : CategoryConstructorBlocksSection(slug: categorySlug!),
+      ),
+      SliverToBoxAdapter(
+        child: isLoadingMore
+            ? const Padding(
+                padding: EdgeInsets.all(16),
+                child: Center(child: CircularProgressIndicator()),
+              )
+            : errorMessage != null
+            ? _CatalogError(
+                message: errorMessage!,
+                onRetry: () =>
+                    context.read<CatalogBloc>().add(const CatalogEvent.loadMore()),
+              )
+            : const SizedBox(height: 12),
+      ),
+    ],
+  );
+}
+
+class _CatalogError extends StatelessWidget { 
   const _CatalogError({required this.message, required this.onRetry});
 
   final String message;

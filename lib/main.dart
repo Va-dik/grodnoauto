@@ -87,6 +87,7 @@ class MyApp extends StatelessWidget {
       child: MaterialApp(
         navigatorKey: appNavigatorKey,
         title: 'Гродно СТО',
+      debugShowCheckedModeBanner: false,
         theme: Theme.of(context).copyWith(
           textTheme: TextStyleTheme.lightTextTheme.apply(
             fontSizeFactor: getCoefficient(context),

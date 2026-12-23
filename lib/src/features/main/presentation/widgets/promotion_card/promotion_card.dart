@@ -33,8 +33,10 @@ class PromotionCard extends StatelessWidget {
         );
       },
       child: Container(
-        width: 280,
-        height: 250,
+        width: MediaQuery.sizeOf(context).width >= 600 ? 360 : 280,
+        // 250 не хватало: заголовок в две строки + превью давали
+        // overflow 16 px на планшете.
+        height: MediaQuery.sizeOf(context).width >= 600 ? 330 : 276, 
         decoration: const BoxDecoration(
           color: Color(0xFFF4F4F4),
           borderRadius: BorderRadius.all(Radius.circular(8)),
@@ -49,8 +51,8 @@ class PromotionCard extends StatelessWidget {
                 ),
                 child: CachedNetworkImage(
                   imageUrl: _imageUrl(promotionModel.image!),
-                  width: 280,
-                  height: 140,
+                  width: double.infinity,
+                  height: MediaQuery.sizeOf(context).width >= 600 ? 190 : 140, 
                   fit: BoxFit.cover,
                   errorWidget: (_, _, _) => const SizedBox(
                     height: 140,

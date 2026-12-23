@@ -24,12 +24,13 @@ class ActionsPanel extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.end,
       spacing: 8,
       children: [
-        CupertinoButton(
+        Expanded(
+          child: CupertinoButton(
           color: const Color(0xFFF4F4F4),
           padding: EdgeInsets.zero,
           onPressed: onServicesPressed,
           child: SizedBox(
-            width: containerWidth * 0.48,
+            width: double.infinity,
             height: containerHeight,
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -48,10 +49,12 @@ class ActionsPanel extends StatelessWidget {
               ],
             ),
           ),
+          ),
         ),
         Expanded(
+          flex: 2,
           child: ImageButton(
-            title: 'Новые автомобили',
+            title: 'Новые автомобили', 
             imagePath: 'assets/images/haval.png',
             containerWidth: containerWidth,
             containerHeight: containerHeight,
@@ -60,8 +63,9 @@ class ActionsPanel extends StatelessWidget {
           ),
         ),
         Expanded(
+          flex: 2,
           child: ImageButton(
-            title: 'Авто с пробегом',
+            title: 'Авто с пробегом', 
             imagePath: 'assets/images/toyota_camry.png',
             containerWidth: containerWidth,
             containerHeight: containerHeight,

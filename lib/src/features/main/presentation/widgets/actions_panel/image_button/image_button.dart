@@ -25,7 +25,7 @@ class ImageButton extends StatelessWidget {
       padding: const EdgeInsets.only(top: 24),
       onPressed: onPressed,
       child: SizedBox(
-        width: containerWidth,
+        width: double.infinity,
         height: containerHeight,
         child: Stack(
           clipBehavior: Clip.none,

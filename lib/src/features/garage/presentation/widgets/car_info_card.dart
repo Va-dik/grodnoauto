@@ -20,12 +20,13 @@ class CarInfoCard extends StatelessWidget {
     const dateFormatter = GarageDateFormatter();
     final engineDetails = car.engineDetails;
     final imageUrl = car.media.isEmpty ? null : _mediaUrl(car.media.first);
-    return Card(
+    final isTablet = MediaQuery.sizeOf(context).width >= 600;
+    return Card( 
       elevation: 4,
       color: const Color(0xFFF4F4F4),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.all(isTablet ? 24 : 16), 
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -34,8 +35,8 @@ class CarInfoCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 SizedBox(
-                  width: 95,
-                  height: 60,
+                  width: isTablet ? 200 : 95,
+                  height: isTablet ? 120 : 60, 
                   child: imageUrl == null
                       ? Image.asset('assets/images/garage_cover.png')
                       : FullscreenImageTap(
@@ -151,7 +152,7 @@ class CarInfoCard extends StatelessWidget {
                     },
                     style: ElevatedButton.styleFrom(
                       padding: EdgeInsets.zero,
-                      fixedSize: const Size(150, 40),
+                      fixedSize: Size(150, isTablet ? 56 : 40), 
                       side: BorderSide.none,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(8),
@@ -175,7 +176,7 @@ class CarInfoCard extends StatelessWidget {
                     ),
                     style: ElevatedButton.styleFrom(
                       padding: EdgeInsets.zero,
-                      fixedSize: const Size(200, 40),
+                      fixedSize: Size(200, isTablet ? 56 : 40), 
                       side: BorderSide.none,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(8),

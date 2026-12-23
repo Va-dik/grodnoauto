@@ -1,7 +1,6 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:grodno_sto/src/core/presentation/widgets/adaptive_layout/adaptive_layout.dart';
 import 'package:grodno_sto/src/core/presentation/widgets/custom_app_bar/custom_app_bar.dart';
-import 'package:grodno_sto/src/core/presentation/widgets/fullscreen_image_viewer/fullscreen_image_viewer.dart';
 import 'package:grodno_sto/src/features/main/data/models/news_model.dart';
 
 class DetailsPromotionPage extends StatelessWidget {
@@ -14,29 +13,21 @@ class DetailsPromotionPage extends StatelessWidget {
     return Scaffold(
       appBar: const CustomAppBar(title: null),
       body: SingleChildScrollView(
-        child: Padding(
+        child: AdaptiveContent(
+          child: Padding(
           padding: const EdgeInsets.only(top: 12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (newsModel.imageUrl != null)
-                FullscreenImageTap(
-                  imageProvider: CachedNetworkImageProvider(
-                    newsModel.imageUrl!,
-                  ),
-                  child: ClipRRect(
-                    borderRadius: const BorderRadius.vertical(
-                      bottom: Radius.circular(16),
-                    ),
-                    child: CachedNetworkImage(
-                      imageUrl: newsModel.imageUrl!,
-                      fit: BoxFit.fill,
-                      filterQuality: FilterQuality.high,
-                    ),
+                AdaptiveHeaderImage(
+                  imageUrl: newsModel.imageUrl!,
+                  borderRadius: const BorderRadius.vertical(
+                    bottom: Radius.circular(16),
                   ),
                 ),
               Padding(
-                padding: const EdgeInsets.all(16),
+                padding: EdgeInsets.all(AdaptiveLayout.pagePadding(context)),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -64,6 +55,7 @@ class DetailsPromotionPage extends StatelessWidget {
                 ),
               ),
             ],
+          ),
           ),
         ),
       ),

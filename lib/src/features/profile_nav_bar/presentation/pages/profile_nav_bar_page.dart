@@ -73,8 +73,16 @@ class ProfileNavBarPage extends StatelessWidget {
             ),
           );
           final textTheme = Theme.of(context).textTheme;
+          final isTablet = MediaQuery.sizeOf(context).width >= 600;
           return Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            // На планшете сверху и по бокам просторнее, как на
+            // телефоне: там отступ даёт Dynamic Island, здесь его нет.
+            padding: EdgeInsets.fromLTRB(
+              isTablet ? 24 : 16,
+              isTablet ? 40 : 0,
+              isTablet ? 24 : 16,
+              0,
+            ), 
             child: SingleChildScrollView(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -151,9 +159,9 @@ class ProfileNavBarPage extends StatelessWidget {
                         ],
                       ),
                     ),
-                  const SizedBox(height: 24),
+                  SizedBox(height: isTablet ? 36 : 24),
                   ProfileNavigatiomButton(
-                    name: 'Профиль',
+                    name: 'Профиль', 
                     onPressed: () => Navigator.push(
                       context,
                       MaterialPageRoute(

@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_widget_from_html_core/flutter_widget_from_html_core.dart';
 import 'package:grodno_sto/src/core/components/constants/api_urls/api_urls_constant.dart';
 import 'package:grodno_sto/src/core/presentation/utils/app_link_handler.dart';
+import 'package:grodno_sto/src/core/presentation/widgets/adaptive_layout/adaptive_layout.dart';
 import 'package:grodno_sto/src/core/presentation/widgets/custom_app_bar/custom_app_bar.dart';
 import 'package:grodno_sto/src/core/presentation/widgets/fullscreen_image_viewer/fullscreen_image_viewer.dart';
 import 'package:grodno_sto/src/features/info/domain/entities/info_item.dart';
@@ -53,29 +54,18 @@ class InfoItemDetailsPage extends StatelessWidget {
                   blocksSnapshot.data?.blocks ?? const [];
               final rubricBlocks =
                   blocksSnapshot.data?.rubricBlocks ?? const [];
+              // На всю ширину планшета, без узкой колонки по центру:
+              // пользователь отверг её на карточке авто и здесь.
               return SingleChildScrollView(
-            child: Column(
+            child: Column( 
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (imageUrl != null)
-                  FullscreenImageTap(
-                    imageProvider: CachedNetworkImageProvider(imageUrl),
-                    child: CachedNetworkImage(
-                      imageUrl: imageUrl,
-                      height: 240,
-                      fit: BoxFit.cover,
-                      placeholder: (_, _) => const SizedBox(
-                        height: 240,
-                        child: Center(child: CircularProgressIndicator()),
-                      ),
-                      errorWidget: (_, _, _) => const SizedBox(
-                        height: 180,
-                        child: Center(child: Icon(Icons.image_not_supported)),
-                      ),
-                    ),
-                  ),
+                  AdaptiveHeaderImage(imageUrl: imageUrl),
                 Padding(
-                  padding: const EdgeInsets.all(16),
+                  padding: EdgeInsets.all(
+                    AdaptiveLayout.pagePadding(context),
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -149,7 +139,7 @@ class InfoItemDetailsPage extends StatelessWidget {
                   ConstructorBlocksView(blocks: rubricBlocks),
               ],
             ),
-              );
+              ); 
             },
           );
         },

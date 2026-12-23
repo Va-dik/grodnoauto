@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:expansion_tile_list/expansion_tile_list.dart';
 import 'package:grodno_sto/src/core/data/services/api_client/api_client.dart';
 import 'package:grodno_sto/src/core/data/services/form_placements/form_placement_service.dart';
+import 'package:grodno_sto/src/core/presentation/widgets/adaptive_layout/adaptive_layout.dart';
 import 'package:grodno_sto/src/core/presentation/widgets/custom_app_bar/custom_app_bar.dart';
 import 'package:grodno_sto/src/core/presentation/utils/app_link_handler.dart';
 import 'package:grodno_sto/src/features/catalog/presentation/widgets/photo_carousel/photo_carousel.dart';
@@ -94,8 +95,15 @@ class _ProductContent extends StatelessWidget {
     return Scaffold(
       appBar: const CustomAppBar(title: null),
       body: SafeArea(
+        // Карточка авто на планшете — на всю ширину, как главная:
+        // узкая колонка по центру тут не нужна.
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+          padding: EdgeInsets.fromLTRB(
+            AdaptiveLayout.pagePadding(context),
+            16,
+            AdaptiveLayout.pagePadding(context),
+            24,
+          ),
           children: [
             _ProductGallery(product: product),
             const SizedBox(height: 24),
@@ -176,7 +184,7 @@ class _ProductGallery extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 260,
+      height: AdaptiveLayout.isTablet(context) ? 440 : 260,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(12),
         child: Stack(
@@ -189,15 +197,19 @@ class _ProductGallery extends StatelessWidget {
                 fit: BoxFit.contain,
               )
             else
+              // contain, а не cover: авто на белом фоне целиком,
+              // печать Made in Belarus не обрезается снизу.
               PhotoCarouselWidget(
                 images: product.images,
                 enableFullscreen: true,
+                fit: BoxFit.contain,
               ),
             Positioned(
               top: 12,
               left: 12,
+              right: 12,
               child: ProductDetailsBadges(product: product),
-            ),
+            ), 
           ],
         ),
       ),
@@ -413,7 +425,17 @@ class _TestDriveBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-    height: 120,
+    width: double.infinity,
+    // Высота по пропорции самой картинки баннера (2108x440),
+    // но не ниже прежних телефонных 120: на планшете текст
+    // на баннере не обрезается по краям.
+    height: () {
+      final contentWidth =
+          MediaQuery.sizeOf(context).width -
+          AdaptiveLayout.pagePadding(context) * 2;
+      final byRatio = contentWidth * 440 / 2108;
+      return byRatio < 120 ? 120.0 : byRatio;
+    }(),
     child: CupertinoButton(
       padding: EdgeInsets.zero,
       onPressed: () => openFormPlacement(
@@ -424,9 +446,17 @@ class _TestDriveBanner extends StatelessWidget {
           actionType: ProductActionType.testDrive,
         ),
       ),
-      child: Image.asset('assets/images/test_drive_banner.png'),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(12),
+        child: Image.asset(
+          'assets/images/test_drive_banner.png',
+          width: double.infinity,
+          height: double.infinity,
+          fit: BoxFit.cover,
+        ),
+      ),
     ),
-  );
+  ); 
 }
 
 class _AvailabilityPriceBanner extends StatefulWidget {
@@ -546,7 +576,12 @@ class _ProductActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SafeArea(
-    minimum: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+    minimum: EdgeInsets.fromLTRB(
+      AdaptiveLayout.pagePadding(context),
+      8,
+      AdaptiveLayout.pagePadding(context),
+      16,
+    ),
     child: Row(
       children: [
         Expanded(

@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:grodno_sto/src/core/data/services/api_client/api_client.dart';
 import 'package:grodno_sto/src/core/data/services/form_placements/form_placement_service.dart';
 import 'package:grodno_sto/src/core/presentation/utils/app_link_handler.dart';
+import 'package:grodno_sto/src/core/presentation/widgets/adaptive_layout/adaptive_layout.dart';
 import 'package:grodno_sto/src/core/presentation/widgets/navigation_widget/app_logo/app_logo.dart';
 import 'package:grodno_sto/src/features/catalog/presentation/widgets/brand_carousel.dart';
 import 'package:grodno_sto/src/features/garage/data/datasources/remote/garage_remote_data_source.dart';
@@ -28,18 +29,32 @@ class MainPage extends StatelessWidget {
       (bloc) =>
           bloc.state.maybeWhen(authenticated: (_) => false, orElse: () => true),
     );
-    final screenHeight = MediaQuery.of(context).size.height;
-    final containerWidth = screenHeight * 0.2;
-    final containerHeight = screenHeight * 0.09;
+    final screenSize = MediaQuery.of(context).size;
+    final isTablet = screenSize.width >= 600;
+    // На планшете размеры от ширины, а не высоты: иначе кнопки
+    // остаются телефонными посреди большого экрана.
+    final containerWidth =
+        isTablet ? screenSize.width * 0.3 : screenSize.height * 0.2;
+    final containerHeight =
+        isTablet ? 150.0 : screenSize.height * 0.09;
     final textTheme = Theme.of(context).textTheme;
 
     return NestedScrollView(
       headerSliverBuilder: (context, innerBoxIsScrolled) => [
         SliverAppBar(
-          expandedHeight: screenHeight * 0.24,
+          // На планшете шапка выше: сверху нужен воздух, как на
+          // телефоне, а не логотип вплотную к статус-бару.
+          expandedHeight: isTablet ? 380 : screenSize.height * 0.24, 
           floating: false,
           centerTitle: true,
-          flexibleSpace: const FlexibleSpaceBar(background: AppLogo()),
+          flexibleSpace: FlexibleSpaceBar(
+            // Явный отступ сверху: без него логотип просто рос
+            // вместе с шапкой и оставался вплотную к верху.
+            background: Padding(
+              padding: EdgeInsets.only(top: isTablet ? 48 : 0), 
+              child: const AppLogo(),
+            ),
+          ), 
         ),
       ],
       body: SingleChildScrollView(
@@ -47,6 +62,9 @@ class MainPage extends StatelessWidget {
           spacing: 12,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            // Отступ баннера записи от надписи логотипа: на
+            // планшете больше, как на телефоне по пропорциям.
+            SizedBox(height: isTablet ? 51 : 8), 
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: isGuest
@@ -128,13 +146,25 @@ class MainPage extends StatelessWidget {
                 ],
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Image.asset('assets/images/main_services_image.png'),
+            // Нижние картинки на планшете не растягиваем на всю
+            // ширину экрана — та же колонка, что у статей.
+            const AdaptiveContent(
+              child: Padding(
+                padding: EdgeInsets.all(16),
+                child: Image(
+                  image: AssetImage('assets/images/main_services_image.png'),
+                ),
+              ),
             ),
-            Padding(
-              padding: const EdgeInsets.only(bottom: 16, left: 16, right: 16),
-              child: Image.asset('assets/images/services_container_image.png'),
+            const AdaptiveContent(
+              child: Padding(
+                padding: EdgeInsets.only(bottom: 16, left: 16, right: 16),
+                child: Image(
+                  image: AssetImage(
+                    'assets/images/services_container_image.png',
+                  ),
+                ),
+              ),
             ),
             const SiteSettingsFooter(),
           ],

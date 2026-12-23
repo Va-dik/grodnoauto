@@ -1,8 +1,8 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:grodno_sto/src/core/presentation/utils/app_link_handler.dart';
 import 'package:grodno_sto/src/core/data/services/api_client/api_client.dart';
+import 'package:grodno_sto/src/core/presentation/widgets/adaptive_layout/adaptive_layout.dart';
 import 'package:grodno_sto/src/core/presentation/widgets/custom_app_bar/custom_app_bar.dart';
 import 'package:grodno_sto/src/features/site_pages/data/datasources/remote/site_pages_remote_data_source.dart';
 import 'package:grodno_sto/src/features/site_pages/data/repositories/site_pages_repository_impl.dart';
@@ -81,23 +81,19 @@ class _SitePageContent extends StatelessWidget {
       });
 
     return SingleChildScrollView(
-      child: Column(
+      child: AdaptiveContent(
+        child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (imageUrl != null)
-            CachedNetworkImage(
-              imageUrl: imageUrl,
-              height: 240,
-              fit: BoxFit.cover,
-              placeholder: (_, _) => const SizedBox(
-                height: 240,
-                child: Center(child: CircularProgressIndicator()),
-              ),
-              errorWidget: (_, _, _) => const SizedBox.shrink(),
-            ),
+          if (imageUrl != null) AdaptiveHeaderImage(imageUrl: imageUrl),
           if (page.title.isNotEmpty)
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
+              padding: EdgeInsets.fromLTRB(
+                AdaptiveLayout.pagePadding(context),
+                20,
+                AdaptiveLayout.pagePadding(context),
+                8,
+              ),
               child: Text(
                 page.title,
                 style: Theme.of(context).textTheme.headlineLarge,
@@ -110,6 +106,7 @@ class _SitePageContent extends StatelessWidget {
             ),
           for (final block in blocks) SitePageBlockRenderer(block: block),
         ],
+        ),
       ),
     );
   }

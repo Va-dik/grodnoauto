@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:grodno_sto/src/core/presentation/widgets/app_snack_bar/app_snack_bar.dart';
 import 'package:grodno_sto/src/core/components/style/buttons_style/dialog_action_button_style.dart';
 import 'package:grodno_sto/src/core/components/constants/api_urls/api_urls_constant.dart';
+import 'package:grodno_sto/src/core/presentation/widgets/adaptive_layout/adaptive_layout.dart';
 import 'package:grodno_sto/src/core/presentation/widgets/custom_app_bar/custom_app_bar.dart';
 import 'package:grodno_sto/src/features/catalog/presentation/widgets/photo_carousel/photo_carousel.dart';
 import 'package:grodno_sto/src/features/garage/domain/entities/garage_car.dart';
@@ -159,7 +160,10 @@ class _CarDetailsContent extends StatelessWidget {
     ];
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+      padding: EdgeInsets.symmetric(
+        horizontal: AdaptiveLayout.isTablet(context) ? 24 : 12,
+        vertical: 16,
+      ),
       child: Column(
         spacing: 16,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -169,7 +173,7 @@ class _CarDetailsContent extends StatelessWidget {
             style: textTheme.headlineLarge,
           ),
           SizedBox(
-            height: 200,
+            height: AdaptiveLayout.isTablet(context) ? 360 : 200,
             child: imageUrls.isEmpty
                 ? ClipRRect(
                     borderRadius: BorderRadius.circular(8),

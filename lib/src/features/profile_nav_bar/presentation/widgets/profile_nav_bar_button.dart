@@ -15,8 +15,10 @@ class ProfileNavigatiomButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isTablet = MediaQuery.sizeOf(context).width >= 600;
     return CupertinoButton(
-      padding: const EdgeInsets.all(0),
+      // На планшете пункты просторнее, как на телефоне.
+      padding: EdgeInsets.symmetric(vertical: isTablet ? 10 : 0), 
       onPressed: onPressed,
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,

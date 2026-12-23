@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:grodno_sto/src/core/components/constants/api_urls/api_urls_constant.dart';
+import 'package:grodno_sto/src/core/presentation/widgets/adaptive_layout/adaptive_layout.dart';
 import 'package:grodno_sto/src/core/data/services/api_client/api_client.dart';
 import 'package:grodno_sto/src/core/data/services/api_client/enum/http_method_enum.dart';
 import 'package:grodno_sto/src/features/site_pages/data/dto/site_page_dto.dart';
@@ -50,11 +51,13 @@ class ConstructorBlocksView extends StatelessWidget {
   final List<SitePageBlock> blocks;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      for (final block in blocks) SitePageBlockRenderer(block: block),
-    ],
+  Widget build(BuildContext context) => AdaptiveContent(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final block in blocks) SitePageBlockRenderer(block: block),
+      ],
+    ),
   );
 }
 

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:grodno_sto/src/core/data/models/brand_model/brand_model.dart';
+import 'package:grodno_sto/src/core/presentation/widgets/adaptive_layout/adaptive_layout.dart';
 import 'package:grodno_sto/src/core/presentation/widgets/custom_app_bar/custom_app_bar.dart';
 
 class BrandDetailsPage extends StatelessWidget {
@@ -9,31 +10,22 @@ class BrandDetailsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+
     return Scaffold(
       appBar: const CustomAppBar(title: null),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            height: 200,
-            decoration: BoxDecoration(
-              image: DecorationImage(
-                // image: NetworkImage(brand.imageUrl),
-                image: AssetImage(brand.imageUrl),
-                fit: BoxFit.cover,
+      body: SingleChildScrollView(
+        child: AdaptiveContent(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              AdaptiveAssetImage(assetPath: brand.imageUrl),
+              Padding(
+                padding: EdgeInsets.all(AdaptiveLayout.pagePadding(context)),
+                child: Text(brand.name, style: textTheme.headlineLarge),
               ),
-            ),
+            ],
           ),
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(brand.name, style: textTheme.headlineLarge),
-              ],
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }

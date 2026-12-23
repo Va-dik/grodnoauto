@@ -12,9 +12,19 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String? title;
   final bool showBackButton;
 
+  // preferredSize без контекста: ширину берём из окна приложения.
+  static bool get _isTablet {
+    final view = WidgetsBinding.instance.platformDispatcher.views.first;
+    return view.physicalSize.width / view.devicePixelRatio >= 600;
+  }
+
   @override
   Widget build(BuildContext context) {
+    final isTablet = MediaQuery.sizeOf(context).width >= 600;
     return AppBar(
+      // На планшете апп-бар выше: сверху еле-еле отступ, на
+      // телефоне пропорции аккуратнее. Телефон не трогаем.
+      toolbarHeight: isTablet ? 38 : null, 
       title: title != null
           ? Text(
               title!,
@@ -28,11 +38,11 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
       actions: const [
         SiteSettingsCallButton(kind: SitePhoneKind.main, iconOnly: true),
       ],
-      // Отступ под апп-баром на всех страницах: +6 к прежней высоте.
-      bottom: const PreferredSize(
-        preferredSize: Size.fromHeight(6),
-        child: SizedBox(height: 6),
-      ),
+      // Отступ под апп-баром: на телефоне 6, на планшете 12.
+      bottom: PreferredSize(
+        preferredSize: Size.fromHeight(isTablet ? 12 : 6),
+        child: SizedBox(height: isTablet ? 12 : 6),
+      ), 
       leading: showBackButton
           ? CupertinoButton(
               padding: const EdgeInsets.only(left: 8),
@@ -54,6 +64,6 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   }
 
   @override
-  // 30 — сам тулбар, +6 — отступ снизу (bottom выше).
-  Size get preferredSize => const Size(1, 36);
+  // Телефон: 30 тулбар + 6 снизу. Планшет: 38 + 12.
+  Size get preferredSize => Size(1, _isTablet ? 50 : 36); 
 }

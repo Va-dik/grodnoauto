@@ -39,13 +39,22 @@ class _BrandCarouselContent extends StatelessWidget {
         ),
         ready: (brands) {
           if (brands.isEmpty) return const SizedBox();
+          final screenWidth = MediaQuery.sizeOf(context).width;
+          final isTablet = screenWidth >= 600;
+          // На планшете три карточки занимают всю ширину, а не
+          // жмутся слева телефонным размером.
+          final cardWidth = isTablet
+              ? (screenWidth - 24 - brands.length * 8) / brands.length
+              : 172.0;
           return SingleChildScrollView(
             padding: const EdgeInsets.symmetric(horizontal: 12),
             scrollDirection: Axis.horizontal,
-            child: IntrinsicHeight(
+            child: SizedBox(
+              height: isTablet ? 220 : 172,
               child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: brands
-                    .map((brand) => _BrandCard(brand: brand))
+                    .map((brand) => _BrandCard(brand: brand, width: cardWidth))
                     .toList(),
               ),
             ),
@@ -75,9 +84,10 @@ class _BrandCarouselContent extends StatelessWidget {
 }
 
 class _BrandCard extends StatelessWidget {
-  const _BrandCard({required this.brand});
+  const _BrandCard({required this.brand, required this.width});
 
   final CatalogBrand brand;
+  final double width;
 
   @override
   Widget build(BuildContext context) {
@@ -93,7 +103,7 @@ class _BrandCard extends StatelessWidget {
         child: ClipRRect(
           borderRadius: BorderRadius.circular(12),
           child: SizedBox(
-            width: 172,
+            width: width,
             child: Stack(
               fit: StackFit.expand,
               children: [

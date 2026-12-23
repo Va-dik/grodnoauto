@@ -7,10 +7,15 @@ class PhotoCarouselWidget extends StatefulWidget {
   final List<String> images;
   final bool enableFullscreen;
 
+  /// Как вписывать фото: cover обрезает края, contain показывает
+  /// целиком (авто на белом фоне в карточке товара).
+  final BoxFit fit;
+
   const PhotoCarouselWidget({
     super.key,
     required this.images,
     this.enableFullscreen = false,
+    this.fit = BoxFit.cover,
   });
   @override
   State<PhotoCarouselWidget> createState() => _PhotoCarouselWidgetState();
@@ -39,7 +44,7 @@ class _PhotoCarouselWidgetState extends State<PhotoCarouselWidget> {
               final image = CachedNetworkImage(
                 imageUrl: widget.images[index],
                 filterQuality: FilterQuality.high,
-                fit: BoxFit.cover,
+                fit: widget.fit,
               );
               return ClipRRect(
                 borderRadius: const BorderRadius.all(Radius.circular(8)),

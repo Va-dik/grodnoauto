@@ -46,6 +46,9 @@ class GuestAccessPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Card(
+    // Белый, а не тематический светло-фиолетовый.
+    color: Colors.white,
+    surfaceTintColor: Colors.transparent,
     child: Padding(
       padding: const EdgeInsets.all(20),
       child: Column(
