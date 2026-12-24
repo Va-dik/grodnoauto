@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:grodno_sto/src/core/components/style/buttons_style/dialog_action_button_style.dart';
 import 'package:grodno_sto/src/core/data/models/message_dialog_model/message_dialog_model.dart';
+import 'package:grodno_sto/src/core/presentation/widgets/adaptive_layout/adaptive_layout.dart';
 
 class CustomDialog extends StatelessWidget {
   const CustomDialog({super.key, required this.messageDialogModel});
@@ -10,10 +11,11 @@ class CustomDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
+      constraints: const BoxConstraints(maxWidth: AdaptiveLayout.dialogMaxWidth),
       actionsAlignment: MainAxisAlignment.center,
       actions: [
         SizedBox(
-          width: MediaQuery.of(context).size.width * 0.8,
+          width: double.infinity,
           child: ElevatedButton(
             style: DialogActionButtonStyle.primaryElevated,
             onPressed: () {

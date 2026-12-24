@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:grodno_sto/src/core/components/constants/api_urls/api_urls_constant.dart';
 import 'package:grodno_sto/src/core/components/style/buttons_style/dialog_action_button_style.dart';
+import 'package:grodno_sto/src/core/presentation/widgets/adaptive_layout/adaptive_layout.dart';
 import 'package:grodno_sto/src/features/auth/presentation/bloc/sms_auth_bloc.dart';
 import 'package:grodno_sto/src/features/auth/presentation/widgets/guest_access_page.dart';
 import 'package:grodno_sto/src/features/garage/presentation/bloc/garage_bloc.dart';
@@ -73,7 +74,7 @@ class ProfileNavBarPage extends StatelessWidget {
             ),
           );
           final textTheme = Theme.of(context).textTheme;
-          final isTablet = MediaQuery.sizeOf(context).width >= 600;
+          final isTablet = AdaptiveLayout.isTablet(context);
           return Padding(
             // На планшете сверху и по бокам просторнее, как на
             // телефоне: там отступ даёт Dynamic Island, здесь его нет.
@@ -83,6 +84,7 @@ class ProfileNavBarPage extends StatelessWidget {
               isTablet ? 24 : 16,
               0,
             ), 
+            child: AdaptiveContent(
             child: SingleChildScrollView(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -257,7 +259,7 @@ class ProfileNavBarPage extends StatelessWidget {
                   ),
                 ],
               ),
-            ),
+            )),
           );
         },
       ),

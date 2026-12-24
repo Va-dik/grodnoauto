@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:grodno_sto/src/core/components/constants/api_urls/api_urls_constant.dart';
+import 'package:grodno_sto/src/core/presentation/widgets/adaptive_layout/adaptive_layout.dart';
 import 'package:grodno_sto/src/core/presentation/widgets/fullscreen_image_viewer/fullscreen_image_viewer.dart';
 import 'package:grodno_sto/src/features/garage/domain/entities/garage_car.dart';
 import 'package:grodno_sto/src/features/garage/presentation/bloc/garage_bloc.dart';
@@ -20,7 +21,7 @@ class CarInfoCard extends StatelessWidget {
     const dateFormatter = GarageDateFormatter();
     final engineDetails = car.engineDetails;
     final imageUrl = car.media.isEmpty ? null : _mediaUrl(car.media.first);
-    final isTablet = MediaQuery.sizeOf(context).width >= 600;
+    final isTablet = AdaptiveLayout.isTablet(context);
     return Card( 
       elevation: 4,
       color: const Color(0xFFF4F4F4),

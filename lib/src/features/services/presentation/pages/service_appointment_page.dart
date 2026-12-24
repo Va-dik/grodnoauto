@@ -5,6 +5,7 @@ import 'package:grodno_sto/src/core/components/constants/api_urls/api_urls_const
 import 'package:grodno_sto/src/core/data/models/service_center/service_center_model.dart';
 import 'package:grodno_sto/src/core/data/services/api_client/api_client.dart';
 import 'package:grodno_sto/src/core/data/services/form_placements/form_placement_service.dart';
+import 'package:grodno_sto/src/core/presentation/widgets/adaptive_layout/adaptive_layout.dart';
 import 'package:grodno_sto/src/core/presentation/widgets/app_snack_bar/app_snack_bar.dart';
 import 'package:grodno_sto/src/core/presentation/widgets/fullscreen_image_viewer/fullscreen_image_viewer.dart';
 import 'package:grodno_sto/src/features/auth/presentation/widgets/guest_access_page.dart';
@@ -238,7 +239,9 @@ class _ServiceAppointmentFormState extends State<_ServiceAppointmentForm> {
                           ),
                         ),
                         Expanded(
-                          child: SingleChildScrollView(
+                          child: AdaptiveContent(
+                            maxWidth: AdaptiveLayout.formMaxWidth,
+                            child: SingleChildScrollView(
                             padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
                             child: Form(
                               key: _formKey,
@@ -334,9 +337,11 @@ class _ServiceAppointmentFormState extends State<_ServiceAppointmentForm> {
                                 ],
                               ),
                             ),
-                          ),
+                          )),
                         ),
-                        Padding(
+                        AdaptiveContent(
+                          maxWidth: AdaptiveLayout.formMaxWidth,
+                          child: Padding(
                           padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
                           child: SizedBox(
                             width: double.infinity,
@@ -370,7 +375,7 @@ class _ServiceAppointmentFormState extends State<_ServiceAppointmentForm> {
                                     ),
                             ),
                           ),
-                        ),
+                        )),
                       ],
                     ),
                   ),

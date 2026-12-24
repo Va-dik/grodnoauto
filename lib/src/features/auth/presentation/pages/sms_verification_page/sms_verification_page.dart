@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:grodno_sto/src/core/presentation/widgets/adaptive_layout/adaptive_layout.dart';
 import 'package:grodno_sto/src/core/presentation/widgets/navigation_widget/app_logo/app_logo.dart';
 import 'package:grodno_sto/src/core/presentation/widgets/text_fields/custom_text_field.dart';
 import 'package:grodno_sto/src/features/auth/data/dto/auth_request_dto.dart';
@@ -128,7 +129,11 @@ class _SmsVerificationPageState extends State<SmsVerificationPage> {
         padding: const EdgeInsets.all(16),
         child: Align(
           alignment: const Alignment(0, -0.3),
-          child: Form(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              maxWidth: AdaptiveLayout.formMaxWidth,
+            ),
+            child: Form(
             key: _formKey,
             child: SingleChildScrollView(
               child: Column(
@@ -247,7 +252,7 @@ class _SmsVerificationPageState extends State<SmsVerificationPage> {
                 ],
               ),
             ),
-          ),
+          )),
         ),
       ),
       ),

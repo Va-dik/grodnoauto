@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:grodno_sto/src/core/data/services/api_client/api_client.dart';
+import 'package:grodno_sto/src/core/presentation/widgets/adaptive_layout/adaptive_layout.dart';
 import 'package:grodno_sto/src/core/presentation/widgets/custom_app_bar/custom_app_bar.dart';
 import 'package:grodno_sto/src/features/auth/presentation/bloc/sms_auth_bloc.dart';
 import 'package:grodno_sto/src/features/my_points/data/datasources/remote/bonus_program_remote_data_source.dart';
@@ -31,7 +32,8 @@ class MyPointsPage extends StatelessWidget {
       )..add(const BonusProgramEvent.load()),
       child: Scaffold(
         appBar: const CustomAppBar(title: null),
-        body: SingleChildScrollView(
+        body: AdaptiveContent(
+          child: SingleChildScrollView(
           padding: const EdgeInsets.all(16),
           child: Column(
             spacing: 12,
@@ -77,7 +79,7 @@ class MyPointsPage extends StatelessWidget {
               const BonusProgramDescription(),
             ],
           ),
-        ),
+        )),
       ),
     );
   }

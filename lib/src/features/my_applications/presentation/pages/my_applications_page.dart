@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:grodno_sto/src/core/presentation/widgets/adaptive_layout/adaptive_layout.dart';
 import 'package:grodno_sto/src/core/presentation/widgets/app_snack_bar/app_snack_bar.dart';
 import 'package:grodno_sto/src/core/data/services/api_client/api_client.dart';
 import 'package:grodno_sto/src/core/data/services/form_placements/form_placement_service.dart';
@@ -158,6 +159,7 @@ class _MyApplicationsScaffold extends StatelessWidget {
   Future<void> _showCreateOptions(BuildContext context) async {
     final method = await showModalBottomSheet<_CreateMethod>(
       context: context,
+      constraints: AdaptiveLayout.sheetConstraints,
       builder: (sheetContext) => SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -183,6 +185,7 @@ class _MyApplicationsScaffold extends StatelessWidget {
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
+      constraints: AdaptiveLayout.sheetConstraints,
       builder: (_) => BlocProvider.value(
         value: bloc,
         child: _CreateApplicationSheet(isModal: method == _CreateMethod.modal),
@@ -218,7 +221,8 @@ class _ApplicationsList extends StatelessWidget {
         bloc.add(const OrdersEvent.loadOrders());
         await loaded;
       },
-      child: Padding(
+      child: AdaptiveContent(
+        child: Padding(
         padding: const EdgeInsets.only(top: 16, left: 16, right: 16),
         child: SingleChildScrollView(
           child: Column(
@@ -256,7 +260,7 @@ class _ApplicationsList extends StatelessWidget {
             ],
           ),
         ),
-      ),
+      )),
     );
   }
 

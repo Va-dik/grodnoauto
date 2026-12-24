@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:grodno_sto/src/core/components/constants/api_urls/api_urls_constant.dart';
+import 'package:grodno_sto/src/core/presentation/widgets/adaptive_layout/adaptive_layout.dart';
 import 'package:grodno_sto/src/core/presentation/widgets/custom_app_bar/custom_app_bar.dart';
 import 'package:grodno_sto/src/features/appeal_history/presentation/widgets/ask_question_bottom_sheet.dart';
 import 'package:grodno_sto/src/features/catalog/presentation/widgets/photo_carousel/photo_carousel.dart';
@@ -53,7 +54,8 @@ class _AppealHistoryPageState extends State<AppealHistoryPage> {
 
     return Scaffold(
       appBar: const CustomAppBar(title: null),
-      body: SingleChildScrollView(
+      body: AdaptiveContent(
+        child: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -97,6 +99,7 @@ class _AppealHistoryPageState extends State<AppealHistoryPage> {
                 onPressed: () => showModalBottomSheet<void>(
                   backgroundColor: Colors.white,
                   isScrollControlled: true,
+                  constraints: AdaptiveLayout.sheetConstraints,
                   shape: const RoundedRectangleBorder(
                     borderRadius: BorderRadius.vertical(
                       top: Radius.circular(32),
@@ -224,7 +227,7 @@ class _AppealHistoryPageState extends State<AppealHistoryPage> {
             ],
           ],
         ),
-      ),
+      )),
     );
   }
 

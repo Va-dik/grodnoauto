@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:grodno_sto/src/core/presentation/widgets/adaptive_layout/adaptive_layout.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:grodno_sto/src/core/presentation/widgets/app_snack_bar/app_snack_bar.dart';
 import 'package:grodno_sto/src/core/data/services/api_client/api_client.dart';
@@ -107,7 +108,9 @@ class _CreateNewApplicationWithCarViewState
 
         return Scaffold(
           appBar: const CustomAppBar(title: null),
-          body: SingleChildScrollView(
+          body: AdaptiveContent(
+            maxWidth: AdaptiveLayout.formMaxWidth,
+            child: SingleChildScrollView(
             padding: const EdgeInsets.all(16),
             child: Column(
               spacing: 16,
@@ -131,7 +134,7 @@ class _CreateNewApplicationWithCarViewState
                 SubmitButton(onPressed: _submit, isSubmitting: isSubmitting),
               ],
             ),
-          ),
+          )),
         );
       },
     );

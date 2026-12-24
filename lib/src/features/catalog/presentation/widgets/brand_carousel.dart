@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:grodno_sto/src/core/components/constants/api_urls/api_urls_constant.dart';
 import 'package:grodno_sto/src/core/data/services/api_client/api_client.dart';
+import 'package:grodno_sto/src/core/presentation/widgets/adaptive_layout/adaptive_layout.dart';
 import 'package:grodno_sto/src/features/catalog/data/datasources/remote/catalog_remote_datasource.dart';
 import 'package:grodno_sto/src/features/catalog/data/repositories/catalog_repository_impl.dart';
 import 'package:grodno_sto/src/features/catalog/domain/entities/catalog_brand.dart';
@@ -40,22 +41,32 @@ class _BrandCarouselContent extends StatelessWidget {
         ready: (brands) {
           if (brands.isEmpty) return const SizedBox();
           final screenWidth = MediaQuery.sizeOf(context).width;
-          final isTablet = screenWidth >= 600;
-          // На планшете три карточки занимают всю ширину, а не
-          // жмутся слева телефонным размером.
-          final cardWidth = isTablet
-              ? (screenWidth - 24 - brands.length * 8) / brands.length
-              : 172.0;
+          final isTablet = AdaptiveLayout.isTablet(context);
+          // Ширина карточки фиксирована по классу экрана: делить
+          // экран на число марок нельзя — при десяти марках карточки
+          // схлопывались в щели. Лишние марки уходят в скролл, а
+          // minWidth центрирует ряд, когда марок мало.
+          final cardWidth = context.adaptive<double>(
+            compact: 172,
+            medium: 200,
+            expanded: 220,
+            large: 240,
+          );
           return SingleChildScrollView(
             padding: const EdgeInsets.symmetric(horizontal: 12),
             scrollDirection: Axis.horizontal,
-            child: SizedBox(
-              height: isTablet ? 220 : 172,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: brands
-                    .map((brand) => _BrandCard(brand: brand, width: cardWidth))
-                    .toList(),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minWidth: screenWidth - 24),
+              child: SizedBox(
+                height: isTablet ? 220 : 172,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: brands
+                      .map(
+                        (brand) => _BrandCard(brand: brand, width: cardWidth),
+                      )
+                      .toList(),
+                ),
               ),
             ),
           );

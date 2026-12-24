@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:grodno_sto/src/core/presentation/widgets/adaptive_layout/adaptive_layout.dart';
 import 'package:grodno_sto/src/features/catalog/presentation/bloc/catalog_bloc.dart';
 import 'package:grodno_sto/src/features/catalog/presentation/widgets/catalog_filter/catalog_filter.dart';
 import 'package:grodno_sto/src/features/site_settings/presentation/widgets/site_settings_call_button.dart';
@@ -13,12 +14,9 @@ class CatalogAppBar extends StatefulWidget implements PreferredSizeWidget {
 
   @override
   // На планшете апп-бар выше, как CustomAppBar: сверху нужен воздух.
-  Size get preferredSize {
-    final view = WidgetsBinding.instance.platformDispatcher.views.first;
-    final isTablet =
-        view.physicalSize.width / view.devicePixelRatio >= 600;
-    return Size.fromHeight(isTablet ? 50 : kToolbarHeight); 
-  } 
+  Size get preferredSize => Size.fromHeight(
+    AdaptiveLayout.isTabletFromWindow() ? 50 : kToolbarHeight,
+  );
 
   @override
   State<CatalogAppBar> createState() => _CatalogAppBarState();
@@ -51,8 +49,7 @@ class _CatalogAppBarState extends State<CatalogAppBar> {
   Widget build(BuildContext context) {
     final catalogBloc = context.read<CatalogBloc>();
     return AppBar(
-      toolbarHeight:
-          MediaQuery.sizeOf(context).width >= 600 ? 50 : null, 
+      toolbarHeight: AdaptiveLayout.isTablet(context) ? 50 : null,
       title: _isSearching 
           ? TextField(
               controller: _searchController,
@@ -112,6 +109,7 @@ class _CatalogAppBarState extends State<CatalogAppBar> {
             context: context,
             isScrollControlled: true,
             useSafeArea: true,
+            constraints: AdaptiveLayout.sheetConstraints,
             builder: (_) => BlocProvider.value(
               value: catalogBloc,
               child: const CatalogFilter(),

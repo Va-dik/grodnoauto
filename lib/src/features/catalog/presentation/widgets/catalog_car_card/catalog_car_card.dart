@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:grodno_sto/src/core/presentation/utils/app_link_handler.dart';
+import 'package:grodno_sto/src/core/presentation/widgets/adaptive_layout/adaptive_layout.dart';
 import 'package:grodno_sto/src/features/catalog/domain/entities/catalog_product.dart';
 import 'package:grodno_sto/src/features/catalog/presentation/widgets/photo_carousel/photo_carousel.dart';
 import 'package:grodno_sto/src/features/product/presentation/pages/product_details_page.dart';
@@ -15,13 +16,13 @@ final class CatalogCarCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isTablet = AdaptiveLayout.isTablet(context);
     return CupertinoButton(
       padding: const EdgeInsets.all(0),
       onPressed: () => _openProduct(context),
       child: Container(
-        // В планшетной сетке карточка на всю ячейку (364 - margin),
-        // высота по контенту, без пустоты между фото и названием.
-        height: MediaQuery.sizeOf(context).width >= 700 ? 348 : null, 
+        // В сетке высоту задаёт ячейка (mainAxisExtent), на телефоне
+        // высота по контенту.
         margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 10), 
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
@@ -31,9 +32,7 @@ final class CatalogCarCard extends StatelessWidget {
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MediaQuery.sizeOf(context).width >= 700
-              ? MainAxisSize.max
-              : MainAxisSize.min,
+          mainAxisSize: isTablet ? MainAxisSize.max : MainAxisSize.min,
           children: [
             Stack( 
               children: [
@@ -74,19 +73,13 @@ final class CatalogCarCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // На планшете название в одну строку с
-                  // многоточием: карточки в ряду одинаковые
-                  // и без пустоты под коротким названием.
-                  SizedBox(
-                    height:
-                        MediaQuery.sizeOf(context).width >= 700 ? 32 : null,
-                    child: Text(
-                      product.name,
-                      maxLines:
-                          MediaQuery.sizeOf(context).width >= 700 ? 1 : 2, 
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.headlineLarge
-                          ?.copyWith(height: 1),
-                    ),
+                  // многоточием: карточки в ряду одинаковые.
+                  Text(
+                    product.name,
+                    maxLines: isTablet ? 1 : 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.headlineLarge
+                        ?.copyWith(height: 1),
                   ),
                   Row( 
                     crossAxisAlignment: CrossAxisAlignment.start,

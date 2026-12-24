@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:grodno_sto/src/core/data/services/api_client/api_client.dart';
+import 'package:grodno_sto/src/core/presentation/widgets/adaptive_layout/adaptive_layout.dart';
 import 'package:grodno_sto/src/features/catalog/data/datasources/remote/catalog_remote_datasource.dart';
 import 'package:grodno_sto/src/features/catalog/data/repositories/catalog_repository_impl.dart';
 import 'package:grodno_sto/src/features/catalog/domain/entities/catalog_product.dart';
@@ -110,7 +111,7 @@ class _CatalogView extends StatelessWidget {
             },
             child: RefreshIndicator(
               onRefresh: () => _refresh(context),
-              child: MediaQuery.sizeOf(context).width >= 700
+              child: AdaptiveLayout.isTablet(context)
                   ? _TabletCatalogGrid(
                       products: page.products,
                       categorySlug: categorySlug,
@@ -184,7 +185,7 @@ class _CatalogView extends StatelessWidget {
   }
 }
 
-/// Планшетный каталог: две колонки вместо одной растянутой.
+/// Планшетный каталог: колонки по ширине окна (2/3/4), а не одна.
 class _TabletCatalogGrid extends StatelessWidget {
   const _TabletCatalogGrid({
     required this.products,
@@ -199,17 +200,40 @@ class _TabletCatalogGrid extends StatelessWidget {
   final String? errorMessage;
 
   @override
-  Widget build(BuildContext context) => CustomScrollView(
+  Widget build(BuildContext context) {
+    // Высота ячейки считается от шрифтов темы и системного масштаба
+    // текста, а не фиксированными 364: при любом размере экрана и
+    // крупном шрифте карточка не обрезается и не несёт пустоты.
+    final textTheme = Theme.of(context).textTheme;
+    final scaler = MediaQuery.textScalerOf(context);
+    final titleHeight = scaler.scale(
+      (textTheme.headlineLarge?.fontSize ?? 25) * 1.0,
+    );
+    final specsHeight =
+        scaler.scale((textTheme.titleSmall?.fontSize ?? 16) * 1.2) * 2;
+    final priceLine = scaler.scale(
+      (textTheme.headlineLarge?.fontSize ?? 25) * 1.2,
+    );
+    final oldPriceLine = scaler.scale(
+      (textTheme.titleSmall?.fontSize ?? 16) * 1.2,
+    );
+    // Худший случай: «Цена по запросу» в две строки либо цена +
+    // зачёркнутая старая цена.
+    final priceHeight = priceLine * 2 > priceLine + oldPriceLine
+        ? priceLine * 2
+        : priceLine + oldPriceLine;
+    final textHeight = specsHeight > priceHeight ? specsHeight : priceHeight;
+    // 16 margin + 20 padding + 200 фото + 16 отступ + 8 запас.
+    final cellExtent = 260 + titleHeight + textHeight;
+    return CustomScrollView(
     physics: const AlwaysScrollableScrollPhysics(),
     slivers: [
       SliverPadding(
         padding: const EdgeInsets.all(8),
         sliver: SliverGrid(
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2,
-            // По контенту карточки: фото 200 + название две
-            // строки + характеристики/цена, без пустоты внутри.
-            mainAxisExtent: 364, 
+          gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+            maxCrossAxisExtent: AdaptiveLayout.catalogCardMaxExtent,
+            mainAxisExtent: cellExtent,
           ),
           delegate: SliverChildBuilderDelegate(
             (context, index) => CatalogCarCard(product: products[index]),
@@ -237,7 +261,8 @@ class _TabletCatalogGrid extends StatelessWidget {
             : const SizedBox(height: 12),
       ),
     ],
-  );
+    );
+  }
 }
 
 class _CatalogError extends StatelessWidget { 

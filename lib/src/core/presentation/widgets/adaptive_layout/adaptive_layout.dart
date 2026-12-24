@@ -2,25 +2,104 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:grodno_sto/src/core/presentation/widgets/fullscreen_image_viewer/fullscreen_image_viewer.dart';
 
-/// Общие правила адаптива телефон / планшет.
+/// Единая система адаптива телефон / планшет / большие экраны.
 ///
-/// Планшетный режим — от ширины 600, как уже принято в приложении
-/// (главная, каталог, карточки акций). Контент статей и детальных
-/// страниц на планшете не растягивается на всю ширину: строка текста
-/// во весь iPad читается плохо, а верхняя картинка фиксированной
-/// высоты при cover обрезает текст на баннере сверху и снизу.
+/// Брейкпоинты — классы ширины окна Material 3: compact < 600
+/// (телефоны), medium 600–839 (iPad mini, складные, Split View),
+/// expanded 840–1199 (iPad 11"/13" в портрете), large >= 1200
+/// (iPad в ландшафте, десктоп). Считаем по ширине ОКНА, а не
+/// устройства: Split View и поворот меняют ширину, и раскладка
+/// следует за ней автоматически через MediaQuery.
+enum AppScreenSize { compact, medium, expanded, large }
+
 class AdaptiveLayout {
   const AdaptiveLayout._();
 
+  static AppScreenSize screenSizeOf(BuildContext context) =>
+      screenSizeForWidth(MediaQuery.sizeOf(context).width);
+
+  static AppScreenSize screenSizeForWidth(double width) {
+    if (width < 600) return AppScreenSize.compact;
+    if (width < 840) return AppScreenSize.medium;
+    if (width < 1200) return AppScreenSize.expanded;
+    return AppScreenSize.large;
+  }
+
+  /// Планшетный режим — от ширины 600 (compact по Material 3).
   static bool isTablet(BuildContext context) =>
       MediaQuery.sizeOf(context).width >= 600;
 
-  /// Максимальная ширина колонки контента на планшете.
+  /// Для PreferredSizeWidget.preferredSize, где BuildContext нет.
+  /// Берём окно приложения (FlutterView), а не «устройство»: размер
+  /// окна обновляется при повороте и Split View. Единственное место
+  /// с этим обходом — апп-бары используют его, а не копируют.
+  static bool isTabletFromWindow() {
+    final view = WidgetsBinding.instance.platformDispatcher.views.first;
+    return view.physicalSize.width / view.devicePixelRatio >= 600;
+  }
+
+  /// Масштаб типографики темы. Телефонные ступени сохранены один в
+  /// один (вёрстка телефона не меняется). На планшете — плавный рост
+  /// 1.0 → 1.35 без ступенек: старые значения 1.1/1.2/1.3/1.4/1.6
+  /// давали скачок текста на границах 700/800/900/1050 и гигантский
+  /// шрифт в ландшафте. Крупный текст на планшете теперь добирается
+  /// раскладкой (колонки, отступы), а не только масштабом шрифта.
+  static double textScaleFactor(double width) {
+    if (width < 400) return 0.8;
+    if (width < 500) return 0.9;
+    if (width < 600) return 1;
+    final scale = 1.0 + (width - 600) / 2000;
+    return scale > 1.35 ? 1.35 : scale;
+  }
+
+  /// Максимальная ширина колонки контента (статьи, списки, главная).
   static const double contentMaxWidth = 840;
 
-  /// Горизонтальный отступ страницы: на планшете шире телефонного.
+  /// Колонка форм (вход, заявки, запись на СТО): поля ввода не должны
+  /// растягиваться на 1366 px — читать и попадать пальцем неудобно.
+  static const double formMaxWidth = 560;
+
+  /// Ширина нижних шторок и диалогов на больших экранах.
+  static const double sheetMaxWidth = 640;
+  static const double dialogMaxWidth = 480;
+
+  /// Нижняя навигация: на планшете центрируется, а не размазывается.
+  static const double bottomBarMaxWidth = 720;
+
+  /// Максимальная ширина ячейки каталога: из неё считается число
+  /// колонок (2 на medium, 3 на expanded, 4 на large).
+  static const double catalogCardMaxExtent = 420;
+
+  /// Горизонтальный отступ страницы по классу экрана.
   static double pagePadding(BuildContext context) =>
-      isTablet(context) ? 24 : 16;
+      switch (screenSizeOf(context)) {
+        AppScreenSize.compact => 16,
+        AppScreenSize.medium => 24,
+        AppScreenSize.expanded => 32,
+        AppScreenSize.large => 32,
+      };
+
+  /// Ограничение showModalBottomSheet: на телефоне (ширина < 640)
+  /// не действует, на планшете шторка центрируется колонкой.
+  static BoxConstraints get sheetConstraints =>
+      const BoxConstraints(maxWidth: sheetMaxWidth);
+}
+
+/// Короткий доступ к адаптиву из build: context.adaptive(...).
+extension AdaptiveContext on BuildContext {
+  AppScreenSize get screenSize => AdaptiveLayout.screenSizeOf(this);
+
+  bool get isTablet => AdaptiveLayout.isTablet(this);
+
+  /// Значение по классу экрана с каскадным фолбэком:
+  /// large → expanded → medium → compact.
+  T adaptive<T>({required T compact, T? medium, T? expanded, T? large}) =>
+      switch (screenSize) {
+        AppScreenSize.compact => compact,
+        AppScreenSize.medium => medium ?? compact,
+        AppScreenSize.expanded => expanded ?? medium ?? compact,
+        AppScreenSize.large => large ?? expanded ?? medium ?? compact,
+      };
 }
 
 /// Центрирует контент и ограничивает его ширину на планшете.

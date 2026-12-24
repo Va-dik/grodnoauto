@@ -8,6 +8,7 @@ import 'package:grodno_sto/src/core/components/style/buttons_style/outlined_butt
 import 'package:grodno_sto/src/core/components/style/text_field_style/text_field_style.dart';
 import 'package:grodno_sto/src/core/components/style/text_style/text_style_theme.dart';
 import 'package:grodno_sto/src/core/data/services/api_client/api_client.dart';
+import 'package:grodno_sto/src/core/presentation/widgets/adaptive_layout/adaptive_layout.dart';
 import 'package:grodno_sto/src/features/auth/data/datasources/local_datasource/user_jwt_token_storage_impl.dart';
 import 'package:grodno_sto/src/features/auth/data/datasources/remote/auth_remote_datasource.dart';
 import 'package:grodno_sto/src/features/auth/data/repositories/sms_auth_repository_impl.dart';
@@ -35,33 +36,17 @@ void main() async {
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
-  double getCoefficient(BuildContext context) {
-    switch (MediaQuery.sizeOf(context).width) {
-      case < 400:
-        return 0.8;
-      case < 500:
-        return 0.9;
-      case < 600:
-        return 1;
-      case < 700:
-        return 1.1;
-      case < 800:
-        return 1.2;
-      case < 900:
-        return 1.3;
-      case < 1050:
-        return 1.4;
-      default:
-        return 1.6;
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
-    SystemChrome.setPreferredOrientations([
-      DeviceOrientation.portraitUp,
-      DeviceOrientation.portraitDown,
-    ]);
+    final width = MediaQuery.sizeOf(context).width;
+    // Телефоны — портрет, как было. Планшеты — все ориентации:
+    // раскладка следует за шириной окна (брейкпоинты AdaptiveLayout),
+    // ландшафт и Split View поддержаны; Info.plist iPad уже разрешает все.
+    SystemChrome.setPreferredOrientations(
+      width >= 600
+          ? DeviceOrientation.values
+          : [DeviceOrientation.portraitUp, DeviceOrientation.portraitDown],
+    );
 
     final apiClient = ApiClient();
     return MultiBlocProvider(
@@ -90,7 +75,7 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
         theme: Theme.of(context).copyWith(
           textTheme: TextStyleTheme.lightTextTheme.apply(
-            fontSizeFactor: getCoefficient(context),
+            fontSizeFactor: AdaptiveLayout.textScaleFactor(width),
           ),
           scaffoldBackgroundColor: const Color(0xFFFFFFFF),
           appBarTheme: Theme.of(context).appBarTheme.copyWith(

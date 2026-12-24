@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:grodno_sto/src/core/presentation/widgets/adaptive_layout/adaptive_layout.dart';
 import 'package:grodno_sto/src/core/presentation/widgets/app_snack_bar/app_snack_bar.dart';
 import 'package:grodno_sto/src/core/presentation/widgets/custom_app_bar/custom_app_bar.dart';
 import 'package:grodno_sto/src/features/profile/presentation/bloc/profile_bloc.dart';
@@ -67,7 +68,9 @@ class _ChangePhonePageState extends State<ChangePhonePage> {
           appBar: const CustomAppBar(title: null),
           body: Padding(
             padding: const EdgeInsets.all(16),
-            child: Form(
+            child: AdaptiveContent(
+              maxWidth: AdaptiveLayout.formMaxWidth,
+              child: Form(
               key: _formKey,
               child: ListView(
                 children: [
@@ -209,7 +212,7 @@ class _ChangePhonePageState extends State<ChangePhonePage> {
                   ),
                 ],
               ),
-            ),
+            )),
           ),
         );
       },
