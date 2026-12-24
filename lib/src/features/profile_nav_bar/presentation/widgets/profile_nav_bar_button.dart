@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:grodno_sto/src/core/presentation/widgets/adaptive_layout/adaptive_layout.dart';
 
 class ProfileNavigatiomButton extends StatelessWidget {
   const ProfileNavigatiomButton({
@@ -15,7 +16,7 @@ class ProfileNavigatiomButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isTablet = MediaQuery.sizeOf(context).width >= 600;
+    final isTablet = AdaptiveLayout.isTablet(context);
     return CupertinoButton(
       // На планшете пункты просторнее, как на телефоне.
       padding: EdgeInsets.symmetric(vertical: isTablet ? 10 : 0), 

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:grodno_sto/src/core/presentation/utils/app_link_handler.dart';
+import 'package:grodno_sto/src/core/presentation/widgets/adaptive_layout/adaptive_layout.dart';
 import 'package:grodno_sto/src/core/presentation/widgets/text_fields/custom_text_field.dart';
 import 'package:grodno_sto/src/core/presentation/widgets/navigation_widget/app_logo/app_logo.dart';
 import 'package:grodno_sto/src/features/auth/data/dto/auth_request_dto.dart';
@@ -88,7 +89,9 @@ class _SmsSignUpPageState extends State<SmsSignUpPage> {
       ),
       body: Padding(
         padding: const EdgeInsets.all(16),
-        child: Form(
+        child: AdaptiveContent(
+          maxWidth: AdaptiveLayout.formMaxWidth,
+          child: Form(
           key: _formKey,
           child: SingleChildScrollView(
             child: Column(
@@ -209,7 +212,7 @@ class _SmsSignUpPageState extends State<SmsSignUpPage> {
               ],
             ),
           ),
-        ),
+        )),
       ),
     );
   }

@@ -159,7 +159,8 @@ class _CarDetailsContent extends StatelessWidget {
           .map((entry) => (entry.key, '${entry.value}')),
     ];
 
-    return SingleChildScrollView(
+    return AdaptiveContent(
+      child: SingleChildScrollView(
       padding: EdgeInsets.symmetric(
         horizontal: AdaptiveLayout.isTablet(context) ? 24 : 12,
         vertical: 16,
@@ -173,7 +174,12 @@ class _CarDetailsContent extends StatelessWidget {
             style: textTheme.headlineLarge,
           ),
           SizedBox(
-            height: AdaptiveLayout.isTablet(context) ? 360 : 200,
+            height: context.adaptive<double>(
+              compact: 200,
+              medium: 300,
+              expanded: 360,
+              large: 420,
+            ),
             child: imageUrls.isEmpty
                 ? ClipRRect(
                     borderRadius: BorderRadius.circular(8),
@@ -220,7 +226,7 @@ class _CarDetailsContent extends StatelessWidget {
           ),
         ],
       ),
-    );
+    ));
   }
 
   String _mediaUrl(String path) {

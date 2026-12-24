@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:grodno_sto/src/core/presentation/widgets/adaptive_layout/adaptive_layout.dart';
 import 'package:grodno_sto/src/core/presentation/widgets/app_snack_bar/app_snack_bar.dart';
 import 'package:grodno_sto/src/core/data/services/api_client/api_client.dart';
 import 'package:grodno_sto/src/features/orders/data/datasources/remote/orders_remote_datasource.dart';
@@ -92,7 +93,8 @@ class _OrdersList extends StatelessWidget {
                 Center(child: _CreateOrderButton()),
               ],
             )
-          : ListView(
+          : AdaptiveContent(
+              child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
               children: [
@@ -122,7 +124,7 @@ class _OrdersList extends StatelessWidget {
                   ),
                 ),
               ],
-            ),
+            )),
     );
   }
 
@@ -203,7 +205,8 @@ class _OrderDetails extends StatelessWidget {
       order.car?.model,
     ].where((value) => value?.isNotEmpty == true).join(' ');
 
-    return ListView(
+    return AdaptiveContent(
+      child: ListView(
       padding: const EdgeInsets.all(20),
       children: [
         Text(order.name, style: Theme.of(context).textTheme.headlineSmall),
@@ -256,7 +259,7 @@ class _OrderDetails extends StatelessWidget {
           ),
         ],
       ],
-    );
+    ));
   }
 }
 

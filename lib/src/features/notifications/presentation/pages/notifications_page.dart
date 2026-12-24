@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_widget_from_html_core/flutter_widget_from_html_core.dart';
 import 'package:grodno_sto/src/core/components/style/buttons_style/dialog_action_button_style.dart';
 import 'package:grodno_sto/src/core/presentation/utils/app_link_handler.dart';
+import 'package:grodno_sto/src/core/presentation/widgets/adaptive_layout/adaptive_layout.dart';
 import 'package:grodno_sto/src/core/presentation/widgets/custom_app_bar/custom_app_bar.dart';
 import 'package:grodno_sto/src/core/presentation/widgets/app_snack_bar/app_snack_bar.dart';
 import 'package:grodno_sto/src/core/data/services/api_client/api_client.dart';
@@ -159,7 +160,8 @@ class _NotificationsContentState extends State<NotificationsContent> {
   }) {
     return Stack(
       children: [
-        Padding(
+        AdaptiveContent(
+          child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -294,7 +296,7 @@ class _NotificationsContentState extends State<NotificationsContent> {
               ),
             ],
           ),
-        ),
+        )),
         if (isBusy)
           const ColoredBox(
             color: Color(0x22000000),
@@ -603,7 +605,8 @@ class NotificationDetailsPage extends StatelessWidget {
     final hasLink = notification.linkUrl?.trim().isNotEmpty == true;
     return Scaffold(
       appBar: const CustomAppBar(title: null),
-      body: ListView(
+      body: AdaptiveContent(
+        child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
           Row(
@@ -726,7 +729,7 @@ class NotificationDetailsPage extends StatelessWidget {
             ),
           ],
         ],
-      ),
+      )),
     );
   }
 }

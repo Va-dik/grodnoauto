@@ -4,6 +4,7 @@ import 'package:bottom_bar/bottom_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:grodno_sto/src/core/data/services/api_client/api_client.dart';
+import 'package:grodno_sto/src/core/presentation/widgets/adaptive_layout/adaptive_layout.dart';
 import 'package:grodno_sto/src/core/presentation/widgets/navigation_widget/bloc/navigation_bloc.dart';
 import 'package:grodno_sto/src/features/garage/data/datasources/remote/garage_remote_data_source.dart';
 import 'package:grodno_sto/src/features/garage/data/repositories/garage_repository_impl.dart';
@@ -165,7 +166,9 @@ class NavigationWidget extends StatelessWidget {
                                             page.unreadCount,
                                         orElse: () => 0,
                                       );
-                                return Padding(
+                                return AdaptiveContent(
+                                  maxWidth: AdaptiveLayout.bottomBarMaxWidth,
+                                  child: Padding(
                                   // Боковые отступы: крайние иконки и подписи не впритык к краям.
                                   padding: const EdgeInsets.symmetric(
                                     horizontal: 8,
@@ -251,7 +254,7 @@ class NavigationWidget extends StatelessWidget {
                                       ),
                                     ],
                                   ),
-                                );
+                                ));
                               },
                             ),
                         body: SafeArea(

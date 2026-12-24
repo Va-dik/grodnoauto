@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:grodno_sto/src/core/presentation/widgets/adaptive_layout/adaptive_layout.dart';
 import 'package:grodno_sto/src/features/site_settings/presentation/widgets/site_settings_call_button.dart';
 
 class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
@@ -12,15 +13,12 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String? title;
   final bool showBackButton;
 
-  // preferredSize без контекста: ширину берём из окна приложения.
-  static bool get _isTablet {
-    final view = WidgetsBinding.instance.platformDispatcher.views.first;
-    return view.physicalSize.width / view.devicePixelRatio >= 600;
-  }
+  // preferredSize без контекста: общий обход из AdaptiveLayout.
+  static bool get _isTablet => AdaptiveLayout.isTabletFromWindow();
 
   @override
   Widget build(BuildContext context) {
-    final isTablet = MediaQuery.sizeOf(context).width >= 600;
+    final isTablet = AdaptiveLayout.isTablet(context);
     return AppBar(
       // На планшете апп-бар выше: сверху еле-еле отступ, на
       // телефоне пропорции аккуратнее. Телефон не трогаем.
@@ -33,7 +31,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
             )
           : null,
       centerTitle: true,
-      leadingWidth: 100 + MediaQuery.sizeOf(context).width * 0.1,
+      leadingWidth: isTablet ? 120 : 100 + MediaQuery.sizeOf(context).width * 0.1,
       automaticallyImplyLeading: false,
       actions: const [
         SiteSettingsCallButton(kind: SitePhoneKind.main, iconOnly: true),

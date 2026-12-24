@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:grodno_sto/src/core/presentation/widgets/adaptive_layout/adaptive_layout.dart';
 import 'package:grodno_sto/src/core/presentation/widgets/app_snack_bar/app_snack_bar.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -380,6 +381,7 @@ class _MultiSelectDialogState extends State<_MultiSelectDialog> {
         .toList();
 
     return AlertDialog(
+      constraints: const BoxConstraints(maxWidth: AdaptiveLayout.dialogMaxWidth),
       title: Text(widget.title),
       content: SizedBox(
         width: double.maxFinite,

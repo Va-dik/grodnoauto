@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:grodno_sto/src/core/presentation/widgets/adaptive_layout/adaptive_layout.dart';
 import 'package:grodno_sto/src/features/services/presentation/pages/service_appointment_page.dart';
 
 class EmptyGarage extends StatelessWidget {
@@ -7,7 +8,8 @@ class EmptyGarage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    return SingleChildScrollView(
+    return AdaptiveContent(
+      child: SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -60,6 +62,6 @@ class EmptyGarage extends StatelessWidget {
           ),
         ],
       ),
-    );
+    ));
   }
 }

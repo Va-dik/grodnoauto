@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:grodno_sto/src/core/data/models/service_center/service_center_model.dart';
 import 'package:grodno_sto/src/core/data/services/api_client/api_client.dart';
+import 'package:grodno_sto/src/core/presentation/widgets/adaptive_layout/adaptive_layout.dart';
 import 'package:grodno_sto/src/core/presentation/widgets/custom_app_bar/custom_app_bar.dart';
 import 'package:grodno_sto/src/features/services/data/datasources/remote/services_remote_data_source.dart';
 import 'package:grodno_sto/src/features/services/data/repositories/services_repository_impl.dart';
@@ -65,7 +66,8 @@ class _ServicesView extends StatelessWidget {
 
         return Scaffold(
           appBar: const CustomAppBar(title: 'Сервисы'),
-          body: ListView(
+          body: AdaptiveContent(
+            child: ListView(
             padding: EdgeInsets.zero,
             children: [
               if (pageError != null) _SitePagesError(message: pageError),
@@ -90,7 +92,7 @@ class _ServicesView extends StatelessWidget {
                 ),
               ),
             ],
-          ),
+          )),
         );
       },
     );

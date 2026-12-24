@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_widget_from_html_core/flutter_widget_from_html_core.dart';
 import 'package:grodno_sto/src/core/components/constants/api_urls/api_urls_constant.dart';
 import 'package:grodno_sto/src/core/presentation/utils/app_link_handler.dart';
+import 'package:grodno_sto/src/core/presentation/widgets/adaptive_layout/adaptive_layout.dart';
 import 'package:grodno_sto/src/features/info/domain/entities/info_item.dart';
 import 'package:grodno_sto/src/features/info/presentation/bloc/info_bloc.dart';
 import 'package:grodno_sto/src/features/info/presentation/pages/info_item_details_page.dart';
@@ -33,10 +34,15 @@ class PromotionCard extends StatelessWidget {
         );
       },
       child: Container(
-        width: MediaQuery.sizeOf(context).width >= 600 ? 360 : 280,
+        width: context.adaptive<double>(
+          compact: 280,
+          medium: 320,
+          expanded: 340,
+          large: 360,
+        ),
         // 250 не хватало: заголовок в две строки + превью давали
         // overflow 16 px на планшете.
-        height: MediaQuery.sizeOf(context).width >= 600 ? 330 : 276, 
+        height: AdaptiveLayout.isTablet(context) ? 320 : 276,
         decoration: const BoxDecoration(
           color: Color(0xFFF4F4F4),
           borderRadius: BorderRadius.all(Radius.circular(8)),
@@ -52,7 +58,7 @@ class PromotionCard extends StatelessWidget {
                 child: CachedNetworkImage(
                   imageUrl: _imageUrl(promotionModel.image!),
                   width: double.infinity,
-                  height: MediaQuery.sizeOf(context).width >= 600 ? 190 : 140, 
+                  height: AdaptiveLayout.isTablet(context) ? 190 : 140,
                   fit: BoxFit.cover,
                   errorWidget: (_, _, _) => const SizedBox(
                     height: 140,

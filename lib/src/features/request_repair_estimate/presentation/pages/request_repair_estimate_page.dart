@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:grodno_sto/src/core/presentation/widgets/adaptive_layout/adaptive_layout.dart';
 import 'package:grodno_sto/src/core/presentation/widgets/app_snack_bar/app_snack_bar.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:grodno_sto/src/core/components/constants/api_urls/api_urls_constant.dart';
@@ -181,7 +182,9 @@ class _RequestRepairEstimateViewState
                 orElse: () => null,
               );
 
-              return SingleChildScrollView(
+              return AdaptiveContent(
+                maxWidth: AdaptiveLayout.formMaxWidth,
+                child: SingleChildScrollView(
                 padding: const EdgeInsets.all(16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -316,7 +319,7 @@ class _RequestRepairEstimateViewState
                     ),
                   ],
                 ),
-              );
+              ));
             },
           ),
         );

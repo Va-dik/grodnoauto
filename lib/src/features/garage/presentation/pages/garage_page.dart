@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:grodno_sto/src/core/components/style/buttons_style/dialog_action_button_style.dart';
 import 'package:grodno_sto/src/core/data/services/api_client/api_client.dart';
+import 'package:grodno_sto/src/core/presentation/widgets/adaptive_layout/adaptive_layout.dart';
 import 'package:grodno_sto/src/core/presentation/widgets/custom_app_bar/custom_app_bar.dart';
 import 'package:grodno_sto/src/features/auth/presentation/widgets/guest_access_page.dart';
 import 'package:grodno_sto/src/features/garage/data/datasources/remote/garage_remote_data_source.dart';
@@ -47,7 +48,8 @@ class GarageView extends StatelessWidget {
         error: (message) => _GarageError(message: message),
         loaded: (cars) => cars.isEmpty
             ? const EmptyGarage()
-            : RefreshIndicator(
+            : AdaptiveContent(
+                child: RefreshIndicator(
                 onRefresh: () async {
                   final bloc = context.read<GarageBloc>();
                   bloc.add(const GarageEvent.loadGarage());
@@ -70,7 +72,7 @@ class GarageView extends StatelessWidget {
                     ...cars.map((car) => CarInfoCard(car: car)),
                   ],
                 ),
-              ),
+              )),
       ),
     ),
     floatingActionButton: BlocBuilder<GarageBloc, GarageState>(

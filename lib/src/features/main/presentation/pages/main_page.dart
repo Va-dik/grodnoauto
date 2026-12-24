@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:grodno_sto/src/core/data/services/api_client/api_client.dart';
@@ -30,11 +32,13 @@ class MainPage extends StatelessWidget {
           bloc.state.maybeWhen(authenticated: (_) => false, orElse: () => true),
     );
     final screenSize = MediaQuery.of(context).size;
-    final isTablet = screenSize.width >= 600;
-    // На планшете размеры от ширины, а не высоты: иначе кнопки
-    // остаются телефонными посреди большого экрана.
+    final isTablet = AdaptiveLayout.isTablet(context);
+    // На планшете размеры от ширины контентной колонки (не шире 840),
+    // а не всего экрана: иначе на 1366 px кнопки расползаются.
+    final contentWidth =
+        math.min(screenSize.width, AdaptiveLayout.contentMaxWidth);
     final containerWidth =
-        isTablet ? screenSize.width * 0.3 : screenSize.height * 0.2;
+        isTablet ? contentWidth * 0.3 : screenSize.height * 0.2;
     final containerHeight =
         isTablet ? 150.0 : screenSize.height * 0.09;
     final textTheme = Theme.of(context).textTheme;
@@ -44,7 +48,9 @@ class MainPage extends StatelessWidget {
         SliverAppBar(
           // На планшете шапка выше: сверху нужен воздух, как на
           // телефоне, а не логотип вплотную к статус-бару.
-          expandedHeight: isTablet ? 380 : screenSize.height * 0.24, 
+          expandedHeight: isTablet
+              ? math.min(400.0, math.max(280.0, screenSize.height * 0.3))
+              : screenSize.height * 0.24,
           floating: false,
           centerTitle: true,
           flexibleSpace: FlexibleSpaceBar(
@@ -65,7 +71,8 @@ class MainPage extends StatelessWidget {
             // Отступ баннера записи от надписи логотипа: на
             // планшете больше, как на телефоне по пропорциям.
             SizedBox(height: isTablet ? 51 : 8), 
-            Padding(
+            AdaptiveContent(
+              child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: isGuest
                   ? const _GuestServiceBooking()
@@ -87,9 +94,10 @@ class MainPage extends StatelessWidget {
                         ),
                       ),
                     ),
-            ),
+            )),
             const BrandCarousel(),
-            Padding(
+            AdaptiveContent(
+              child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: ActionsPanel(
                 containerWidth: containerWidth,
@@ -117,16 +125,18 @@ class MainPage extends StatelessWidget {
                   ),
                 ),
               ),
-            ),
-            const Padding(
+            )),
+            const AdaptiveContent(
+              child: Padding(
               padding: EdgeInsets.symmetric(horizontal: 16),
               child: SiteSettingsCallButton(
                 kind: SitePhoneKind.main,
                 prominentLabel: 'Аварийный менеджер',
               ),
-            ),
+            )),
             const InfoSection(),
-            Padding(
+            AdaptiveContent(
+              child: Padding(
               padding: const EdgeInsets.only(left: 16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -145,7 +155,7 @@ class MainPage extends StatelessWidget {
                   ),
                 ],
               ),
-            ),
+            )),
             // Нижние картинки на планшете не растягиваем на всю
             // ширину экрана — та же колонка, что у статей.
             const AdaptiveContent(

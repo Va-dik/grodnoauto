@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:grodno_sto/src/core/presentation/widgets/adaptive_layout/adaptive_layout.dart';
 import 'package:grodno_sto/src/features/garage/domain/entities/garage_car.dart';
 import 'package:grodno_sto/src/features/garage/domain/repositories/garage_repository.dart';
 import 'package:grodno_sto/src/features/garage/presentation/bloc/garage_bloc.dart';
@@ -80,7 +81,7 @@ class _ServiceRequestBannerViewState extends State<_ServiceRequestBannerView> {
         // полоской. Высота масштабируется вместе с системным
         // размером шрифта, иначе при крупном шрифте текст обрежется.
         final headlineStyle = Theme.of(context).textTheme.headlineSmall;
-        final isTablet = MediaQuery.sizeOf(context).width >= 600;
+        final isTablet = AdaptiveLayout.isTablet(context);
         final bannerHeight = MediaQuery.textScalerOf(
           context,
         ).scale(isTablet ? 76 : 64);

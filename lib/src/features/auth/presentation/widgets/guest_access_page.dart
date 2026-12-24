@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:grodno_sto/src/core/presentation/widgets/adaptive_layout/adaptive_layout.dart';
 import 'package:grodno_sto/src/core/presentation/widgets/custom_app_bar/custom_app_bar.dart';
 import 'package:grodno_sto/src/features/auth/presentation/bloc/sms_auth_bloc.dart';
 
@@ -27,7 +28,12 @@ class GuestAccessPage extends StatelessWidget {
       child: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
-          child: GuestAccessPanel(message: message),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              maxWidth: AdaptiveLayout.dialogMaxWidth,
+            ),
+            child: GuestAccessPanel(message: message),
+          ),
         ),
       ),
     ),
