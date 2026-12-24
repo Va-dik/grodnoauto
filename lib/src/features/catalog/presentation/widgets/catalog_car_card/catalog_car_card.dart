@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:grodno_sto/src/core/presentation/utils/app_link_handler.dart';
+import 'package:grodno_sto/src/core/presentation/widgets/adaptive_layout/adaptive_layout.dart';
 import 'package:grodno_sto/src/features/catalog/domain/entities/catalog_product.dart';
 import 'package:grodno_sto/src/features/catalog/presentation/widgets/photo_carousel/photo_carousel.dart';
 import 'package:grodno_sto/src/features/product/presentation/pages/product_details_page.dart';
@@ -15,14 +16,14 @@ final class CatalogCarCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isGridCard = AdaptiveLayout.usesCatalogGrid(context);
+
     return CupertinoButton(
-      padding: const EdgeInsets.all(0),
+      padding: EdgeInsets.zero,
       onPressed: () => _openProduct(context),
       child: Container(
-        // В планшетной сетке карточка на всю ячейку (364 - margin),
-        // высота по контенту, без пустоты между фото и названием.
-        height: MediaQuery.sizeOf(context).width >= 700 ? 348 : null, 
-        margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 10), 
+        height: isGridCard ? 348 : null,
+        margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 10),
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
           color: Colors.white,
@@ -31,14 +32,12 @@ final class CatalogCarCard extends StatelessWidget {
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MediaQuery.sizeOf(context).width >= 700
-              ? MainAxisSize.max
-              : MainAxisSize.min,
+          mainAxisSize: isGridCard ? MainAxisSize.max : MainAxisSize.min,
           children: [
-            Stack( 
+            Stack(
               children: [
                 SizedBox(
-                  height: 200, 
+                  height: 200,
                   child: product.imageUrls.isEmpty
                       ? Image.asset(
                           'assets/images/car_direction_left_4x.png',
@@ -64,7 +63,7 @@ final class CatalogCarCard extends StatelessWidget {
                       spacing: 4,
                       runSpacing: 4,
                       children: _badges().take(5).toList(),
-                    ), 
+                    ),
                   ),
               ],
             ),
@@ -73,22 +72,18 @@ final class CatalogCarCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // На планшете название в одну строку с
-                  // многоточием: карточки в ряду одинаковые
-                  // и без пустоты под коротким названием.
                   SizedBox(
-                    height:
-                        MediaQuery.sizeOf(context).width >= 700 ? 32 : null,
+                    height: isGridCard ? 32 : null,
                     child: Text(
                       product.name,
-                      maxLines:
-                          MediaQuery.sizeOf(context).width >= 700 ? 1 : 2, 
+                      maxLines: isGridCard ? 1 : 2,
                       overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.headlineLarge
-                          ?.copyWith(height: 1),
+                      style: Theme.of(context).textTheme.headlineLarge?.copyWith(
+                            height: 1,
+                          ),
                     ),
                   ),
-                  Row( 
+                  Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -97,7 +92,9 @@ final class CatalogCarCard extends StatelessWidget {
                           _specs.isEmpty ? product.categoryName ?? '' : _specs,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.titleSmall
+                          style: Theme.of(context)
+                              .textTheme
+                              .titleSmall
                               ?.copyWith(height: 1.2),
                         ),
                       ),
@@ -107,49 +104,44 @@ final class CatalogCarCard extends StatelessWidget {
                 ],
               ),
             ),
-          ], 
+          ],
         ),
       ),
     );
   }
 
-  /// Бейджи поверх фото: не больше пяти (см. take в build), ширина
-  /// ограничена Positioned справа — длинное имя метки перенесётся,
-  /// а не уедет за карточку.
   List<Widget> _badges() => [
-    if (product.isAvailable)
-      const _StatusBadge(
-        text: 'в наличии',
-        backgroundColor: Color(0xFF00B56A),
-      ),
-    if (product.isPriceReduced)
-      const _StatusBadge(
-        text: 'цена снижена',
-        backgroundColor: Color(0xFFF04840),
-      ), 
-    // Дедуп синтетических бейджей с метками бэка: «ВЫГОДНАЯ ЦЕНА» —
-    // та же «цена снижена», метка «в наличии» дублирует isAvailable.
-    for (final metka in product.metkas.where((metka) {
-      final name = metka.name.trim().toLowerCase();
-      if (product.isAvailable && name == 'в наличии') return false;
-      if (product.isPriceReduced &&
-          (name.contains('снижен') || name == 'выгодная цена')) {
-        return false;
-      }
-      return true;
-    }))
-      _StatusBadge(
-        text: metka.name,
-        backgroundColor: _colorFromApi(
-          metka.colorBackground,
-          fallback: const Color(0xFF333333),
-        ),
-        textColor: _colorFromApi(
-          metka.colorText,
-          fallback: Colors.white,
-        ),
-      ), 
-  ];
+        if (product.isAvailable)
+          const _StatusBadge(
+            text: 'в наличии',
+            backgroundColor: Color(0xFF00B56A),
+          ),
+        if (product.isPriceReduced)
+          const _StatusBadge(
+            text: 'цена снижена',
+            backgroundColor: Color(0xFFF04840),
+          ),
+        for (final metka in product.metkas.where((metka) {
+          final name = metka.name.trim().toLowerCase();
+          if (product.isAvailable && name == 'в наличии') return false;
+          if (product.isPriceReduced &&
+              (name.contains('снижен') || name == 'выгодная цена')) {
+            return false;
+          }
+          return true;
+        }))
+          _StatusBadge(
+            text: metka.name,
+            backgroundColor: _colorFromApi(
+              metka.colorBackground,
+              fallback: const Color(0xFF333333),
+            ),
+            textColor: _colorFromApi(
+              metka.colorText,
+              fallback: Colors.white,
+            ),
+          ),
+      ];
 
   Future<void> _openProduct(BuildContext context) async {
     final promoUrl = product.promoUrl?.trim();
@@ -211,9 +203,9 @@ class _ProductPrice extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: Theme.of(context).textTheme.titleSmall?.copyWith(
-            color: Colors.grey,
-            decoration: TextDecoration.lineThrough,
-          ),
+                color: Colors.grey,
+                decoration: TextDecoration.lineThrough,
+              ),
         ),
       ],
     );

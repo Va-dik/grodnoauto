@@ -12,13 +12,7 @@ class CatalogAppBar extends StatefulWidget implements PreferredSizeWidget {
   final String title;
 
   @override
-  // На планшете апп-бар выше, как CustomAppBar: сверху нужен воздух.
-  Size get preferredSize {
-    final view = WidgetsBinding.instance.platformDispatcher.views.first;
-    final isTablet =
-        view.physicalSize.width / view.devicePixelRatio >= 600;
-    return Size.fromHeight(isTablet ? 50 : kToolbarHeight); 
-  } 
+  Size get preferredSize => const Size.fromHeight(kToolbarHeight);
 
   @override
   State<CatalogAppBar> createState() => _CatalogAppBarState();
@@ -50,10 +44,9 @@ class _CatalogAppBarState extends State<CatalogAppBar> {
   @override
   Widget build(BuildContext context) {
     final catalogBloc = context.read<CatalogBloc>();
+
     return AppBar(
-      toolbarHeight:
-          MediaQuery.sizeOf(context).width >= 600 ? 50 : null, 
-      title: _isSearching 
+      title: _isSearching
           ? TextField(
               controller: _searchController,
               focusNode: _searchFocusNode,

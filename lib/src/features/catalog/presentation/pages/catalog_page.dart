@@ -3,12 +3,13 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:grodno_sto/src/core/data/services/api_client/api_client.dart';
+import 'package:grodno_sto/src/core/presentation/widgets/adaptive_layout/adaptive_layout.dart';
 import 'package:grodno_sto/src/features/catalog/data/datasources/remote/catalog_remote_datasource.dart';
 import 'package:grodno_sto/src/features/catalog/data/repositories/catalog_repository_impl.dart';
 import 'package:grodno_sto/src/features/catalog/domain/entities/catalog_product.dart';
-import 'package:grodno_sto/src/features/catalog/presentation/bloc/catalog_bloc.dart'; 
-import 'package:grodno_sto/src/features/catalog/presentation/widgets/catalog_car_card/catalog_car_card.dart';
+import 'package:grodno_sto/src/features/catalog/presentation/bloc/catalog_bloc.dart';
 import 'package:grodno_sto/src/features/catalog/presentation/widgets/catalog_app_bar.dart';
+import 'package:grodno_sto/src/features/catalog/presentation/widgets/catalog_car_card/catalog_car_card.dart';
 import 'package:grodno_sto/src/features/site_pages/presentation/widgets/constructor_blocks_section.dart';
 
 final class CatalogPage extends StatelessWidget {
@@ -24,6 +25,7 @@ final class CatalogPage extends StatelessWidget {
   final String? brandName;
   final String? categorySlug;
   final String? categoryName;
+
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
@@ -87,7 +89,7 @@ class _CatalogView extends StatelessWidget {
               child: ListView(
                 physics: const AlwaysScrollableScrollPhysics(),
                 children: [
-                  SizedBox(height: 180),
+                  const SizedBox(height: 180),
                   Center(
                     child: Text(
                       context.read<CatalogBloc>().searchQuery.isEmpty
@@ -110,45 +112,19 @@ class _CatalogView extends StatelessWidget {
             },
             child: RefreshIndicator(
               onRefresh: () => _refresh(context),
-              child: MediaQuery.sizeOf(context).width >= 700
+              child: AdaptiveLayout.usesCatalogGrid(context)
                   ? _TabletCatalogGrid(
                       products: page.products,
                       categorySlug: categorySlug,
                       isLoadingMore: isLoadingMore,
                       errorMessage: errorMessage,
                     )
-                  : ListView.builder(
-                physics: const AlwaysScrollableScrollPhysics(),
-                itemCount: page.products.length + 2,
-                itemBuilder: (context, index) {
-                  if (index < page.products.length) {
-                    return CatalogCarCard(product: page.products[index]);
-                  } 
-                  // Блоки конструктора категории — после товаров,
-                  // как на сайте после основного контента.
-                  if (index == page.products.length) {
-                    final slug = categorySlug;
-                    return slug == null
-                        ? const SizedBox.shrink()
-                        : CategoryConstructorBlocksSection(slug: slug);
-                  }
-                  if (isLoadingMore) {
-                    return const Padding(
-                      padding: EdgeInsets.all(16),
-                      child: Center(child: CircularProgressIndicator()),
-                    );
-                  }
-                  if (errorMessage != null) {
-                    return _CatalogError(
-                      message: errorMessage,
-                      onRetry: () => context.read<CatalogBloc>().add(
-                        const CatalogEvent.loadMore(),
-                      ),
-                    );
-                  }
-                  return const SizedBox(height: 12);
-                },
-              ),
+                  : _CatalogList(
+                      products: page.products,
+                      categorySlug: categorySlug,
+                      isLoadingMore: isLoadingMore,
+                      errorMessage: errorMessage,
+                    ),
             ),
           );
         },
@@ -163,6 +139,7 @@ class _CatalogView extends StatelessWidget {
     final stateBefore = bloc.state;
     var sawLoading = false;
     final done = Completer<void>();
+
     void finish() {
       if (!done.isCompleted) done.complete();
     }
@@ -174,8 +151,7 @@ class _CatalogView extends StatelessWidget {
         finish();
       }
     });
-    // Если блок не эмитит ни loading, ни новое состояние (например,
-    // состояние совпало по равенству), спиннер не должен висеть вечно.
+
     final timer = Timer(const Duration(seconds: 15), finish);
     bloc.add(const CatalogEvent.refresh());
     await done.future;
@@ -184,7 +160,57 @@ class _CatalogView extends StatelessWidget {
   }
 }
 
-/// Планшетный каталог: две колонки вместо одной растянутой.
+class _CatalogList extends StatelessWidget {
+  const _CatalogList({
+    required this.products,
+    required this.categorySlug,
+    required this.isLoadingMore,
+    required this.errorMessage,
+  });
+
+  final List<CatalogProduct> products;
+  final String? categorySlug;
+  final bool isLoadingMore;
+  final String? errorMessage;
+
+  @override
+  Widget build(BuildContext context) => ListView.builder(
+        physics: const AlwaysScrollableScrollPhysics(),
+        itemCount: products.length + 2,
+        itemBuilder: (context, index) {
+          if (index < products.length) {
+            return CatalogCarCard(product: products[index]);
+          }
+
+          if (index == products.length) {
+            final slug = categorySlug;
+            return slug == null
+                ? const SizedBox.shrink()
+                : CategoryConstructorBlocksSection(slug: slug);
+          }
+
+          if (isLoadingMore) {
+            return const Padding(
+              padding: EdgeInsets.all(16),
+              child: Center(child: CircularProgressIndicator()),
+            );
+          }
+
+          if (errorMessage != null) {
+            return _CatalogError(
+              message: errorMessage!,
+              onRetry: () =>
+                  context.read<CatalogBloc>().add(const CatalogEvent.loadMore()),
+            );
+          }
+
+          return const SizedBox(height: 12);
+        },
+      );
+}
+
+/// На широких окнах число колонок определяется фактической шириной ячейки,
+/// а не фиксированным значением для любого планшета.
 class _TabletCatalogGrid extends StatelessWidget {
   const _TabletCatalogGrid({
     required this.products,
@@ -199,48 +225,65 @@ class _TabletCatalogGrid extends StatelessWidget {
   final String? errorMessage;
 
   @override
-  Widget build(BuildContext context) => CustomScrollView(
-    physics: const AlwaysScrollableScrollPhysics(),
-    slivers: [
-      SliverPadding(
-        padding: const EdgeInsets.all(8),
-        sliver: SliverGrid(
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2,
-            // По контенту карточки: фото 200 + название две
-            // строки + характеристики/цена, без пустоты внутри.
-            mainAxisExtent: 364, 
-          ),
-          delegate: SliverChildBuilderDelegate(
-            (context, index) => CatalogCarCard(product: products[index]),
-            childCount: products.length,
-          ),
-        ),
-      ),
-      SliverToBoxAdapter(
-        child: categorySlug == null
-            ? const SizedBox.shrink()
-            : CategoryConstructorBlocksSection(slug: categorySlug!),
-      ),
-      SliverToBoxAdapter(
-        child: isLoadingMore
-            ? const Padding(
-                padding: EdgeInsets.all(16),
-                child: Center(child: CircularProgressIndicator()),
-              )
-            : errorMessage != null
-            ? _CatalogError(
-                message: errorMessage!,
-                onRetry: () =>
-                    context.read<CatalogBloc>().add(const CatalogEvent.loadMore()),
-              )
-            : const SizedBox(height: 12),
-      ),
-    ],
-  );
+  Widget build(BuildContext context) => LayoutBuilder(
+        builder: (context, constraints) {
+          final columns = AdaptiveLayout.gridColumnCount(
+            constraints.maxWidth,
+            minItemWidth: 300,
+            spacing: 12,
+            horizontalPadding: 12,
+            maxColumns: 4,
+          );
+
+          return CustomScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            slivers: [
+              SliverPadding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
+                sliver: SliverGrid(
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: columns,
+                    crossAxisSpacing: 4,
+                    mainAxisSpacing: 4,
+                    mainAxisExtent: 364,
+                  ),
+                  delegate: SliverChildBuilderDelegate(
+                    (context, index) =>
+                        CatalogCarCard(product: products[index]),
+                    childCount: products.length,
+                  ),
+                ),
+              ),
+              SliverToBoxAdapter(
+                child: categorySlug == null
+                    ? const SizedBox.shrink()
+                    : CategoryConstructorBlocksSection(slug: categorySlug!),
+              ),
+              SliverToBoxAdapter(
+                child: isLoadingMore
+                    ? const Padding(
+                        padding: EdgeInsets.all(16),
+                        child: Center(child: CircularProgressIndicator()),
+                      )
+                    : errorMessage != null
+                        ? _CatalogError(
+                            message: errorMessage!,
+                            onRetry: () => context
+                                .read<CatalogBloc>()
+                                .add(const CatalogEvent.loadMore()),
+                          )
+                        : const SizedBox(height: 12),
+              ),
+            ],
+          );
+        },
+      );
 }
 
-class _CatalogError extends StatelessWidget { 
+class _CatalogError extends StatelessWidget {
   const _CatalogError({required this.message, required this.onRetry});
 
   final String message;

@@ -12,37 +12,33 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String? title;
   final bool showBackButton;
 
-  // preferredSize без контекста: ширину берём из окна приложения.
-  static bool get _isTablet {
-    final view = WidgetsBinding.instance.platformDispatcher.views.first;
-    return view.physicalSize.width / view.devicePixelRatio >= 600;
-  }
+  // Размер AppBar должен совпадать с фактической высотой toolbar + bottom.
+  // Единая высота также избавляет Scaffold от вычислений по глобальному view.
+  @override
+  Size get preferredSize => const Size.fromHeight(kToolbarHeight + 6);
 
   @override
   Widget build(BuildContext context) {
-    final isTablet = MediaQuery.sizeOf(context).width >= 600;
     return AppBar(
-      // На планшете апп-бар выше: сверху еле-еле отступ, на
-      // телефоне пропорции аккуратнее. Телефон не трогаем.
-      toolbarHeight: isTablet ? 38 : null, 
-      title: title != null
-          ? Text(
+      toolbarHeight: kToolbarHeight,
+      title: title == null
+          ? null
+          : Text(
               title!,
-              style: Theme.of(context).textTheme.headlineMedium
-                  ?.copyWith(fontWeight: FontWeight.w700),
-            )
-          : null,
+              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+            ),
       centerTitle: true,
-      leadingWidth: 100 + MediaQuery.sizeOf(context).width * 0.1,
+      leadingWidth: 100,
       automaticallyImplyLeading: false,
       actions: const [
         SiteSettingsCallButton(kind: SitePhoneKind.main, iconOnly: true),
       ],
-      // Отступ под апп-баром: на телефоне 6, на планшете 12.
-      bottom: PreferredSize(
-        preferredSize: Size.fromHeight(isTablet ? 12 : 6),
-        child: SizedBox(height: isTablet ? 12 : 6),
-      ), 
+      bottom: const PreferredSize(
+        preferredSize: Size.fromHeight(6),
+        child: SizedBox(height: 6),
+      ),
       leading: showBackButton
           ? CupertinoButton(
               padding: const EdgeInsets.only(left: 8),
@@ -52,18 +48,18 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
                 }
               },
               child: Row(
-                spacing: 4,
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   const Icon(CupertinoIcons.back, color: Color(0xFF000000)),
-                  Text('Назад', style: Theme.of(context).textTheme.titleLarge),
+                  const SizedBox(width: 4),
+                  Text(
+                    'Назад',
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
                 ],
               ),
             )
           : null,
     );
   }
-
-  @override
-  // Телефон: 30 тулбар + 6 снизу. Планшет: 38 + 12.
-  Size get preferredSize => Size(1, _isTablet ? 50 : 36); 
 }

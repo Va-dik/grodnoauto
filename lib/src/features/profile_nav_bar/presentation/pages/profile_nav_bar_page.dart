@@ -4,16 +4,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:grodno_sto/src/core/components/constants/api_urls/api_urls_constant.dart';
 import 'package:grodno_sto/src/core/components/style/buttons_style/dialog_action_button_style.dart';
+import 'package:grodno_sto/src/core/data/services/api_client/api_client.dart';
+import 'package:grodno_sto/src/core/presentation/widgets/adaptive_layout/adaptive_layout.dart';
 import 'package:grodno_sto/src/features/auth/presentation/bloc/sms_auth_bloc.dart';
 import 'package:grodno_sto/src/features/auth/presentation/widgets/guest_access_page.dart';
 import 'package:grodno_sto/src/features/garage/presentation/bloc/garage_bloc.dart';
 import 'package:grodno_sto/src/features/garage/presentation/pages/garage_page.dart';
-// import 'package:grodno_sto/src/features/my_applications/presentation/pages/my_applications_page.dart'; // заявки скрыты
 import 'package:grodno_sto/src/features/my_points/presentation/pages/my_points_page.dart';
 import 'package:grodno_sto/src/features/notifications/presentation/bloc/notifications_bloc.dart';
 import 'package:grodno_sto/src/features/notifications/presentation/pages/notifications_page.dart';
-// import 'package:grodno_sto/src/features/orders/presentation/bloc/orders_bloc.dart'; // заявки скрыты
-import 'package:grodno_sto/src/core/data/services/api_client/api_client.dart';
 import 'package:grodno_sto/src/features/profile/data/datasources/remote/profile_remote_data_source.dart';
 import 'package:grodno_sto/src/features/profile/data/repositories/profile_repository_impl.dart';
 import 'package:grodno_sto/src/features/profile/presentation/bloc/profile_bloc.dart';
@@ -73,61 +72,54 @@ class ProfileNavBarPage extends StatelessWidget {
             ),
           );
           final textTheme = Theme.of(context).textTheme;
-          final isTablet = MediaQuery.sizeOf(context).width >= 600;
-          return Padding(
-            // На планшете сверху и по бокам просторнее, как на
-            // телефоне: там отступ даёт Dynamic Island, здесь его нет.
-            padding: EdgeInsets.fromLTRB(
-              isTablet ? 24 : 16,
-              isTablet ? 40 : 0,
-              isTablet ? 24 : 16,
-              0,
-            ), 
-            child: SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    spacing: 16,
-                    children: [
-                      _ProfileAvatar(imageUrl: avatarUrl),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              profileName ??
-                                  (errorMessage == null
-                                      ? 'Загрузка...'
-                                      : 'Не удалось загрузить'),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: textTheme.headlineSmall?.copyWith(
-                                fontWeight: FontWeight.w700,
+
+          return Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                maxWidth: AdaptiveLayout.profileMaxWidth,
+              ),
+              child: SingleChildScrollView(
+                padding: EdgeInsets.fromLTRB(
+                  AdaptiveLayout.pagePadding(context),
+                  AdaptiveLayout.isTablet(context) ? 24 : 0,
+                  AdaptiveLayout.pagePadding(context),
+                  16,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      spacing: 16,
+                      children: [
+                        _ProfileAvatar(imageUrl: avatarUrl),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                profileName ??
+                                    (errorMessage == null
+                                        ? 'Загрузка...'
+                                        : 'Не удалось загрузить'),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: textTheme.headlineSmall?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
-                            ),
-                          // Реальный баланс из профиля пользователя
-                          // (bonus_balance), тот же источник, что и
-                          // экран «Мои баллы». Нет данных — строку не
-                          // показываем, значение не выдумываем.
-                          if (bonusBalance != null)
-                            RichText(
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              text: TextSpan(
-                                children: [
-                                  TextSpan(
-                                    text: 'Бонусных баллов: ',
-                                    style: Theme.of(
-                                      context,
-                                    ).textTheme.bodySmall,
-                                  ),
-                                  TextSpan(
-                                    text: bonusBalance,
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .bodySmall
-                                        ?.copyWith(
+                              if (bonusBalance != null)
+                                RichText(
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  text: TextSpan(
+                                    children: [
+                                      TextSpan(
+                                        text: 'Бонусных баллов: ',
+                                        style: textTheme.bodySmall,
+                                      ),
+                                      TextSpan(
+                                        text: bonusBalance,
+                                        style: textTheme.bodySmall?.copyWith(
                                           color: const Color.fromRGBO(
                                             22,
                                             123,
@@ -135,127 +127,104 @@ class ProfileNavBarPage extends StatelessWidget {
                                             1,
                                           ),
                                         ),
+                                      ),
+                                    ],
                                   ),
-                                ],
-                              ),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    if (errorMessage != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: Row(
+                          children: [
+                            Expanded(child: Text(errorMessage)),
+                            TextButton(
+                              onPressed: () => context
+                                  .read<ProfileBloc>()
+                                  .add(const ProfileEvent.load()),
+                              child: const Text('Повторить'),
                             ),
                           ],
                         ),
                       ),
-                    ],
-                  ),
-                  if (errorMessage != null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 8),
-                      child: Row(
-                        children: [
-                          Expanded(child: Text(errorMessage)),
-                          TextButton(
-                            onPressed: () => context.read<ProfileBloc>().add(
-                              const ProfileEvent.load(),
+                    const SizedBox(height: 24),
+                    ProfileNavigatiomButton(
+                      name: 'Профиль',
+                      onPressed: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const ProfilePage(),
+                        ),
+                      ),
+                    ),
+                    ProfileNavigatiomButton(
+                      name: 'Уведомления',
+                      count: context.select<ProfileCountersCubit, int>(
+                        (cubit) => cubit.state.notificationsCount,
+                      ),
+                      onPressed: () {
+                        final bloc = context.read<NotificationsBloc>();
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => BlocProvider.value(
+                              value: bloc,
+                              child: const NotificationsView(),
                             ),
-                            child: const Text('Повторить'),
                           ),
-                        ],
-                      ),
+                        );
+                      },
                     ),
-                  SizedBox(height: isTablet ? 36 : 24),
-                  ProfileNavigatiomButton(
-                    name: 'Профиль', 
-                    onPressed: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => const ProfilePage(),
-                      ),
-                    ),
-                  ),
-                  ProfileNavigatiomButton(
-                    name: 'Уведомления',
-                    count: context.select<ProfileCountersCubit, int>(
-                      (cubit) => cubit.state.notificationsCount,
-                    ),
-                    onPressed: () {
-                      final bloc = context.read<NotificationsBloc>();
-                      Navigator.push(
+                    ProfileNavigatiomButton(
+                      name: 'Мои баллы',
+                      onPressed: () => Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (_) => BlocProvider.value(
-                            value: bloc,
-                            child: const NotificationsView(),
-                          ),
+                          builder: (context) => const MyPointsPage(),
                         ),
-                      );
-                    },
-                  ),
-                  ProfileNavigatiomButton(
-                    name: 'Мои баллы',
-                    onPressed: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => const MyPointsPage(),
                       ),
                     ),
-                  ),
-                  ProfileNavigatiomButton(
-                    name: 'Гараж автомобилей',
-                    count: context.select<GarageBloc, int>(
-                      (bloc) => bloc.state.maybeWhen(
-                        loaded: (cars) => cars.length,
-                        orElse: () => 0,
+                    ProfileNavigatiomButton(
+                      name: 'Гараж автомобилей',
+                      count: context.select<GarageBloc, int>(
+                        (bloc) => bloc.state.maybeWhen(
+                          loaded: (cars) => cars.length,
+                          orElse: () => 0,
+                        ),
                       ),
+                      onPressed: () {
+                        final bloc = context.read<GarageBloc>();
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => BlocProvider.value(
+                              value: bloc,
+                              child: const GarageView(),
+                            ),
+                          ),
+                        );
+                      },
                     ),
-                    onPressed: () {
-                      final bloc = context.read<GarageBloc>();
-                      Navigator.push(
+                    ProfileNavigatiomButton(
+                      name: 'Оценить ремонт автомобиля',
+                      onPressed: () => Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (_) => BlocProvider.value(
-                            value: bloc,
-                            child: const GarageView(),
-                          ),
+                          builder: (context) =>
+                              const RequestRepairEstimatePage(),
                         ),
-                      );
-                    },
-                  ),
-                  // «Мои заявки» временно скрыты (2026-12-19), как и
-                  // вкладка «Заявки» в нижней навигации.
-                  // ProfileNavigatiomButton(
-                  //   name: 'Мои заявки',
-                  //   // Непрочитанные ответы админа, а не общее число заявок.
-                  //   count: context.select<ProfileCountersCubit, int>(
-                  //     (cubit) => cubit.state.ticketsCount,
-                  //   ),
-                  //   onPressed: () {
-                  //     final bloc = context.read<OrdersBloc>();
-                  //     Navigator.push(
-                  //       context,
-                  //       MaterialPageRoute(
-                  //         builder: (_) => BlocProvider.value(
-                  //           value: bloc,
-                  //           child: const MyApplicationsView(),
-                  //         ),
-                  //       ),
-                  //     );
-                  //   },
-                  // ),
-                  ProfileNavigatiomButton(
-                    name: 'Оценить ремонт автомобиля',
-                    onPressed: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => const RequestRepairEstimatePage(),
                       ),
                     ),
-                  ),
-                  // ProfileNavBarButton(
-                  //   name: 'Чат с технической поддержкой',
-                  //   onPressed: () {},
-                  // ),
-                  ProfileNavigatiomButton(
-                    name: 'Выйти',
-                    onPressed: () => _confirmSignOut(context),
-                  ),
-                ],
+                    ProfileNavigatiomButton(
+                      name: 'Выйти',
+                      onPressed: () => _confirmSignOut(context),
+                    ),
+                  ],
+                ),
               ),
             ),
           );
@@ -315,21 +284,19 @@ class _ProfileAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ClipOval(
-    child: SizedBox(
-      width: 80,
-      height: 80,
-      child: imageUrl == null
-          ? const _DefaultProfileAvatar()
-          // Тот же дисковый кэш, что на экране профиля: аватар не
-          // перекачивается при каждом заходе в меню.
-          : CachedNetworkImage(
-              imageUrl: imageUrl!,
-              fit: BoxFit.cover,
-              placeholder: (_, _) => const _DefaultProfileAvatar(),
-              errorWidget: (_, _, _) => const _DefaultProfileAvatar(),
-            ),
-    ),
-  );
+        child: SizedBox(
+          width: 80,
+          height: 80,
+          child: imageUrl == null
+              ? const _DefaultProfileAvatar()
+              : CachedNetworkImage(
+                  imageUrl: imageUrl!,
+                  fit: BoxFit.cover,
+                  placeholder: (_, _) => const _DefaultProfileAvatar(),
+                  errorWidget: (_, _, _) => const _DefaultProfileAvatar(),
+                ),
+        ),
+      );
 }
 
 class _DefaultProfileAvatar extends StatelessWidget {
@@ -337,7 +304,7 @@ class _DefaultProfileAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => const ColoredBox(
-    color: Color(0xFF000000),
-    child: Icon(CupertinoIcons.person_solid, size: 60, color: Colors.white),
-  );
+        color: Colors.black,
+        child: Icon(CupertinoIcons.person_solid, size: 60, color: Colors.white),
+      );
 }

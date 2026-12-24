@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:grodno_sto/src/core/components/constants/api_urls/api_urls_constant.dart';
 import 'package:grodno_sto/src/core/data/services/api_client/api_client.dart';
+import 'package:grodno_sto/src/core/presentation/widgets/adaptive_layout/adaptive_layout.dart';
 import 'package:grodno_sto/src/features/catalog/data/datasources/remote/catalog_remote_datasource.dart';
 import 'package:grodno_sto/src/features/catalog/data/repositories/catalog_repository_impl.dart';
 import 'package:grodno_sto/src/features/catalog/domain/entities/catalog_brand.dart';
@@ -38,24 +39,24 @@ class _BrandCarouselContent extends StatelessWidget {
           child: Center(child: CircularProgressIndicator()),
         ),
         ready: (brands) {
-          if (brands.isEmpty) return const SizedBox();
+          if (brands.isEmpty) return const SizedBox.shrink();
+
           final screenWidth = MediaQuery.sizeOf(context).width;
-          final isTablet = screenWidth >= 600;
-          // На планшете три карточки занимают всю ширину, а не
-          // жмутся слева телефонным размером.
-          final cardWidth = isTablet
-              ? (screenWidth - 24 - brands.length * 8) / brands.length
-              : 172.0;
+          final cardWidth = AdaptiveLayout.brandCardWidth(screenWidth);
+          final isTablet = AdaptiveLayout.isTabletWidth(screenWidth);
+
           return SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
+            padding: EdgeInsets.symmetric(
+              horizontal: AdaptiveLayout.pagePadding(context),
+            ),
             scrollDirection: Axis.horizontal,
             child: SizedBox(
               height: isTablet ? 220 : 172,
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: brands
-                    .map((brand) => _BrandCard(brand: brand, width: cardWidth))
-                    .toList(),
+                children: [
+                  for (final brand in brands)
+                    _BrandCard(brand: brand, width: cardWidth),
+                ],
               ),
             ),
           );
@@ -69,9 +70,9 @@ class _BrandCarouselContent extends StatelessWidget {
                 Expanded(child: Text(message)),
                 IconButton(
                   tooltip: 'Повторить загрузку марок',
-                  onPressed: () => context.read<CatalogBrandsBloc>().add(
-                    const CatalogBrandsEvent.load(),
-                  ),
+                  onPressed: () => context
+                      .read<CatalogBrandsBloc>()
+                      .add(const CatalogBrandsEvent.load()),
                   icon: const Icon(Icons.refresh),
                 ),
               ],
@@ -99,7 +100,7 @@ class _BrandCard extends StatelessWidget {
         ),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(4.0),
+        padding: const EdgeInsets.all(4),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(12),
           child: SizedBox(
@@ -151,13 +152,15 @@ class _BrandCard extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w700,
-                        ),
+                              color: Colors.white,
+                              fontWeight: FontWeight.w700,
+                            ),
                       ),
                       Text(
                         '${brand.modelsAmount} моделей',
-                        style: Theme.of(context).textTheme.bodyMedium
+                        style: Theme.of(context)
+                            .textTheme
+                            .bodyMedium
                             ?.copyWith(color: const Color(0xFFBDBDBF)),
                       ),
                     ],
@@ -174,8 +177,7 @@ class _BrandCard extends StatelessWidget {
   String _imageUrl(String path) {
     final uri = Uri.tryParse(path);
     if (uri == null || uri.hasScheme) return path;
-    // Относительные пути медиа (uploads/...) живут от корня сайта,
-    // а не от /api/ — резолв от baseApiUrl давал /api/uploads/... (404).
+
     return Uri.parse(ApiUrlsConstant.baseApiUrl)
         .replace(path: '/', query: null, fragment: null)
         .resolveUri(uri)

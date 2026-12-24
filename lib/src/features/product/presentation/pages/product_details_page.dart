@@ -95,15 +95,15 @@ class _ProductContent extends StatelessWidget {
     return Scaffold(
       appBar: const CustomAppBar(title: null),
       body: SafeArea(
-        // Карточка авто на планшете — на всю ширину, как главная:
-        // узкая колонка по центру тут не нужна.
-        child: ListView(
-          padding: EdgeInsets.fromLTRB(
-            AdaptiveLayout.pagePadding(context),
-            16,
-            AdaptiveLayout.pagePadding(context),
-            24,
-          ),
+        child: AdaptiveContent(
+          maxWidth: AdaptiveLayout.detailContentMaxWidth,
+          child: ListView(
+            padding: EdgeInsets.fromLTRB(
+              AdaptiveLayout.pagePadding(context),
+              16,
+              AdaptiveLayout.pagePadding(context),
+              24,
+            ),
           children: [
             _ProductGallery(product: product),
             const SizedBox(height: 24),
@@ -168,7 +168,8 @@ class _ProductContent extends StatelessWidget {
                 onTapUrl: (url) => const AppLinkHandler().open(context, url),
               ),
             ],
-          ],
+            ],
+          ),
         ),
       ),
       bottomNavigationBar: _ProductActions(product: product),
@@ -184,7 +185,11 @@ class _ProductGallery extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: AdaptiveLayout.isTablet(context) ? 440 : 260,
+      height: AdaptiveLayout.isTablet(context)
+          ? (MediaQuery.sizeOf(context).width * 0.38)
+              .clamp(320.0, 460.0)
+              .toDouble()
+          : 260,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(12),
         child: Stack(
